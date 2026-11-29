@@ -201,43 +201,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 .loader__field { position: absolute; inset: 0; width: 100%; height: 100%; }
 
-.loader__brand {
-  position: absolute; left: 0; right: 0; top: 70%;
-  display: grid; justify-items: center; gap: clamp(.6rem, 1.2vw, 1.1rem);
-  transform: translateY(-50%);
-  opacity: 0;
-}
-.loader__name {
-  font-size: clamp(3.2rem, 11.5vw, 10rem); line-height: .9; white-space: nowrap;
-  color: var(--cream);
-  -webkit-text-stroke: .05em var(--bg); paint-order: stroke fill;
-  text-shadow: 0 0 .5em rgba(242, 110, 38, .6), 0 .05em .35em rgba(0, 0, 0, .9);
-}
-.loader__tag {
-  font-size: clamp(.7rem, 1.1vw, .95rem); font-weight: 700; font-stretch: 112%;
-  letter-spacing: .5em; text-indent: .5em; text-transform: uppercase; color: var(--orange);
-}
-
-/* El nombre se enciende como un neón cuando cae el rayo */
-.loader.lit .loader__brand { animation: neon .85s linear both; }
-@keyframes neon {
-  0% { opacity: 0; }
-  6% { opacity: 1; }
-  12% { opacity: .15; }
-  20% { opacity: 1; }
-  28% { opacity: .35; }
-  38%, 100% { opacity: 1; }
-}
-
-/* Relevo: el fondo del hero ya dibuja el mismo rayo en el mismo sitio */
-.loader.out { background: transparent; }
-.loader.out .loader__field { display: none; }
-.loader.out .loader__brand { animation: brand-out .45s var(--ease) both; }
-@keyframes brand-out {
-  from { opacity: 1; }
-  to { opacity: 0; transform: translateY(-50%) scale(1.06); filter: blur(6px); }
-}
-
 /* ---------- Cabecera ---------- */
 .top {
   position: fixed; inset: 0 0 auto 0; z-index: 50;
