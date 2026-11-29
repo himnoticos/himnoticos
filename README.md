@@ -83,19 +83,19 @@ Para cambiar un vídeo: en `index.html`, sustituir el identificador del reel (en
 
 El hero lleva un vídeo de fondo en la mitad izquierda, que se funde con el rayo de la derecha. Va sin sonido, en bucle y alojado en la propia web (`assets/video/hero.mp4`), así que no añade cookies ni peticiones a terceros.
 
-Solo se descarga cuando va a reproducirse. Con «reducir movimiento» o con el ahorro de datos del navegador activado no se descarga: queda la imagen fija `assets/video/hero-poster.webp`. Se para al salir de pantalla.
+Solo se descarga cuando va a reproducirse, y no arranca hasta que el hero ya se ve (algo más de un segundo después de entrar): mientras tanto se ve la imagen fija, que es el fotograma desde el que sigue el vídeo. Con «reducir movimiento» o con el ahorro de datos del navegador activado no se descarga: queda la imagen fija `assets/video/hero-poster.webp`. Se para al salir de pantalla.
 
 Para cambiarlo, sustituir esos dos archivos con los mismos nombres. El vídeo va en vertical, en blanco y negro y sin pista de audio; conviene que pese menos de 2 MB. Con `ffmpeg`:
 
 ```bash
-ffmpeg -i original.mp4 -an -vf "hue=s=0,eq=contrast=1.12,fade=t=in:st=0:d=0.5,fade=t=out:st=FIN:d=0.5,format=yuv420p" -c:v libx264 -preset veryslow -crf 30 -movflags +faststart assets/video/hero.mp4
+ffmpeg -i original.mp4 -an -vf "hue=s=0,eq=contrast=1.12,fade=t=in:st=0:d=0.25,fade=t=out:st=FIN:d=0.5,format=yuv420p" -c:v libx264 -preset veryslow -crf 30 -movflags +faststart assets/video/hero.mp4
 ```
 
 ```bash
-ffmpeg -ss 0.6 -i assets/video/hero.mp4 -frames:v 1 -quality 70 assets/video/hero-poster.webp
+ffmpeg -ss 0.3 -i assets/video/hero.mp4 -frames:v 1 -quality 70 assets/video/hero-poster.webp
 ```
 
-`FIN` es la duración del vídeo menos medio segundo: el fundido a negro del final y el del principio disimulan el salto del bucle.
+`FIN` es la duración del vídeo menos medio segundo: el fundido a negro del final y el del principio disimulan el salto del bucle. La imagen fija se saca en el segundo 0,3, ya pasado el fundido inicial; es el mismo punto desde el que arranca el vídeo la primera vez (`FROM` en `initHeroVideo`, en `js/main.js`), así que si se cambia uno hay que cambiar el otro. Si el vídeo pasa de 2 MB, subir `-crf` (el actual va con 32).
 
 ## Accesibilidad y movimiento
 
