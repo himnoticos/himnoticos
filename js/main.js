@@ -724,20 +724,26 @@
   /* ------------------------------------------------------------------
      Vídeo de fondo del hero: solo se descarga y se reproduce si procede
      (no con «reducir movimiento» ni con el ahorro de datos activado) y
-     se para cuando el hero sale de pantalla o la pestaña queda oculta
+     se para cuando el hero sale de pantalla o la pestaña queda oculta.
+     No arranca hasta que el hero ha entrado: mientras se descubre se ve
+     la imagen fija, y el vídeo sigue desde ese mismo fotograma
      ------------------------------------------------------------------ */
   function initHeroVideo() {
     const v = $('.hero__video video');
-    if (!v) return;
     const conn = navigator.connection;
-    if (RM || (conn && conn.saveData)) return;   // se queda la imagen fija
+    if (!v || RM || (conn && conn.saveData)) return { start() {} };   // se queda la imagen fija
     v.muted = true;
-    let inView = true, started = false;
+    const FROM = 0.3;     // s: el fotograma de la imagen fija (pasado el fundido inicial del vídeo)
+    const WAIT = 1400;    // ms desde que entra el hero: el vídeo ya se ve casi del todo
+    let inView = true, started = false, ready = false;
     const sync = () => {
+      if (!ready) return;
       if (!inView || doc.hidden) { v.pause(); return; }
       if (!started) {
         started = true;
-        try { v.currentTime = 0.6; } catch (e) { /* aún sin cargar: empezará desde el principio */ }   // el mismo fotograma que la imagen fija
+        // sin cargar aún, el navegador ignora el salto: se pide en cuanto conoce los datos del vídeo
+        const seek = () => { try { v.currentTime = FROM; } catch (e) { /* empezará desde el principio */ } };
+        if (v.readyState > 0) seek(); else v.addEventListener('loadedmetadata', seek, { once: true });
       }
       const p = v.play();
       if (p && p.catch) p.catch(() => {});   // si el navegador no deja reproducir, queda la imagen fija
@@ -748,6 +754,7 @@
       sync();
     }
     doc.addEventListener('visibilitychange', sync);
+    return { start() { setTimeout(() => { ready = true; sync(); }, WAIT); } };
   }
 
   function initHeader() {
@@ -1027,12 +1034,13 @@
      y se desliza a su sitio en el hero mientras aparece la home. El
      nombre no sale en la intro: se descubre al entrar, con el título
      ------------------------------------------------------------------ */
-  function runIntro(field, strike) {
+  function runIntro(field, strike, heroVideo) {
     const loader = $('.loader');
     const cv = loader && $('.loader__field', loader);
     const seen = root.classList.contains('no-intro');   // ya vista en esta sesión: lo decide el script del <head>
     const enter = () => {
       root.classList.add('is-in');
+      heroVideo.start();
       // terminada la entrada de las letras, el título ya puede desbordar (brillos)
       setTimeout(() => { const n = $('.hero__name'); if (n) n.classList.add('is-ready'); }, RM ? 0 : seen ? 1900 : 2400);
     };
@@ -1105,7 +1113,7 @@
   initMagnetic();
   initSpot();
   initHeader();
-  initHeroVideo();
+  const heroVideo = initHeroVideo();
   initSwipeColor();
   initLive();
   initRows();
@@ -1119,7 +1127,7 @@
     initMarquees();
   });
 
-  runIntro(field, strike);
+  runIntro(field, strike, heroVideo);
 
   requestAnimationFrame(frame);
 })();
