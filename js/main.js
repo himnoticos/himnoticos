@@ -1023,8 +1023,9 @@
   }
 
   /* ------------------------------------------------------------------
-     Intro: el rayo del logo cae desde arriba, enciende el nombre y se
-     desliza a su sitio en el hero mientras aparece la home
+     Intro: solo el rayo del logo, que cae desde arriba sobre fondo negro
+     y se desliza a su sitio en el hero mientras aparece la home. El
+     nombre no sale en la intro: se descubre al entrar, con el título
      ------------------------------------------------------------------ */
   function runIntro(field, strike) {
     const loader = $('.loader');
@@ -1057,11 +1058,11 @@
 
     const FALL = 430;    // ms que tarda cada raya en caer
     const GAP = 65;      // desfase entre rayas, del centro hacia fuera
-    const LIT = 560;     // se enciende el nombre
-    const HOLD = 1700;   // el hero toma el relevo
-    let t0 = 0, struck = false, lit = false, over = false;
+    const HOLD = 1250;   // el hero toma el relevo: el rayo ya ha caído y se ha enfriado
+    let t0 = 0, struck = false, over = false;
 
     const wait = ms => new Promise(r => setTimeout(r, ms));
+    // se espera a las tipografías para que el título, al descubrirse, salga ya con su letra
     const fonts = doc.fonts && doc.fonts.ready ? Promise.race([doc.fonts.ready, wait(2500)]) : Promise.resolve();
     Promise.all([wait(120), fonts]).then(() => { t0 = performance.now(); });
 
@@ -1075,15 +1076,19 @@
       ctx.clearRect(0, 0, W, H);
       drawBolt(ctx, dpr, { s: m.s, ox: m.ox, oy: m.oy, lean: 0, flow: 0, far: 0, dim: 1, heat, prog });
 
-      if (!struck && t >= FALL) { struck = true; S.energy = 1; strike.burst(W / 2, H * 0.7); }
-      if (!lit && t >= LIT) { lit = true; loader.classList.add('lit'); }
+      if (!struck && t >= FALL) {
+        // el impacto: destello y chispas donde la raya central toca el borde inferior de la pantalla
+        struck = true;
+        S.energy = 1;
+        const f = clamp((H - (m.oy + 391.5 * m.s)) / (770.5 * m.s), 0, 1);
+        strike.burst(m.ox + (590 - 415 * f) * m.s, H - 10);
+      }
       if (t >= HOLD) {
         over = true;
         removeEventListener('resize', resize);
         field.takeover(now);             // mismo rayo, misma posición: no se nota el relevo
-        loader.classList.add('out');
+        loader.remove();
         enter();
-        setTimeout(() => loader.remove(), 600);
       }
     });
   }
