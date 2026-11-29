@@ -108,6 +108,13 @@
     <!-- HERO -->
     <section class="hero">
       <canvas class="hero__field" aria-hidden="true"></canvas>
+      <!-- Vídeo de fondo: mitad izquierda en escritorio, parte de arriba en móvil; se funde con el rayo.
+           Decorativo y sin sonido. Lo arranca el script; sin él, o con «reducir movimiento», queda la imagen fija. -->
+      <div class="hero__video" aria-hidden="true">
+        <video muted loop playsinline preload="none" poster="assets/video/hero-poster.webp" tabindex="-1" disablepictureinpicture disableremoteplayback>
+          <source src="assets/video/hero.mp4" type="video/mp4">
+        </video>
+      </div>
 
       <div class="hero__meta" data-in style="--d:.9s">
         <span>Jaleo Band</span>

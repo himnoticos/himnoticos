@@ -67,7 +67,8 @@
   function heroMap(W, H) {
     const small = W < 760;
     const s = small ? H / 1020 : Math.max(H / 850, W / 1750);
-    return { s, ox: (small ? W * 0.58 : W * 0.7) - 450 * s, oy: (H - 900 * s) / 2 - H * (small ? 0.1 : 0.02) };
+    // en móvil el rayo va algo más a la derecha: la izquierda es del vídeo
+    return { s, ox: (small ? W * 0.74 : W * 0.7) - 450 * s, oy: (H - 900 * s) / 2 - H * (small ? 0.1 : 0.02) };
   }
   function introMap(W, H) {
     const s = Math.min(H / 900, W / 620);   // centrado y a toda pantalla
@@ -720,6 +721,35 @@
   /* ------------------------------------------------------------------
      Cabecera, pie y textos ajustados al ancho
      ------------------------------------------------------------------ */
+  /* ------------------------------------------------------------------
+     Vídeo de fondo del hero: solo se descarga y se reproduce si procede
+     (no con «reducir movimiento» ni con el ahorro de datos activado) y
+     se para cuando el hero sale de pantalla o la pestaña queda oculta
+     ------------------------------------------------------------------ */
+  function initHeroVideo() {
+    const v = $('.hero__video video');
+    if (!v) return;
+    const conn = navigator.connection;
+    if (RM || (conn && conn.saveData)) return;   // se queda la imagen fija
+    v.muted = true;
+    let inView = true, started = false;
+    const sync = () => {
+      if (!inView || doc.hidden) { v.pause(); return; }
+      if (!started) {
+        started = true;
+        try { v.currentTime = 0.6; } catch (e) { /* aún sin cargar: empezará desde el principio */ }   // el mismo fotograma que la imagen fija
+      }
+      const p = v.play();
+      if (p && p.catch) p.catch(() => {});   // si el navegador no deja reproducir, queda la imagen fija
+    };
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(es => { inView = es[es.length - 1].isIntersecting; sync(); }).observe(v);
+    } else {
+      sync();
+    }
+    doc.addEventListener('visibilitychange', sync);
+  }
+
   function initHeader() {
     const top = $('.top');
     if (!top) return;
@@ -1070,6 +1100,7 @@
   initMagnetic();
   initSpot();
   initHeader();
+  initHeroVideo();
   initSwipeColor();
   initLive();
   initRows();
