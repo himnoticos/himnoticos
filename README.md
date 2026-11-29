@@ -12,6 +12,7 @@ css/styles.css        estilos
 js/main.js            animaciones e interacciones
 assets/fonts/         tipografías autoalojadas (Archivo y Pirata One, licencia SIL OFL)
 assets/img/           favicon, imagen para compartir, fotos de la banda y portadas de los vídeos
+assets/video/         vídeo de fondo del hero y su imagen fija
 assets/docs/          aquí va el dossier en PDF
 ```
 
@@ -77,6 +78,24 @@ La dirección de GitHub Pages (`https://soyjuanmr-create.github.io/himnoticos/`)
 Las tarjetas de «En directo» abren el reproductor oficial de Instagram en una ventana sobre la página. El contenido de Instagram solo se carga al pulsar reproducir; antes no se hace ninguna petición a sus servidores, y por eso la web no necesita aviso de cookies. Sin JavaScript, cada tarjeta es un enlace normal al vídeo.
 
 Para cambiar un vídeo: en `index.html`, sustituir el identificador del reel (en `href` y en `data-reel`) y su portada en `assets/img/videos/`.
+
+## Vídeo del hero
+
+El hero lleva un vídeo de fondo en la mitad izquierda, que se funde con el rayo de la derecha. Va sin sonido, en bucle y alojado en la propia web (`assets/video/hero.mp4`), así que no añade cookies ni peticiones a terceros.
+
+Solo se descarga cuando va a reproducirse. Con «reducir movimiento» o con el ahorro de datos del navegador activado no se descarga: queda la imagen fija `assets/video/hero-poster.webp`. Se para al salir de pantalla.
+
+Para cambiarlo, sustituir esos dos archivos con los mismos nombres. El vídeo va en vertical, en blanco y negro y sin pista de audio; conviene que pese menos de 2 MB. Con `ffmpeg`:
+
+```bash
+ffmpeg -i original.mp4 -an -vf "hue=s=0,eq=contrast=1.12,fade=t=in:st=0:d=0.5,fade=t=out:st=FIN:d=0.5,format=yuv420p" -c:v libx264 -preset veryslow -crf 30 -movflags +faststart assets/video/hero.mp4
+```
+
+```bash
+ffmpeg -ss 0.6 -i assets/video/hero.mp4 -frames:v 1 -quality 70 assets/video/hero-poster.webp
+```
+
+`FIN` es la duración del vídeo menos medio segundo: el fundido a negro del final y el del principio disimulan el salto del bucle.
 
 ## Accesibilidad y movimiento
 
