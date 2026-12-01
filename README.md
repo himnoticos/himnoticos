@@ -43,29 +43,35 @@ Para enviar basta con el nombre, el tipo de evento y un correo o un teléfono; l
 
 Ese mismo correo trae un código alternativo. Conviene sustituir con él la dirección en el atributo `action` del `<form id="booking">` de `index.html` (`https://formsubmit.co/CÓDIGO`), para que el correo no quede visible en el código de la página.
 
+## WhatsApp
+
+El botón «Escríbenos por WhatsApp» de la sección de contratación abre un chat con el **+34 617 32 85 11**. Para cambiar el número: en `index.html`, dentro de `<p class="contact__fast">`, sustituirlo en el enlace `https://wa.me/…` (prefijo 34, sin `+` ni espacios).
+
+## Logo
+
+El logo de la cabecera es el de la banda (tipografía Markind, de Say Studio), vectorizado a partir de su arte original. Está incrustado como símbolo SVG `logo-word` al principio de `index.html` y de `legal.html`, y toma el color del texto.
+
+Markind es una tipografía comercial y no está incluida en la web: los titulares en letra gótica usan Pirata One. Para usar Markind también en los textos hace falta el archivo de la fuente con licencia de uso web.
+
 ## Pendiente antes del lanzamiento definitivo
 
 Lo siguiente está visible con datos de muestra, para ver cómo queda.
 
-### 1. WhatsApp
-
-El botón «Escríbenos por WhatsApp» de la sección de contratación apunta a `34000000000`, un número que no existe (a propósito, para que nadie acabe escribiendo a un desconocido). En `index.html`, dentro de `<p class="contact__fast">`, cambiarlo por el real: prefijo 34, sin `+` ni espacios.
-
-### 2. Dossier para promotores
+### 1. Dossier para promotores
 
 `assets/docs/dossier-los-himnoticos.pdf` es un documento de muestra, marcado como tal en todas sus páginas. Para poner el definitivo, sustituirlo por otro PDF con ese mismo nombre.
 
-### 3. Textos legales
+### 2. Textos legales
 
 `legal.html` es un borrador. Lo que falta está resaltado entre corchetes: titular, NIF, domicilio, fecha y dos puntos que debe revisar alguien con criterio legal (jurisdicción y dónde trata los datos el servicio del formulario). Al completarlo, quitar de `legal.html` la línea `<meta name="robots" content="noindex">`.
 
-### 4. Indexación en buscadores
+### 3. Indexación en buscadores
 
 `index.html` lleva también `<meta name="robots" content="noindex">` para que Google no indexe la web mientras tenga datos de muestra. Quitar esa línea al lanzar.
 
 Después de quitarla, dar de alta la web en [Google Search Console](https://search.google.com/search-console) y enviar ahí la dirección de `sitemap.xml`. Poner el enlace de la web en la bio de Instagram también ayuda a que Google la encuentre.
 
-### 5. Dominio propio
+### 4. Dominio propio
 
 La dirección de GitHub Pages (`https://soyjuanmr-create.github.io/himnoticos/`) aparece en cuatro sitios. Si la web pasa a un dominio propio, cambiarla en todos:
 
