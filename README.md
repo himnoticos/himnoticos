@@ -79,6 +79,12 @@ Las tarjetas de «En directo» abren el reproductor oficial de Instagram en una 
 
 Para cambiar un vídeo: en `index.html`, sustituir el identificador del reel (en `href` y en `data-reel`) y su portada en `assets/img/videos/`.
 
+## Playlist
+
+La sección «Repertorio» muestra el reproductor oficial de Spotify con la playlist de la banda. Igual que los vídeos, solo se carga al pulsar.
+
+Para cambiar de playlist: en `index.html`, sustituir el identificador en los dos enlaces de la sección y en `data-spotify`. La cinta de artistas que hay debajo es texto fijo: si cambia el repertorio, hay que actualizarla a mano (aparece dos veces, una oculta para lectores de pantalla y buscadores y otra visible).
+
 ## Vídeo del hero
 
 El hero lleva un vídeo de fondo en la mitad izquierda, que se funde con el rayo de la derecha. Va sin sonido, en bucle y alojado en la propia web (`assets/video/hero.mp4`), así que no añade cookies ni peticiones a terceros.
