@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { MailError, createResendMailer } from '../src/correo.js';
+import { MailError, createResendMailer, mailFailureCode } from '../src/correo.js';
 
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 const MAIL = { subject: 'Asunto', text: 'Texto', html: '<p>Texto</p>', replyTo: 'marta@example.com', idempotencyKey: 'chat-abc-1' };
@@ -51,6 +51,9 @@ test('reintenta una vez los fallos pasajeros, con la misma clave para no duplica
 
   const net = mailerWith([new TypeError('fetch failed'), json(200, { id: 'ok2' })]);
   assert.deepEqual(await net.mailer.send(MAIL), { id: 'ok2' });
+
+  const down = mailerWith([new TypeError('fetch failed'), new TypeError('fetch failed')]);
+  await assert.rejects(down.mailer.send(MAIL), error => mailFailureCode(error) === 'correo_sin_conexion');
 });
 
 test('no reintenta lo que no tiene arreglo y explica el motivo', async () => {
@@ -67,6 +70,7 @@ test('no reintenta lo que no tiene arreglo y explica el motivo', async () => {
       assert.equal(error.status, status);
       assert.equal(error.code, body.name);
       assert.equal(error.message, body.message);
+      assert.equal(mailFailureCode(error), `correo_${status}`);
       return true;
     });
     assert.equal(calls.length, 1, `no se reintenta un ${status}`);

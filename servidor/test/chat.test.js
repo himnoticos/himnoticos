@@ -80,7 +80,7 @@ test('la petición a la IA usa Haiku y solo parámetros que el modelo admite', a
   assert.deepEqual([...tool.input_schema.required].sort(), Object.keys(tool.input_schema.properties).sort());
 
   // Instrucciones: con la fecha de hoy, el correo de la banda, y sin WhatsApp como vía de contacto
-  assert.match(first.system, /Hoy es \w+, \d{1,2} de \w+ de \d{4}\./);
+  assert.match(first.system, /Hoy es \p{L}+, \d{1,2} de \p{L}+ de \d{4}\./u);
   assert.match(first.system, /himnoticos@gmail\.com/);
   assert.match(first.system, /No atienden por teléfono ni por WhatsApp/);
   assert.equal(second.system, first.system, 'las instrucciones no cambian durante la conversación');
@@ -170,10 +170,12 @@ test('si el correo falla se avisa a la persona, no se da por enviado y se puede 
   assert.equal(a.body.sent, false);
   assert.equal(a.body.done, false);
   assert.match(a.body.reply, /No he podido enviar la solicitud/);
+  assert.equal(a.body.detalle, 'correo_500', 'el motivo del fallo se ve desde fuera, sin textos ni datos');
   assert.equal(mailer.sent.length, 0);
 
   const b = await s.chat('Envíala', a.body.sessionId);
   assert.equal(b.body.sent, true);
+  assert.equal(b.body.detalle, undefined);
   assert.equal(mailer.sent.length, 1);
   assert.match(mailer.sent[0].idempotencyKey, /-2$/);
 

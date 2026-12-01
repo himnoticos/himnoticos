@@ -18,6 +18,12 @@ test('GET /health responde sin necesidad de origen', async t => {
   assert.equal(res.headers.get('cache-control'), 'no-store');
 });
 
+test('GET /health dice qué versión está desplegada', async t => {
+  const s = await startServer({ env: { RAILWAY_GIT_COMMIT_SHA: 'abcdef1234567890' } });
+  t.after(s.close);
+  assert.equal((await (await fetch(`${s.base}/health`)).json()).version, 'abcdef1');
+});
+
 test('rutas y métodos desconocidos', async t => {
   const s = await startServer();
   t.after(s.close);
@@ -146,6 +152,7 @@ test('si el correo del formulario falla se dice claramente y no cuenta para el l
   const fail = await s.post('/solicitud', FORM);
   assert.equal(fail.status, 502);
   assert.equal(fail.body.ok, false);
+  assert.equal(fail.body.detalle, 'correo_500');
   assert.match(fail.body.message, /No se ha podido enviar/);
 
   assert.equal((await s.post('/solicitud', FORM)).status, 200);
