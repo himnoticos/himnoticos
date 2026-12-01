@@ -8,7 +8,7 @@
   <!-- Dirección oficial de la página. Si se pasa a un dominio propio, cambiarla aquí, en og:url, en og:image,
        en los datos estructurados de más abajo y en sitemap.xml. -->
   <link rel="canonical" href="https://soyjuanmr-create.github.io/himnoticos/">
-  <!-- PROVISIONAL: sin indexar mientras el dossier sea de muestra. Quitar al lanzar. -->
+  <!-- PROVISIONAL: sin indexar en buscadores hasta que la banda dé por lanzada la web. Quitar al lanzar. -->
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#0a0908">
   <meta property="og:type" content="website">
@@ -23,7 +23,7 @@
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
   <link rel="preload" href="assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/pirata-one.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/markind-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/styles.css">
   <!-- La intro se ve una vez por sesión: en las siguientes cargas la página entra directamente -->
   <script>(function (d) { d.classList.add('js'); try { if (sessionStorage.getItem('himnoticos-intro')) d.classList.add('no-intro'); } catch (e) {} })(document.documentElement);</script>
@@ -294,7 +294,7 @@
       <ul class="band__list" data-reveal>
         <li class="member" style="--i:0">
           <figure>
-            <div class="member__photo"><img src="assets/img/banda/javi.webp" width="539" height="629" alt="Javi tocando la guitarra eléctrica" loading="lazy" decoding="async" style="--pos:30% 50%"></div>
+            <div class="member__photo"><img src="assets/img/banda/javi.webp" width="900" height="1260" alt="Javi tocando la guitarra, con el logo de la banda en la pantalla del escenario" loading="lazy" decoding="async" style="--pos:50% 50%;--bw:2.3"></div>
             <figcaption><span class="member__name goth">Javi</span><span class="member__role">Guitarra</span></figcaption>
           </figure>
         </li>
@@ -306,19 +306,19 @@
         </li>
         <li class="member" style="--i:2">
           <figure>
-            <div class="member__photo"><img src="assets/img/banda/joe.webp" width="593" height="851" alt="Joe cantando en directo con el micrófono en la mano y gafas de sol" loading="lazy" decoding="async" style="--pos:50% 0%"></div>
+            <div class="member__photo"><img src="assets/img/banda/joe.webp" width="900" height="1260" alt="Joe cantando al micrófono con una copa en la mano" loading="lazy" decoding="async" style="--pos:50% 50%;--bw:1.3"></div>
             <figcaption><span class="member__name goth">Joe</span><span class="member__role">Voz</span></figcaption>
           </figure>
         </li>
         <li class="member" style="--i:3">
           <figure>
-            <div class="member__photo"><img src="assets/img/banda/paco.webp" width="527" height="806" alt="Paco a la batería con gafas de sol" loading="lazy" decoding="async" style="--pos:50% 10%"></div>
+            <div class="member__photo"><img src="assets/img/banda/paco.webp" width="600" height="840" alt="Paco a la batería, cantando coros, con el rayo de la banda detrás" loading="lazy" decoding="async" style="--pos:50% 50%;--bw:1.7"></div>
             <figcaption><span class="member__name goth">Paco</span><span class="member__role">Batería</span></figcaption>
           </figure>
         </li>
         <li class="member" style="--i:4">
           <figure>
-            <div class="member__photo"><img src="assets/img/banda/roi.webp" width="626" height="854" alt="Roi tocando la guitarra en pleno concierto" loading="lazy" decoding="async" style="--pos:45% 50%"></div>
+            <div class="member__photo"><img src="assets/img/banda/roi.webp" width="717" height="1004" alt="Roi tocando la guitarra bajo los focos" loading="lazy" decoding="async" style="--pos:50% 50%;--bw:1.2"></div>
             <figcaption><span class="member__name goth">Roi</span><span class="member__role">Guitarra</span></figcaption>
           </figure>
         </li>
@@ -366,12 +366,11 @@
         </li>
       </ul>
 
-      <!-- Dossier para promotores. EL PDF ES DE MUESTRA: sustituirlo por el definitivo con el mismo nombre
-           (assets/docs/dossier-los-himnoticos.pdf). -->
+      <!-- Dossier para promotores: se genera con herramientas/dossier/generar.js (ver README) -->
       <aside class="dossier" data-reveal>
         <div>
           <p class="dossier__t">¿Programas un festival o una sala?</p>
-          <p class="dossier__d">Bio, fotos en alta y rider técnico, en un solo PDF.</p>
+          <p class="dossier__d">La banda, el repertorio y el rider técnico, en un solo PDF.</p>
         </div>
         <a class="btn" href="assets/docs/dossier-los-himnoticos.pdf" download data-magnetic>
           <span class="btn__label">Descargar dossier</span>

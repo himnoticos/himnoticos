@@ -10,10 +10,11 @@ legal.html            aviso legal, política de privacidad y cookies
 sitemap.xml           mapa del sitio para buscadores
 css/styles.css        estilos
 js/main.js            animaciones e interacciones
-assets/fonts/         tipografías autoalojadas (Archivo y Pirata One, licencia SIL OFL)
+assets/fonts/         tipografías autoalojadas (Archivo, libre; Markind, comercial)
 assets/img/           favicon, imagen para compartir, fotos de la banda y portadas de los vídeos
 assets/video/         vídeo de fondo del hero y su imagen fija
-assets/docs/          aquí va el dossier en PDF
+assets/docs/          dossier para promotores, en PDF
+herramientas/dossier/ fuente del dossier y script que lo genera
 ```
 
 ## Verla en local
@@ -51,33 +52,42 @@ El botón «Escríbenos por WhatsApp» de la sección de contratación abre un c
 
 El logo de la cabecera y el del título del hero es el de la banda (tipografía Markind, de Say Studio), vectorizado a partir de su arte original. Está incrustado una sola vez como símbolo SVG `logo-word` al principio de `index.html` y de `legal.html`, y toma el color del texto. La electricidad que salta del logo del hero al pasar el ratón se calcula a partir de ese mismo trazado, así que si se sustituye el logo sigue funcionando.
 
-Markind es una tipografía comercial y no está incluida en la web: los titulares en letra gótica usan Pirata One. Para usar Markind también en los textos hace falta el archivo de la fuente con licencia de uso web.
+Los titulares en letra de acento usan también Markind (itálica), con los archivos que aportó la banda. Es una tipografía comercial de Say Studio: su uso en la web depende de que la licencia de la banda cubra el uso web. En `assets/fonts/` solo va un subconjunto latino en WOFF2.
+
+## Dossier para promotores
+
+El bloque «¿Programas un festival o una sala?» descarga `assets/docs/dossier-los-himnoticos.pdf`: portada, la banda (texto, fotos, escenarios y repertorio) y el rider técnico con el plano de escenario.
+
+El PDF no se edita a mano. Su fuente es `herramientas/dossier/dossier.html` y se genera con:
+
+```bash
+node herramientas/dossier/generar.js
+```
+
+Necesita Playwright con Chromium. El script toma del propio repositorio las tipografías, las fotos de la banda y el logo, y avisa si alguna página se sale de la hoja. Los datos del rider (lista de canales, P.A., monitores y requerimientos) y el plano de escenario (`plano-escenario.jpg`) salen del rider técnico de la banda; si el rider cambia, hay que actualizar `dossier.html` y volver a generar.
+
+Como contacto figuran el correo, el WhatsApp y el Instagram de la banda, los mismos de la web. El rider original incluye además un nombre y un móvil personales, que no se han publicado.
 
 ## Pendiente antes del lanzamiento definitivo
 
-Lo siguiente está visible con datos de muestra, para ver cómo queda.
-
-### 1. Dossier para promotores
-
-`assets/docs/dossier-los-himnoticos.pdf` es un documento de muestra, marcado como tal en todas sus páginas. Para poner el definitivo, sustituirlo por otro PDF con ese mismo nombre.
-
-### 2. Textos legales
+### 1. Textos legales
 
 `legal.html` es un borrador. Lo que falta está resaltado entre corchetes: titular, NIF, domicilio, fecha y dos puntos que debe revisar alguien con criterio legal (jurisdicción y dónde trata los datos el servicio del formulario). Al completarlo, quitar de `legal.html` la línea `<meta name="robots" content="noindex">`.
 
-### 3. Indexación en buscadores
+### 2. Indexación en buscadores
 
-`index.html` lleva también `<meta name="robots" content="noindex">` para que Google no indexe la web mientras tenga datos de muestra. Quitar esa línea al lanzar.
+`index.html` lleva también `<meta name="robots" content="noindex">` para que Google no indexe la web hasta que la banda la dé por lanzada. Quitar esa línea al lanzar.
 
 Después de quitarla, dar de alta la web en [Google Search Console](https://search.google.com/search-console) y enviar ahí la dirección de `sitemap.xml`. Poner el enlace de la web en la bio de Instagram también ayuda a que Google la encuentre.
 
-### 4. Dominio propio
+### 3. Dominio propio
 
-La dirección de GitHub Pages (`https://soyjuanmr-create.github.io/himnoticos/`) aparece en cuatro sitios. Si la web pasa a un dominio propio, cambiarla en todos:
+La dirección de GitHub Pages (`https://soyjuanmr-create.github.io/himnoticos/`) aparece en cinco sitios. Si la web pasa a un dominio propio, cambiarla en todos:
 
 - en el `<head>` de `index.html`: `canonical`, `og:url` y `og:image`;
 - en el mismo `<head>`, dentro de los datos estructurados (`url`, `image` y `logo`);
-- en `sitemap.xml`.
+- en `sitemap.xml`;
+- en `herramientas/dossier/dossier.html` (línea «Vídeos en directo y playlist completa»), y volver a generar el PDF.
 
 ## Vídeos
 

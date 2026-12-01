@@ -1,0 +1,220 @@
+<!doctype html>
+<!-- Fuente del dossier para promotores. No se abre tal cual: `generar.js` sustituye las marcas {{…}}
+     (tipografías, imágenes y logo) y lo convierte en assets/docs/dossier-los-himnoticos.pdf. -->
+<html lang="es-ES">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Los Himnóticos · Dossier para promotores</title>
+<style>
+  @font-face { font-family: "Archivo"; src: url("{{data:assets/fonts/archivo-var.woff2}}") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; }
+  @font-face { font-family: "Markind"; src: url("{{data:assets/fonts/markind-italic.woff2}}") format("woff2"); font-style: italic; }
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font: 500 9.5pt/1.45 "Archivo", sans-serif; color: #f3e9dc; background: #0a0908; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { position: relative; width: 210mm; height: 297mm; padding: 17mm 18mm 20mm; overflow: hidden; background: #0a0908; page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+  .mk { font-family: "Markind", Georgia, serif; font-style: italic; font-weight: 400; color: #f26e26; }
+  .label { margin: 0; font-size: 7.5pt; font-weight: 700; font-stretch: 112%; letter-spacing: .24em; text-transform: uppercase; color: #a2968b; }
+  .label b { color: #f26e26; margin-right: .8em; }
+  h2 { margin: 3mm 0 6mm; font-size: 34pt; font-weight: 900; font-stretch: 62%; line-height: .95; text-transform: uppercase; }
+  h2 .mk { font-size: .9em; text-transform: none; }
+  h3 { margin: 0 0 2.5mm; font-size: 10.5pt; font-weight: 900; font-stretch: 75%; letter-spacing: .02em; text-transform: uppercase; color: #f26e26; }
+  p { margin: 0 0 2.5mm; }
+  .foot { position: absolute; left: 18mm; right: 18mm; bottom: 10mm; display: flex; justify-content: space-between; padding-top: 3mm; border-top: .3mm solid rgba(243, 233, 220, .18); font-size: 7pt; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: #a2968b; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 9mm; }
+
+  /* 1 · Portada */
+  .cover { padding: 0; }
+  .cover__bolt { position: absolute; right: -30mm; top: -8mm; width: 215mm; height: 300mm; }
+  .cover__meta { position: absolute; left: 18mm; right: 18mm; top: 17mm; display: flex; justify-content: space-between; padding-top: 3mm; border-top: .3mm solid rgba(243, 233, 220, .18); }
+  .cover__intro { position: absolute; left: 18mm; top: 34mm; width: 92mm; }
+  .cover__text { position: absolute; left: 16mm; right: 16mm; bottom: 30mm; }
+  .cover__logo { position: relative; }
+  .cover__logo svg { display: block; width: 100%; fill: #f3e9dc; filter: drop-shadow(0 1mm 4mm rgba(10, 9, 8, .6)); }
+  .cover__tag { position: absolute; right: 3%; top: 42%; padding: .6mm 4.5mm 1.6mm; background: #f26e26; color: #0a0908; font-size: 21pt; line-height: 1; transform-origin: 100% 0; transform: rotate(-12.3deg); box-shadow: 1mm 1mm 0 #0a0908; }
+  .cover__sub { margin: 0; font-size: 12.5pt; font-weight: 700; font-stretch: 112%; letter-spacing: .24em; text-transform: uppercase; }
+  .cover__line { margin: 3mm 0 0; font-size: 11pt; color: #d9cfc3; }
+
+  /* 2 · La banda */
+  .banner { display: block; width: 100%; height: 50mm; object-fit: cover; object-position: 50% 30%; margin-bottom: 6mm; }
+  .lead { font-size: 11.5pt; line-height: 1.4; }
+  .lead strong { font-weight: 800; }
+  .quote { margin: 3.5mm 0 5mm; padding-left: 4mm; border-left: 1.1mm solid #f26e26; font-size: 10pt; color: #d9cfc3; }
+  .band { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3mm; margin-bottom: 5mm; }
+  .band figure { margin: 0; }
+  .band img { display: block; width: 100%; aspect-ratio: 5 / 6.2; object-fit: cover; filter: grayscale(1) contrast(1.12) brightness(var(--bw, 1)); }
+  .band figcaption { margin-top: 1.6mm; }
+  .band .mk { display: block; font-size: 14.5pt; line-height: 1.05; }
+  .band small { display: block; font-size: 6.6pt; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: #a2968b; }
+  ul.plain { margin: 0; padding: 0; list-style: none; }
+  ul.plain li { padding: 1.3mm 0; border-bottom: .3mm solid rgba(243, 233, 220, .18); font-weight: 800; font-stretch: 75%; text-transform: uppercase; }
+  ul.plain li span { display: block; font-size: 8pt; font-weight: 500; font-stretch: 100%; text-transform: none; color: #a2968b; }
+  .rep { margin-top: 4.5mm; }
+  .rep p { margin: 0; font-size: 8.6pt; line-height: 1.5; color: #d9cfc3; }
+  .rep p b { color: #f26e26; font-weight: 500; }
+  .links { margin-top: 4mm; font-size: 8.4pt; color: #a2968b; }
+  .links b { color: #f3e9dc; font-weight: 700; }
+
+  /* 3 · Rider técnico */
+  .rider h2 { margin-bottom: 4mm; }
+  .format { position: absolute; right: 18mm; top: 21mm; text-align: right; }
+  .format .mk { display: block; font-size: 17pt; line-height: 1; }
+  .plot { width: 136mm; margin: 0 auto 4.5mm; padding: 1.5mm 3mm; background: #fff; border-radius: 1.2mm; }
+  .plot img { display: block; width: 100%; }
+  table { width: 100%; border-collapse: collapse; font-size: 8pt; }
+  th, td { padding: 1.25mm 2mm; border-bottom: .3mm solid rgba(243, 233, 220, .18); text-align: left; vertical-align: top; }
+  td.n { width: 6mm; color: #f26e26; font-weight: 800; }
+  td.k { width: 31mm; font-weight: 800; font-stretch: 87%; text-transform: uppercase; }
+  td.v { color: #d9cfc3; }
+  .pa { margin: 0 0 3.5mm; font-size: 8pt; color: #d9cfc3; }
+  .req { margin: 4.5mm 0 0; }
+  .req ul { margin: 0; padding: 0 0 0 4mm; font-size: 8.2pt; color: #d9cfc3; }
+  .req li { margin-bottom: .7mm; }
+  .req li b, .obs b { color: #f3e9dc; font-weight: 800; }
+  .obs { margin: 3mm 0 0; font-size: 8.2pt; color: #d9cfc3; }
+  .contact { position: absolute; left: 18mm; right: 18mm; bottom: 19mm; padding: 3.5mm 6mm 4mm; background: #f26e26; color: #0a0908; }
+  .contact .label { color: rgba(10, 9, 8, .78); }
+  .contact__row { display: flex; justify-content: space-between; gap: 6mm; margin-top: 1.6mm; }
+  .contact__row p { margin: 0; font-size: 11.5pt; font-weight: 900; font-stretch: 75%; white-space: nowrap; }
+  .contact__row span { font-weight: 600; font-stretch: 100%; font-size: 7.5pt; letter-spacing: .08em; text-transform: uppercase; opacity: .8; margin-right: 1.5mm; }
+</style>
+</head>
+<body>
+
+<!-- 1 · Portada -->
+<section class="page cover">
+  <svg class="cover__bolt" viewBox="0 0 900 1260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <g fill="none" stroke="#f26e26" stroke-linejoin="miter" stroke-miterlimit="8" transform="translate(0 120)">
+      <path stroke-width="3" d="M532 -120 105 570 435 500 175 1162"/>
+      <path stroke-width="6" d="M587 -120 195.8 511.3 512.5 445.8 175 1162"/>
+      <path stroke-width="12" d="M641 -120 286.5 452.5 590 391.5 175 1162"/>
+      <path stroke-width="6" d="M696 -120 377.3 393.8 667.5 337.3 175 1162"/>
+      <path stroke-width="3" d="M750 -120 468 335 745 283 175 1162"/>
+    </g>
+  </svg>
+  <div class="cover__meta"><p class="label">Rock en directo</p><p class="label">Valencia y donde haga falta</p></div>
+  <div class="cover__intro">
+    <p class="cover__sub">Dossier para promotores</p>
+    <p class="cover__line">Himnos de rock internacional para festivales, eventos y fiestas que no se quieren acabar.</p>
+  </div>
+  <div class="cover__text">
+    <div class="cover__logo">
+      <svg viewBox="0 0 1489 487" role="img" aria-label="Los Himnóticos"><path d="{{logo}}"/></svg>
+      <span class="cover__tag mk" style="color:#0a0908">Jaleo Band</span>
+    </div>
+  </div>
+  <div class="foot"><span>himnoticos@gmail.com</span><span>@himnoticos</span></div>
+</section>
+
+<!-- 2 · La banda -->
+<section class="page">
+  <p class="label"><b>01</b> La banda</p>
+  <h2>Los <span class="mk">culpables.</span></h2>
+  <img class="banner" src="{{data:herramientas/dossier/directo.jpg}}" alt="">
+  <p class="lead"><strong>Una relación de cinco bastante ruidosa.</strong> De Valencia, con cierta obsesión por el rock internacional, los temazos y las canciones que otras bandas no se atreven a meter en el repertorio.</p>
+  <p class="quote">No tocamos lo de siempre. Tocamos lo que siempre quisimos escuchar. Mucho inglés. Mucha electricidad. Muy poca vergüenza. No venimos a amenizarte la noche. Venimos a ser tu noche.</p>
+
+  <div class="band">
+    <figure><img src="{{data:assets/img/banda/javi.webp}}" style="--bw:2.1" alt=""><figcaption><span class="mk">Javi</span><small>Guitarra</small></figcaption></figure>
+    <figure><img src="{{data:assets/img/banda/charlie.webp}}" style="object-position:50% 0" alt=""><figcaption><span class="mk">Charlie</span><small>Bajo</small></figcaption></figure>
+    <figure><img src="{{data:assets/img/banda/joe.webp}}" style="--bw:1.25" alt=""><figcaption><span class="mk">Joe</span><small>Voz</small></figcaption></figure>
+    <figure><img src="{{data:assets/img/banda/paco.webp}}" style="--bw:1.6" alt=""><figcaption><span class="mk">Paco</span><small>Batería</small></figcaption></figure>
+    <figure><img src="{{data:assets/img/banda/roi.webp}}" style="--bw:1.15" alt=""><figcaption><span class="mk">Roi</span><small>Guitarra</small></figcaption></figure>
+  </div>
+
+  <div class="cols">
+    <div>
+      <h3>Ya ha habido jaleo en</h3>
+      <ul class="plain">
+        <li>Roig Arena</li>
+        <li>Love to Rock</li>
+        <li>Hard Rock Cafe Valencia</li>
+        <li>Tardeo Canalla</li>
+        <li>Vicio BCN</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Dónde encajamos</h3>
+      <ul class="plain">
+        <li>Festivales y salas</li>
+        <li>Eventos de empresa</li>
+        <li>Fiestas privadas</li>
+        <li>Tardeos</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="rep">
+    <h3>En el repertorio</h3>
+    <p>Arctic Monkeys <b>·</b> Arde Bogotá <b>·</b> Dick Dale <b>·</b> The Black Keys <b>·</b> Two Door Cinema Club <b>·</b> Lori Meyers <b>·</b> The Kinks <b>·</b> Amy Winehouse <b>·</b> Tirano <b>·</b> El Columpio Asesino <b>·</b> Gorillaz <b>·</b> Oasis <b>·</b> Miss Caffeina <b>·</b> Sexy Zebras <b>·</b> Molotov <b>·</b> Iván Ferreiro <b>·</b> Vetusta Morla <b>·</b> Justice <b>·</b> The Hives <b>·</b> The Beatles <b>·</b> The Strokes <b>·</b> Blur <b>·</b> Mando Diao <b>·</b> Jet <b>·</b> Britney Spears <b>·</b> The Killers <b>·</b> Franz Ferdinand <b>·</b> The White Stripes</p>
+    <p class="links"><b>Vídeos en directo y playlist completa:</b> soyjuanmr-create.github.io/himnoticos &nbsp;·&nbsp; <b>Instagram:</b> @himnoticos</p>
+  </div>
+  <div class="foot"><span>Los Himnóticos · Dossier para promotores</span><span>02</span></div>
+</section>
+
+<!-- 3 · Rider técnico (datos del rider de la banda) -->
+<section class="page rider">
+  <p class="label"><b>02</b> Rider técnico</p>
+  <h2>Stage <span class="mk">plot.</span></h2>
+  <div class="format"><p class="label">Formato</p><span class="mk">Quinteto</span></div>
+  <div class="plot"><img src="{{data:herramientas/dossier/plano-escenario.jpg}}" alt="Plano de escenario: batería al fondo, bajo a la izquierda, dos guitarras a los lados y voz en el centro, con cinco monitores"></div>
+
+  <div class="cols">
+    <div>
+      <h3>Lista de canales · Microfonía / D.I.</h3>
+      <table>
+        <tr><td class="n">1</td><td class="k">Bombo</td><td class="v">AKG D 112 o similar</td></tr>
+        <tr><td class="n">2</td><td class="k">Caja</td><td class="v">Shure SM57 o similar</td></tr>
+        <tr><td class="n">3</td><td class="k">OH L</td><td class="v">Shure SM 81 o similar</td></tr>
+        <tr><td class="n">4</td><td class="k">OH R</td><td class="v">Shure SM 81 o similar</td></tr>
+        <tr><td class="n">5</td><td class="k">Bajo</td><td class="v">DI Box</td></tr>
+        <tr><td class="n">6</td><td class="k">Guit. eléctrica</td><td class="v">Shure SM 57</td></tr>
+        <tr><td class="n">7</td><td class="k">Guit. eléctrica</td><td class="v">Shure SM 57</td></tr>
+        <tr><td class="n">8</td><td class="k">Voz principal</td><td class="v">Shure SM 58 wireless</td></tr>
+        <tr><td class="n">9</td><td class="k">Coro guitarra</td><td class="v">Shure SM 58</td></tr>
+        <tr><td class="n">10</td><td class="k">Coro guitarra</td><td class="v">Shure SM 58</td></tr>
+        <tr><td class="n">11</td><td class="k">Coro drums</td><td class="v">Shure SM 58</td></tr>
+      </table>
+    </div>
+    <div>
+      <h3>P.A. · Sonido audiencia</h3>
+      <p class="pa">Se requiere sistema de sonido principal para audiencia compuesto por sub y top. Ej.: 2 x JBL PRX 818 + 2 x JBL PRX 815.</p>
+      <h3>Monitores · Sonido músicos</h3>
+      <table>
+        <tr><td class="n">1</td><td class="v">Envío monitor cantante</td></tr>
+        <tr><td class="n">2</td><td class="v">Envío monitor guitarra 1</td></tr>
+        <tr><td class="n">3</td><td class="v">In-ear guitarra 2 (propio)</td></tr>
+        <tr><td class="n">4</td><td class="v">Envío monitor batería</td></tr>
+        <tr><td class="n">5</td><td class="v">Envío monitor bajista</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="req">
+    <h3>Requerimientos generales</h3>
+    <ul>
+      <li>Se requiere la microfonía de la lista de arriba. <b>Deseable microfonía para toms y base de batería.</b></li>
+      <li>Se requiere sistema de sonido principal para audiencia compuesto por sub y top.</li>
+      <li>Se requieren los monitores especificados en la lista de arriba para escucha de los músicos.</li>
+      <li>Se requieren envíos independientes a monitores.</li>
+      <li>Se requiere mesa de mezclas digital, tomas de corriente, pies de micro, cableado, etc.</li>
+      <li><b>Se requiere al menos un técnico de sonido cualificado (montaje, prueba y show).</b></li>
+    </ul>
+  </div>
+  <p class="obs"><b>Observaciones:</b> los instrumentos y el backline los aporta la banda.</p>
+
+  <div class="contact">
+    <p class="label">Contratación</p>
+    <div class="contact__row">
+      <p><span>Correo</span>himnoticos@gmail.com</p>
+      <p><span>WhatsApp</span>+34 617 32 85 11</p>
+      <p><span>Instagram</span>@himnoticos</p>
+    </div>
+  </div>
+  <div class="foot"><span>Los Himnóticos · Dossier para promotores</span><span>03</span></div>
+</section>
+
+</body>
+</html>
