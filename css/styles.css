@@ -2,7 +2,7 @@
    Los Himnóticos · Jaleo Band
    ========================================================================== */
 
-/* ---------- Tipografías (autoalojadas, SIL OFL) ---------- */
+/* ---------- Tipografías (autoalojadas; licencias en assets/fonts/LICENCIAS.txt) ---------- */
 @font-face {
   font-family: "Archivo";
   src: url("../assets/fonts/archivo-var.woff2") format("woff2");
@@ -12,10 +12,10 @@
   font-display: swap;
 }
 @font-face {
-  font-family: "Pirata One";
-  src: url("../assets/fonts/pirata-one.woff2") format("woff2");
+  font-family: "Markind";
+  src: url("../assets/fonts/markind-italic.woff2") format("woff2");
   font-weight: 400;
-  font-style: normal;
+  font-style: italic;
   font-display: swap;
 }
 
@@ -35,7 +35,7 @@
   --ease-io: cubic-bezier(.76, 0, .24, 1);
 
   --f-sans: "Archivo", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --f-goth: "Pirata One", "Archivo", Georgia, serif;
+  --f-goth: "Markind", Georgia, "Times New Roman", serif;   /* la tipografía del logo */
 
   color-scheme: dark;
 }
@@ -89,17 +89,16 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .skip:focus { top: 1rem; }
 
-/* Gótica inclinada: guiño al wordmark de la banda */
+/* Letra de acento: Markind itálica, la tipografía del logo de la banda */
 .goth {
   display: inline-block;
   font-family: var(--f-goth);
   font-weight: 400;
   font-stretch: normal;
-  font-style: normal;
+  font-style: italic;
   text-transform: none;
-  letter-spacing: .005em;
+  letter-spacing: 0;
   color: var(--orange);
-  transform: skewX(-11deg);
 }
 
 .label {
@@ -118,7 +117,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .h-xl { font-size: clamp(2.6rem, 8.4vw, 8.5rem); line-height: .86; }
 /* 10.6vw: «¿Montamos un jaleo?» cabe en una línea desde tablet, y el formulario queda a la vista */
 .h-xxl { font-size: clamp(3.2rem, 10.6vw, 13rem); line-height: .82; }
-.h-xl .goth, .h-xxl .goth { font-size: 1.08em; line-height: .8; }
+.h-xl .goth, .h-xxl .goth { font-size: .92em; line-height: .95; }
 
 /* ---------- Botones y enlaces ---------- */
 .btn {
@@ -331,15 +330,15 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .hero__tag {
   position: absolute; right: 3%; top: 42%; z-index: 2;
   padding: .08em .5em .16em;
-  font-size: clamp(1.25rem, 3.8vw, 3.9rem); line-height: 1;
+  font-size: clamp(1.05rem, 3.2vw, 3.3rem); line-height: 1;
   background: var(--orange); color: var(--bg);
   box-shadow: .12em .12em 0 var(--bg);
   transform-origin: 100% 0;
-  transform: rotate(-12.3deg) skewX(-11deg);
+  transform: rotate(-12.3deg);
 }
-.js-ready .hero__tag { transform: rotate(-12.3deg) skewX(-11deg) scale(0); }
+.js-ready .hero__tag { transform: rotate(-12.3deg) scale(0); }
 .js-ready.is-in .hero__tag {
-  transform: rotate(-12.3deg) skewX(-11deg);
+  transform: rotate(-12.3deg);
   transition: transform .6s cubic-bezier(.3, 1.6, .5, 1) 1.15s;
 }
 
@@ -422,7 +421,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   font-size: clamp(2rem, 5.7vw, 5.8rem); font-weight: 800; font-stretch: 75%;
   line-height: 1.02; letter-spacing: -.008em; text-transform: uppercase;
 }
-.manifesto__text .goth { font-size: 1.1em; line-height: .9; }
+.manifesto__text .goth { font-size: .94em; line-height: 1; }
 .js-ready .manifesto__text .w { opacity: .13; transition: opacity .4s linear; }
 .js-ready .manifesto__text .w.on { opacity: 1; }
 
@@ -461,7 +460,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .member__photo img {
   display: block; width: 100%; height: 100%;
   object-fit: cover; object-position: var(--pos, 50% 20%);
-  filter: grayscale(1) contrast(1.15) brightness(.95);
+  filter: grayscale(1) contrast(1.15) brightness(var(--bw, .95));   /* --bw: brillo en blanco y negro, por foto (las de luces rojas quedan oscuras) */
   transform: scale(1.02);
   transition: filter .6s var(--ease), transform 1.1s var(--ease);
 }
@@ -471,7 +470,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   display: flex; flex-direction: column; gap: .4rem;
   margin-top: calc(var(--name) * -.58); padding-left: .7rem;
 }
-.member__name { font-size: var(--name); line-height: .85; transform-origin: left bottom; transition: transform .5s var(--ease); }
+.member__name { font-size: calc(var(--name) * .8); line-height: 1; transform-origin: left bottom; transition: transform .5s var(--ease); }
 .member__role {
   font-size: .75rem; font-weight: 600; font-stretch: 112%;
   letter-spacing: .22em; text-transform: uppercase; color: var(--muted);
@@ -480,11 +479,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* La foto recupera el color: al pasar el ratón o, en táctil, la tarjeta activa */
 .member.is-active .member__photo img { filter: none; transform: scale(1.08); }
 .member.is-active .member__photo::before { transform: none; }
-.member.is-active .member__name { transform: skewX(-11deg) scale(1.08); }
+.member.is-active .member__name { transform: scale(1.08); }
 @media (hover: hover) {
   .member:hover .member__photo img { filter: none; transform: scale(1.08); }
   .member:hover .member__photo::before { transform: none; }
-  .member:hover .member__name { transform: skewX(-11deg) scale(1.08); }
+  .member:hover .member__name { transform: scale(1.08); }
 }
 
 @media (max-width: 1000px) {
@@ -550,7 +549,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   display: flex; align-items: baseline; gap: .7rem;
 }
 .clip__n { font-size: .75rem; font-weight: 700; letter-spacing: .2em; color: var(--orange); }
-.clip__t { font-size: clamp(1.6rem, 2.4vw, 2.3rem); line-height: .95; color: var(--cream); }
+.clip__t { font-size: clamp(1.3rem, 2vw, 1.9rem); line-height: 1; color: var(--cream); }
 
 .clip.is-active .clip__link img { filter: none; transform: scale(1.07); }
 @media (hover: hover) {
@@ -884,9 +883,9 @@ html.is-locked { overflow: hidden; }
 }
 
 .booking-done { padding-block: clamp(2rem, 6vw, 6rem); outline: none; }
-.booking-done__big { font-size: clamp(5rem, 21vw, 21rem); line-height: .9; animation: pop .7s cubic-bezier(.3, 1.5, .5, 1) both; }
+.booking-done__big { font-size: clamp(4rem, 17vw, 17rem); line-height: 1; animation: pop .7s cubic-bezier(.3, 1.5, .5, 1) both; }
 .booking-done__sub { margin-top: .5em; font-size: clamp(1.3rem, 3vw, 2.6rem); font-weight: 800; font-stretch: 75%; text-transform: uppercase; }
-@keyframes pop { from { opacity: 0; transform: skewX(-11deg) scale(.6) rotate(-6deg); } }
+@keyframes pop { from { opacity: 0; transform: scale(.6) rotate(-6deg); } }
 
 /* ---------- Pie ---------- */
 .foot { overflow: hidden; padding-top: clamp(3rem, 7vw, 7rem); }
