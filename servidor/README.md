@@ -1,0 +1,101 @@
+# Servidor de contratación
+
+Pequeño servidor (Node, sin frameworks) que recibe las solicitudes de contratación de la web y se las manda por correo a la banda. Tiene dos entradas que acaban en el mismo correo:
+
+- **El chat**: un asistente con IA (Claude Haiku) charla con la persona, recoge los datos y, cuando ella confirma el resumen, entrega la solicitud.
+- **El formulario**: los mismos datos, rellenados a mano, sin IA.
+
+La web es estática y está en GitHub Pages; este servidor vive aparte (Railway) porque las claves de la IA y del correo no pueden estar en una página pública.
+
+> Estado: el servidor está escrito y probado con IA y correo simulados. Falta desplegarlo en Railway y conectar la web (el chat y el formulario todavía no lo usan).
+
+## Qué hace y qué no
+
+- El asistente solo sabe lo que está publicado en la web. **No da precios ni disponibilidad**: lo apunta y dice que la banda lo confirma.
+- La solicitud solo sale con nombre, tipo de evento y un correo o un teléfono, y después de que la persona confirme el resumen.
+- El correo va siempre a la dirección de la banda (`CORREO_DESTINO`); el chat no puede escribir a nadie más. Lleva los datos, la conversación completa y, si la persona dejó su correo, basta con darle a «Responder».
+- No se guarda nada en disco: las conversaciones viven en memoria y se borran a los 45 minutos sin actividad (o si el servidor se reinicia). En el registro no se escribe el contenido de las conversaciones.
+
+## Rutas
+
+| Ruta | Para qué |
+|---|---|
+| `GET /health` | Comprobación de vida. Devuelve `{"ok":true}`. |
+| `POST /chat` | Un mensaje del chat. Entra `{ "message": "…", "sessionId": "…" }` (sin `sessionId` en el primer mensaje) y sale `{ "sessionId", "reply", "done", "sent" }`. `done` indica que la conversación ha terminado y `sent` que el correo ha salido. Si algo falla, la respuesta trae igualmente un `reply` con un texto para mostrar y un `error` con el motivo. |
+| `POST /solicitud` | El formulario. Entra `{ nombre, evento, fecha, lugar, email, telefono, mensaje, privacidad, _honey }` (los nombres de los campos del formulario de la web) y sale `{ "ok": true }` o `{ "ok": false, "message", "campos" }`. |
+
+Las dos rutas `POST` solo admiten JSON y solo atienden a los orígenes permitidos (la web de la banda).
+
+## Probarlo sin gastar
+
+```bash
+cd servidor
+npm install
+npm test
+```
+
+Las pruebas usan una IA con guion y un correo de mentira: no llaman a ningún servicio ni necesitan claves.
+
+Para trastear a mano, el **modo simulacro** arranca el servidor con una IA falsa que sigue un guion fijo y un correo que solo se imprime en la consola:
+
+```bash
+npm run simulacro
+```
+
+En simulacro se aceptan llamadas desde `http://localhost` y hay palabras clave para provocar errores: `#error` (fallo de la IA), `#rechazo` (la IA declina) y `#fallocorreo` (falla el envío).
+
+## Variables de entorno
+
+Las claves se ponen **solo en Railway** (pestaña Variables del servicio). No van en el repositorio ni se comparten por chat o correo.
+
+| Variable | Obligatoria | Qué es |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | Sí | Clave de la API de Claude (console.anthropic.com). |
+| `RESEND_API_KEY` | Sí | Clave de Resend (resend.com), el servicio que envía el correo. |
+| `CORREO_DESTINO` | No | A quién llegan las solicitudes. Por defecto, `himnoticos@gmail.com`. |
+| `CORREO_REMITENTE` | No | Remitente. Por defecto, `Web de Los Himnóticos <onboarding@resend.dev>`. |
+| `ORIGENES_PERMITIDOS` | No | Webs que pueden llamar al servidor, separadas por comas. Por defecto, `https://soyjuanmr-create.github.io`. Si la web pasa a un dominio propio hay que añadirlo aquí. |
+| `MODELO_CLAUDE` | No | Por defecto, `claude-haiku-5-5`. |
+| `PORT` | No | Lo pone Railway. En local, 8080. |
+
+El resto (límites) tiene valores por defecto razonables; están en `src/config.js` y en `.env.example`.
+
+### El correo, sin dominio propio
+
+Resend, mientras no se verifique un dominio, solo deja enviar **desde** `onboarding@resend.dev` y **hacia el correo con el que se creó la cuenta**. Por eso la cuenta de Resend hay que crearla con el correo de la banda (`himnoticos@gmail.com`). El plan gratuito da 100 correos al día y 3.000 al mes, de sobra. No se usa SMTP porque Railway lo bloquea en los planes Free, Trial y Hobby.
+
+## Despliegue en Railway
+
+Datos del servicio: directorio raíz `servidor`, arranque `npm start`, comprobación de vida en `/health`, Node 20 o superior. Hay que generarle un dominio público y poner las dos claves en Variables. La URL resultante es la que usará la web.
+
+## Gasto y límites
+
+Con Claude Haiku una conversación entera cuesta bastante menos de un céntimo. Aun así hay topes para que nadie pueda disparar el gasto ni llenar el buzón:
+
+| Tope | Valor por defecto | Variable |
+|---|---|---|
+| Mensajes de chat por visitante y hora | 40 | `LIMITE_MENSAJES_IP_HORA` |
+| Llamadas a la IA al día, en total | 1.500 | `LIMITE_MENSAJES_DIA` |
+| Mensajes por conversación | 24 | `LIMITE_TURNOS` |
+| Caracteres por mensaje | 1.000 | `LIMITE_CARACTERES` |
+| Correos por visitante y día | 4 | `LIMITE_CORREOS_IP_DIA` |
+| Correos al día, en total | 60 | `LIMITE_CORREOS_DIA` |
+
+Conviene poner además un límite de gasto mensual en la consola de Anthropic.
+
+## Archivos
+
+```
+src/index.js      arranque
+src/config.js     variables de entorno
+src/app.js        rutas HTTP, orígenes permitidos y formulario
+src/chat.js       la conversación: sesiones, llamada a Claude y envío
+src/prompt.js     instrucciones del asistente y su herramienta
+src/solicitud.js  validación de los datos y redacción del correo
+src/correo.js     envío por Resend
+src/limites.js    topes de uso
+src/simulacro.js  IA y correo de mentira para probar
+test/             pruebas
+```
+
+Para cambiar lo que dice o sabe el asistente se edita `src/prompt.js`. Los textos fijos (la confirmación del envío y los avisos de error) están al principio de `src/chat.js`.

@@ -1,0 +1,155 @@
+// Rutas, origen permitido (CORS) y el formulario de la web.
+
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { ORIGIN, fakeMailer, said, scriptedAi, startServer } from './ayuda.js';
+
+const FORM = {
+  nombre: 'Luis Ferrer', evento: 'Evento de empresa', fecha: '2027-06-12', lugar: 'Valencia',
+  email: 'luis@example.com', telefono: '', mensaje: 'Cena de empresa, unas 150 personas.\nHay escenario.', privacidad: 'aceptada', _honey: '',
+};
+
+test('GET /health responde sin necesidad de origen', async t => {
+  const s = await startServer();
+  t.after(s.close);
+  const res = await fetch(`${s.base}/health`);
+  assert.equal(res.status, 200);
+  assert.deepEqual(await res.json(), { ok: true, servicio: 'himnoticos-contratacion' });
+  assert.equal(res.headers.get('cache-control'), 'no-store');
+});
+
+test('rutas y métodos desconocidos', async t => {
+  const s = await startServer();
+  t.after(s.close);
+  assert.equal((await fetch(`${s.base}/otra`)).status, 404);
+  assert.equal((await s.post('/admin', {})).status, 404);
+  const get = await fetch(`${s.base}/chat`, { headers: { Origin: ORIGIN } });
+  assert.equal(get.status, 405);
+  assert.equal(get.headers.get('allow'), 'POST, OPTIONS');
+});
+
+test('solo se atiende a la web de la banda', async t => {
+  const ai = scriptedAi([said('Hola')]);
+  const s = await startServer({ ai });
+  t.after(s.close);
+
+  const evil = await s.chat('Hola', undefined, { origin: 'https://otra-web.example' });
+  assert.equal(evil.status, 403);
+  assert.equal(evil.headers.get('access-control-allow-origin'), null);
+
+  const none = await s.chat('Hola', undefined, { origin: null });
+  assert.equal(none.status, 403);
+
+  const local = await s.chat('Hola', undefined, { origin: 'http://localhost:8765' });
+  assert.equal(local.status, 403, 'localhost solo vale en simulacro o si se activa a propósito');
+
+  assert.equal((await s.post('/solicitud', FORM, { origin: 'https://otra-web.example' })).status, 403);
+  assert.equal(ai.calls.length, 0);
+  assert.equal(s.mailer.sent.length, 0);
+
+  const good = await s.chat('Hola');
+  assert.equal(good.status, 200);
+  assert.equal(good.headers.get('access-control-allow-origin'), ORIGIN);
+  assert.match(good.headers.get('vary'), /Origin/);
+});
+
+test('se pueden permitir más orígenes (por ejemplo, un dominio propio) y localhost', async t => {
+  const ai = scriptedAi([said('1'), said('2')]);
+  const s = await startServer({ ai, env: { ORIGENES_PERMITIDOS: 'https://www.loshimnoticos.example/, https://loshimnoticos.example', PERMITIR_LOCALHOST: '1' } });
+  t.after(s.close);
+
+  assert.equal((await s.chat('Hola', undefined, { origin: 'https://www.loshimnoticos.example' })).status, 200);
+  assert.equal((await s.chat('Hola', undefined, { origin: 'http://127.0.0.1:8765' })).status, 200);
+  assert.equal((await s.chat('Hola')).status, 403, 'al fijar orígenes, el de por defecto deja de valer');
+});
+
+test('la comprobación previa del navegador (OPTIONS) funciona para la web y falla para otras', async t => {
+  const s = await startServer();
+  t.after(s.close);
+
+  const ok = await fetch(`${s.base}/chat`, { method: 'OPTIONS', headers: { Origin: ORIGIN, 'Access-Control-Request-Method': 'POST', 'Access-Control-Request-Headers': 'content-type' } });
+  assert.equal(ok.status, 204);
+  assert.equal(ok.headers.get('access-control-allow-origin'), ORIGIN);
+  assert.equal(ok.headers.get('access-control-allow-methods'), 'POST, OPTIONS');
+  assert.equal(ok.headers.get('access-control-allow-headers'), 'Content-Type');
+
+  const no = await fetch(`${s.base}/solicitud`, { method: 'OPTIONS', headers: { Origin: 'https://otra-web.example', 'Access-Control-Request-Method': 'POST' } });
+  assert.equal(no.status, 403);
+  assert.equal(no.headers.get('access-control-allow-origin'), null);
+});
+
+test('cuerpos que no son JSON, que están mal formados o que pesan demasiado', async t => {
+  const s = await startServer();
+  t.after(s.close);
+
+  assert.equal((await s.post('/chat', null, { raw: 'message=hola', headers: { 'Content-Type': 'application/x-www-form-urlencoded' } })).status, 415);
+  assert.equal((await s.post('/chat', null, { raw: '{"message": ' })).status, 400);
+  assert.equal((await s.post('/chat', null, { raw: '["hola"]' })).status, 400);
+  const big = await s.post('/chat', { message: 'a'.repeat(40_000) });
+  assert.equal(big.status, 413);
+  assert.equal(s.ai.calls.length, 0);
+});
+
+test('el formulario manda el mismo correo que el chat', async t => {
+  const s = await startServer();
+  t.after(s.close);
+
+  const res = await s.post('/solicitud', FORM);
+  assert.equal(res.status, 200);
+  assert.deepEqual(res.body, { ok: true });
+
+  assert.equal(s.mailer.sent.length, 1);
+  const mail = s.mailer.sent[0];
+  assert.equal(mail.replyTo, 'luis@example.com');
+  assert.equal(mail.subject, 'Solicitud de contratación · Evento de empresa · sábado, 12 de junio de 2027 · Valencia');
+  assert.match(mail.text, /el formulario de la web/);
+  assert.match(mail.text, /Detalles: Cena de empresa, unas 150 personas\.\nHay escenario\./);
+  assert.doesNotMatch(mail.text, /Conversación completa/);
+  assert.equal(s.ai.calls.length, 0, 'el formulario no gasta IA');
+});
+
+test('el formulario valida los datos y la casilla de privacidad', async t => {
+  const s = await startServer();
+  t.after(s.close);
+
+  const empty = await s.post('/solicitud', { privacidad: 'aceptada' });
+  assert.equal(empty.status, 400);
+  assert.deepEqual(Object.keys(empty.body.campos).sort(), ['contacto', 'evento', 'nombre']);
+
+  const badMail = await s.post('/solicitud', { ...FORM, email: 'luis@' });
+  assert.equal(badMail.status, 400);
+  assert.ok(badMail.body.campos.email);
+
+  const noConsent = await s.post('/solicitud', { ...FORM, privacidad: undefined });
+  assert.equal(noConsent.status, 400);
+  assert.ok(noConsent.body.campos.privacidad);
+
+  const phoneOnly = await s.post('/solicitud', { ...FORM, email: '', telefono: '+34 600 11 22 33' });
+  assert.equal(phoneOnly.status, 200);
+  assert.equal(s.mailer.sent.length, 1);
+});
+
+test('la trampa para robots descarta el envío sin delatarse', async t => {
+  const s = await startServer();
+  t.after(s.close);
+  const res = await s.post('/solicitud', { ...FORM, _honey: 'http://spam.example' });
+  assert.equal(res.status, 200);
+  assert.deepEqual(res.body, { ok: true });
+  assert.equal(s.mailer.sent.length, 0);
+});
+
+test('si el correo del formulario falla se dice claramente y no cuenta para el límite', async t => {
+  const mailer = fakeMailer({ failTimes: 1 });
+  const s = await startServer({ mailer, env: { LIMITE_CORREOS_IP_DIA: '1' } });
+  t.after(s.close);
+
+  const fail = await s.post('/solicitud', FORM);
+  assert.equal(fail.status, 502);
+  assert.equal(fail.body.ok, false);
+  assert.match(fail.body.message, /No se ha podido enviar/);
+
+  assert.equal((await s.post('/solicitud', FORM)).status, 200);
+  const limited = await s.post('/solicitud', FORM);
+  assert.equal(limited.status, 429);
+  assert.equal(mailer.sent.length, 1);
+});

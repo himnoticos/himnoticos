@@ -1,0 +1,56 @@
+// Configuración del servidor. Todo sale de variables de entorno (en Railway: pestaña Variables).
+// Las claves nunca van en el repositorio.
+
+const int = (value, fallback, { min = 0, max = Number.MAX_SAFE_INTEGER } = {}) => {
+  const n = Number.parseInt(value ?? '', 10);
+  return Number.isFinite(n) && n >= min && n <= max ? n : fallback;
+};
+
+const list = value => String(value ?? '').split(',').map(s => s.trim().replace(/\/+$/, '')).filter(Boolean);
+
+export function loadConfig(env = process.env) {
+  const simulacro = env.SIMULACRO === '1';
+  const origins = list(env.ORIGENES_PERMITIDOS);
+
+  return {
+    simulacro,
+    port: int(env.PORT, 8080, { min: 1, max: 65535 }),
+
+    // IA
+    anthropicApiKey: env.ANTHROPIC_API_KEY || '',
+    model: env.MODELO_CLAUDE || 'claude-haiku-5-5',
+    maxTokens: int(env.MAX_TOKENS, 2000, { min: 500, max: 8000 }),
+
+    // Correo
+    resendApiKey: env.RESEND_API_KEY || '',
+    mailTo: env.CORREO_DESTINO || 'himnoticos@gmail.com',
+    mailFrom: env.CORREO_REMITENTE || 'Web de Los Himnóticos <onboarding@resend.dev>',
+
+    // Desde qué webs se puede llamar al servidor (separadas por comas, sin barra final)
+    origins: origins.length ? origins : ['https://soyjuanmr-create.github.io'],
+    // En local y en simulacro se admite además cualquier http://localhost o http://127.0.0.1
+    allowLocalhost: simulacro || env.PERMITIR_LOCALHOST === '1',
+
+    // Límites: protegen el gasto y evitan abusos
+    limits: {
+      messageChars: int(env.LIMITE_CARACTERES, 1000, { min: 100, max: 4000 }),
+      turnsPerSession: int(env.LIMITE_TURNOS, 24, { min: 4, max: 100 }),
+      sessionMinutes: int(env.MINUTOS_SESION, 45, { min: 5, max: 600 }),
+      maxSessions: int(env.MAX_SESIONES, 500, { min: 10, max: 10000 }),
+      chatPerIpHour: int(env.LIMITE_MENSAJES_IP_HORA, 40, { min: 1 }),
+      chatPerDay: int(env.LIMITE_MENSAJES_DIA, 1500, { min: 1 }),
+      mailsPerIpDay: int(env.LIMITE_CORREOS_IP_DIA, 4, { min: 1 }),
+      mailsPerDay: int(env.LIMITE_CORREOS_DIA, 60, { min: 1 }),
+      bodyBytes: 16 * 1024,
+    },
+  };
+}
+
+// Lo que falta para arrancar de verdad (en simulacro no hace falta nada).
+export function missingConfig(config) {
+  if (config.simulacro) return [];
+  const missing = [];
+  if (!config.anthropicApiKey) missing.push('ANTHROPIC_API_KEY');
+  if (!config.resendApiKey) missing.push('RESEND_API_KEY');
+  return missing;
+}
