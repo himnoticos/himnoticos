@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es-ES" class="todo-markind">
+<html lang="es-ES">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -22,12 +22,12 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="preload" href="assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/markind.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/markind-italic.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/styles.css">
   <!-- La intro se ve una vez por sesión: en las siguientes cargas la página entra directamente -->
-  <!-- PRUEBA de tipografía: Markind en toda la web (clase todo-markind en <html>). Con ?letra=original se ve la anterior, para comparar. -->
-  <script>(function (d) { if (/[?&]letra=original\b/.test(location.search)) d.classList.remove('todo-markind'); d.classList.add('js'); try { if (sessionStorage.getItem('himnoticos-intro')) d.classList.add('no-intro'); } catch (e) {} })(document.documentElement);</script>
+  <script>(function (d) { d.classList.add('js'); try { if (sessionStorage.getItem('himnoticos-intro')) d.classList.add('no-intro'); } catch (e) {} })(document.documentElement);</script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",

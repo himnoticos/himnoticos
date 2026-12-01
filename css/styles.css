@@ -43,7 +43,7 @@
   --ease-io: cubic-bezier(.76, 0, .24, 1);
 
   --f-sans: "Archivo", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --f-goth: "Markind", Georgia, "Times New Roman", serif;   /* la tipografía del logo */
+  --f-display: "Markind", Georgia, "Times New Roman", serif;   /* la tipografía del logo: solo titulares, siempre en mayúsculas */
 
   color-scheme: dark;
 }
@@ -97,15 +97,24 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .skip:focus { top: 1rem; }
 
-/* Letra de acento: Markind itálica, la tipografía del logo de la banda */
+/* Titulares: Markind, la tipografía del logo, siempre en mayúsculas (en minúsculas pierde fuerza y en cuerpos
+   pequeños agobia). El texto corrido, los rótulos y los botones van en Archivo. */
+.h-xl, .h-xxl, .manifesto__text, .tape--a .tape__track, .row__t, .dossier__t, .setlist__cta, .setlist__track,
+.stages__lead, .stages__track, .booking-done__sub, .foot__word, .legal h1, .legal h2 {
+  font-family: var(--f-display); font-weight: 400; font-stretch: normal; font-style: normal;
+  text-transform: uppercase; letter-spacing: 0; word-spacing: .1em;
+}
+
+/* Acento dentro de un titular (y nombres, etiquetas): la itálica de Markind, en naranja */
 .goth {
   display: inline-block;
-  font-family: var(--f-goth);
+  font-family: var(--f-display);
   font-weight: 400;
   font-stretch: normal;
   font-style: italic;
-  text-transform: none;
+  text-transform: uppercase;
   letter-spacing: 0;
+  word-spacing: .1em;
   color: var(--orange);
 }
 
@@ -118,14 +127,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .label b { color: var(--orange); font-weight: 700; }
 .label::after { content: ""; flex: 0 0 3rem; height: 1px; background: currentColor; opacity: .5; }
 
-.h-xl, .h-xxl {
-  font-weight: 900; font-stretch: 62%;
-  text-transform: uppercase; letter-spacing: -.005em;
-}
-.h-xl { font-size: clamp(2.6rem, 8.4vw, 8.5rem); line-height: .86; }
-/* 10.6vw: «¿Montamos un jaleo?» cabe en una línea desde tablet, y el formulario queda a la vista */
-.h-xxl { font-size: clamp(3.2rem, 10.6vw, 13rem); line-height: .82; }
-.h-xl .goth, .h-xxl .goth { font-size: .92em; line-height: .95; }
+.h-xl { font-size: clamp(2rem, 5.6vw, 6.2rem); line-height: 1; }
+/* 7.6vw: «¿Montamos un jaleo?» cabe en una línea desde tablet, y el formulario queda a la vista */
+.h-xxl { font-size: clamp(2.5rem, 7.6vw, 9rem); line-height: 1; }
+.h-xl .goth, .h-xxl .goth { font-size: 1em; line-height: 1; }
 
 /* ---------- Botones y enlaces ---------- */
 .btn {
@@ -338,7 +343,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .hero__tag {
   position: absolute; right: 3%; top: 42%; z-index: 2;
   padding: .08em .5em .16em;
-  font-size: clamp(1.05rem, 3.2vw, 3.3rem); line-height: 1;
+  font-size: clamp(.9rem, 2.6vw, 2.7rem); line-height: 1;
   background: var(--orange); color: var(--bg);
   box-shadow: .12em .12em 0 var(--bg);
   transform-origin: 100% 0;
@@ -415,7 +420,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   padding: .4em 0; white-space: nowrap; line-height: 1; text-transform: uppercase;
   will-change: transform;
 }
-.tape--a .tape__track { font-size: clamp(1.4rem, 3.1vw, 2.8rem); font-weight: 900; font-stretch: 62%; }
+.tape--a .tape__track { font-size: clamp(1.15rem, 2.4vw, 2.2rem); }
 .tape--b .tape__track {
   padding: .75em 0;
   font-size: clamp(.8rem, 1.4vw, 1.25rem); font-weight: 700; font-stretch: 125%; letter-spacing: .1em;
@@ -426,10 +431,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .manifesto { padding-block: clamp(5rem, 12vw, 11rem) clamp(4rem, 9vw, 8rem); }
 .manifesto__text {
   margin-top: clamp(1.6rem, 3vw, 3rem);
-  font-size: clamp(2rem, 5.7vw, 5.8rem); font-weight: 800; font-stretch: 75%;
-  line-height: 1.02; letter-spacing: -.008em; text-transform: uppercase;
+  font-size: clamp(1.6rem, 4.5vw, 4.8rem); line-height: 1.14;
 }
-.manifesto__text .goth { font-size: .94em; line-height: 1; }
+.manifesto__text .goth { font-size: 1em; line-height: 1; }
 .js-ready .manifesto__text .w { opacity: .13; transition: opacity .4s linear; }
 .js-ready .manifesto__text .w.on { opacity: 1; }
 
@@ -478,7 +482,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   display: flex; flex-direction: column; gap: .4rem;
   margin-top: calc(var(--name) * -.58); padding-left: .7rem;
 }
-.member__name { font-size: calc(var(--name) * .8); line-height: 1; transform-origin: left bottom; transition: transform .5s var(--ease); }
+.member__name { font-size: calc(var(--name) * .78); line-height: 1; transform-origin: left bottom; transition: transform .5s var(--ease); }
 .member__role {
   font-size: .75rem; font-weight: 600; font-stretch: 112%;
   letter-spacing: .22em; text-transform: uppercase; color: var(--muted);
@@ -557,7 +561,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   display: flex; align-items: baseline; gap: .7rem;
 }
 .clip__n { font-size: .75rem; font-weight: 700; letter-spacing: .2em; color: var(--orange); }
-.clip__t { font-size: clamp(1.3rem, 2vw, 1.9rem); line-height: 1; color: var(--cream); }
+.clip__t { font-size: clamp(1.05rem, 1.55vw, 1.5rem); line-height: 1; color: var(--cream); }
 
 .clip.is-active .clip__link img { filter: none; transform: scale(1.07); }
 @media (hover: hover) {
@@ -623,7 +627,7 @@ html.is-locked { overflow: hidden; }
   gap: clamp(2rem, 5vw, 5rem);
 }
 .setlist__text { display: grid; justify-items: start; gap: clamp(1.2rem, 2.2vw, 2.2rem); }
-.setlist .h-xl { font-size: clamp(2.6rem, 6.2vw, 6.4rem); }   /* cabe «uno por uno.» en una línea */
+.setlist .h-xl { font-size: clamp(1.9rem, 4.5vw, 4.9rem); }   /* cabe «uno por uno.» en una línea */
 .setlist__lead { max-width: 30ch; font-size: clamp(1.05rem, 1.5vw, 1.4rem); line-height: 1.35; }
 .setlist__legal { max-width: 34ch; font-size: .8rem; line-height: 1.4; color: var(--muted); }
 .setlist__legal a { text-decoration: underline; text-underline-offset: .15em; }
@@ -650,7 +654,7 @@ html.is-locked { overflow: hidden; }
   transition: transform .4s var(--ease);
 }
 .setlist__play .i { width: 42%; height: 42%; margin-left: 6%; }
-.setlist__cta { font-size: clamp(1.5rem, 2.8vw, 2.6rem); font-weight: 900; font-stretch: 62%; line-height: 1; text-transform: uppercase; }
+.setlist__cta { font-size: clamp(1.2rem, 2.2vw, 2.1rem); line-height: 1; }
 
 /* Ecualizador: decoración bajo el texto, sin solaparse con él */
 .eq { flex: 0 0 34%; display: flex; align-items: flex-end; gap: 1.2%; padding-inline: 4%; }
@@ -674,8 +678,8 @@ html.is-locked { overflow: hidden; }
 }
 .setlist__track {
   display: flex; align-items: center; width: max-content;
-  font-size: clamp(1.3rem, 2.6vw, 2.4rem); font-weight: 900; font-stretch: 62%;
-  line-height: 1; white-space: nowrap; text-transform: uppercase;
+  font-size: clamp(1.1rem, 2vw, 1.9rem);
+  line-height: 1; white-space: nowrap;
   will-change: transform;
 }
 .setlist__track .i { width: .6em; height: .6em; margin-inline: .8em; color: var(--orange); }
@@ -704,11 +708,7 @@ html.is-locked { overflow: hidden; }
   transition: transform .5s var(--ease);
 }
 .row__n { font-size: .8rem; font-weight: 700; letter-spacing: .2em; color: var(--orange); transition: color .35s; }
-.row__t {
-  font-size: clamp(2rem, 4.6vw, 4.6rem); font-weight: 900; font-stretch: 62%;
-  line-height: .95; text-transform: uppercase;
-  transition: font-stretch .6s var(--ease);
-}
+.row__t { font-size: clamp(1.5rem, 3.3vw, 3.4rem); line-height: 1; }
 .row__d { max-width: 32ch; font-size: clamp(.95rem, 1.25vw, 1.2rem); color: var(--muted); transition: color .35s, opacity .3s; }
 /* Siempre a la vista: es lo que dice que la fila se puede pulsar (antes solo aparecía al pasar el ratón) */
 .row__go {
@@ -722,7 +722,6 @@ html.is-locked { overflow: hidden; }
   .row:hover, .row:focus-visible { color: var(--bg); }
   .row:hover::before, .row:focus-visible::before { transform: none; }
   .row:hover .row__n, .row:focus-visible .row__n { color: var(--bg); }
-  .row:hover .row__t, .row:focus-visible .row__t { font-stretch: 100%; }
   .row:hover .row__d, .row:focus-visible .row__d { opacity: 0; }
   .row:hover .row__go, .row:focus-visible .row__go { color: var(--bg); translate: .35rem 0; }
 }
@@ -734,23 +733,24 @@ html.is-locked { overflow: hidden; }
   padding: clamp(1.2rem, 2.4vw, 2rem) clamp(1.2rem, 2.6vw, 2.4rem);
   border: 1px solid var(--line); border-left: .4rem solid var(--orange); background: var(--bg-2);
 }
-.dossier__t { font-size: clamp(1.4rem, 2.6vw, 2.4rem); font-weight: 900; font-stretch: 62%; line-height: 1; text-transform: uppercase; }
+.dossier__t { font-size: clamp(1.15rem, 2vw, 1.9rem); line-height: 1.05; }
 .dossier__d { margin-top: .45rem; color: var(--muted); }
 
 /* ---------- Escenarios ---------- */
 .stages { overflow: hidden; padding-block: clamp(3rem, 6vw, 6rem) clamp(4rem, 8vw, 7rem); }
 .stages__top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .6rem 2rem; margin-top: 1.1rem; }
 .stages__pause { border: 0; border-radius: 0; padding-inline: 0; cursor: pointer; }
-.stages__lead { font-size: clamp(1.3rem, 2.4vw, 2.2rem); font-weight: 800; font-stretch: 75%; text-transform: uppercase; }
+.stages__lead { font-size: clamp(1.1rem, 2vw, 1.9rem); }
 .stages__marquee { margin-top: clamp(1.2rem, 2.4vw, 2.4rem); padding-block: clamp(.7rem, 1.4vw, 1.4rem); border-block: 1px solid var(--line); }
 .stages__track {
   display: flex; align-items: center; width: max-content;
-  font-size: clamp(3rem, 8.6vw, 8.6rem); font-weight: 900; font-stretch: 75%;
-  line-height: 1; white-space: nowrap; text-transform: uppercase;
+  font-size: clamp(2.6rem, 7.4vw, 7.4rem);
+  line-height: 1; white-space: nowrap;
   will-change: transform;
 }
-.stages__track span { color: var(--bg-2); -webkit-text-stroke: 1.5px var(--cream); paint-order: stroke fill; }
-.stages__track span.is-solid { color: var(--cream); -webkit-text-stroke: 0; }
+/* Alternan crema y naranja. Sin contorno: los trazos de las mayúsculas de Markind se cruzan y el contorno lo delata */
+.stages__track span { color: var(--orange); }
+.stages__track span.is-solid { color: var(--cream); }
 .stages__track .i { width: .42em; height: .42em; margin-inline: .5em; color: var(--orange); }
 
 /* ---------- Contratación ---------- */
@@ -891,20 +891,20 @@ html.is-locked { overflow: hidden; }
 }
 
 .booking-done { padding-block: clamp(2rem, 6vw, 6rem); outline: none; }
-.booking-done__big { font-size: clamp(4rem, 17vw, 17rem); line-height: 1; animation: pop .7s cubic-bezier(.3, 1.5, .5, 1) both; }
-.booking-done__sub { margin-top: .5em; font-size: clamp(1.3rem, 3vw, 2.6rem); font-weight: 800; font-stretch: 75%; text-transform: uppercase; }
+.booking-done__big { font-size: clamp(3.2rem, 14vw, 14rem); line-height: 1; animation: pop .7s cubic-bezier(.3, 1.5, .5, 1) both; }
+.booking-done__sub { margin-top: .5em; font-size: clamp(1.1rem, 2.3vw, 2.1rem); line-height: 1.15; }
 @keyframes pop { from { opacity: 0; transform: scale(.6) rotate(-6deg); } }
 
 /* ---------- Pie ---------- */
 .foot { overflow: hidden; padding-top: clamp(3rem, 7vw, 7rem); }
 .foot__word {
   padding-inline: var(--gutter);
-  font-size: 10.6vw; font-weight: 900; font-stretch: 125%;
-  line-height: .8; white-space: nowrap; text-transform: uppercase;
-  color: var(--bg); -webkit-text-stroke: 1.5px rgba(243, 233, 220, .42); paint-order: stroke fill;
-  transition: color .5s, -webkit-text-stroke-color .5s;
+  font-size: 10.6vw;   /* el script lo ajusta al ancho exacto */
+  line-height: .9; white-space: nowrap; letter-spacing: .02em;
+  color: rgba(243, 233, 220, .1);   /* rellena y tenue (con contorno se verían los cruces de los trazos) */
+  transition: color .5s;
 }
-.foot__word:hover { color: var(--orange); -webkit-text-stroke-color: var(--orange); }
+.foot__word:hover { color: var(--orange); }
 .foot__word span { display: inline-block; }
 .foot__row {
   display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem;
@@ -917,10 +917,10 @@ html.is-locked { overflow: hidden; }
 
 /* ---------- Página legal ---------- */
 .legal { max-width: 74ch; margin-inline: auto; padding: 7rem var(--gutter) 5rem; }
-.legal h1 { font-size: clamp(2.4rem, 6vw, 4.6rem); font-weight: 900; font-stretch: 62%; line-height: .9; text-transform: uppercase; }
+.legal h1 { font-size: clamp(1.9rem, 4.4vw, 3.4rem); line-height: 1; }
 .legal h2 {
   margin: 3.2rem 0 1rem; scroll-margin-top: 5rem;
-  font-size: clamp(1.5rem, 3vw, 2.2rem); font-weight: 900; font-stretch: 75%; line-height: 1; text-transform: uppercase; color: var(--orange);
+  font-size: clamp(1.3rem, 2.4vw, 1.9rem); line-height: 1.05; color: var(--orange);
 }
 .legal h3 { margin: 1.8rem 0 .5rem; font-size: 1.05rem; font-weight: 800; }
 .legal p, .legal li { line-height: 1.65; color: #d9cfc3; }
@@ -1011,84 +1011,3 @@ html.is-locked { overflow: hidden; }
   .loader { display: none !important; }
   .grain { animation: none; }
 }
-
-/* ==========================================================================
-   PRUEBA · Markind en toda la web
-   Se activa con la clase `todo-markind` en <html>. Todo lo de la prueba está
-   en este bloque: para descartarla basta con quitar la clase (y este bloque).
-   Markind solo tiene un peso y un ancho, así que los titulares dejan de ir en
-   mayúsculas condensadas y pasan a caja normal, como en el logo.
-   ========================================================================== */
-.todo-markind {
-  --f-sans: "Markind", "Archivo", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-}
-/* Markind tiene el espacio entre palabras muy estrecho y el ojo pequeño: se abre un poco y se sube el cuerpo base */
-.todo-markind body { font-size: 1.08rem; font-weight: 400; line-height: 1.55; word-spacing: .14em; }
-
-/* Titulares: caja normal y cuerpo más contenido (Markind es mucho más ancha que la condensada) */
-.todo-markind .h-xl,
-.todo-markind .h-xxl { text-transform: none; letter-spacing: 0; line-height: 1; word-spacing: .04em; }
-.todo-markind .h-xl { font-size: clamp(2.2rem, 6.4vw, 6.6rem); }
-.todo-markind .h-xxl { font-size: clamp(2.4rem, 7.6vw, 9rem); }
-.todo-markind .h-xl .goth,
-.todo-markind .h-xxl .goth,
-.todo-markind .manifesto__text .goth { font-size: 1em; line-height: 1; }
-.todo-markind .setlist .h-xl { font-size: clamp(2.2rem, 4.6vw, 4.8rem); }
-
-.todo-markind .manifesto__text {
-  font-size: clamp(1.7rem, 4.3vw, 4.5rem); line-height: 1.14; letter-spacing: 0; word-spacing: .06em; text-transform: none;
-}
-
-/* Textos de lectura */
-.todo-markind .hero__sub { max-width: 30ch; font-size: clamp(1.15rem, 1.7vw, 1.6rem); }
-.todo-markind .band__lead,
-.todo-markind .setlist__lead { font-size: clamp(1.12rem, 1.6vw, 1.5rem); }
-.todo-markind .row__d { max-width: 34ch; font-size: clamp(1.04rem, 1.35vw, 1.3rem); }
-
-/* Rótulos pequeños, menú, botones y enlaces: siguen en mayúsculas, con menos espaciado */
-.todo-markind .label,
-.todo-markind .hero__meta,
-.todo-markind .hero__hint,
-.todo-markind .member__role { font-size: .86rem; letter-spacing: .14em; word-spacing: .2em; }
-.todo-markind .nav a { font-size: .86rem; letter-spacing: .1em; }
-.todo-markind .btn { font-size: 1.02rem; letter-spacing: .05em; word-spacing: .16em; }
-.todo-markind .btn--sm { font-size: .88rem; }
-.todo-markind .btn--xl { font-size: clamp(1.1rem, 1.7vw, 1.5rem); }
-.todo-markind .link { font-size: .9rem; letter-spacing: .08em; word-spacing: .16em; }
-.todo-markind .clip__n,
-.todo-markind .row__n { font-size: .86rem; letter-spacing: .12em; }
-.todo-markind .row__go { font-size: .86rem; letter-spacing: .08em; }
-
-/* Cintas */
-.todo-markind .tape--a .tape__track { font-size: clamp(1.15rem, 2.4vw, 2.2rem); }
-.todo-markind .tape--b .tape__track { font-size: clamp(.78rem, 1.2vw, 1.1rem); letter-spacing: .08em; }
-
-/* Listas y bloques con titulares en mayúsculas condensadas → caja normal */
-.todo-markind .row__t { font-size: clamp(1.7rem, 3.6vw, 3.6rem); line-height: 1.02; text-transform: none; }
-.todo-markind .dossier__t { font-size: clamp(1.3rem, 2.2vw, 2.1rem); line-height: 1.1; text-transform: none; }
-.todo-markind .setlist__cta { font-size: clamp(1.3rem, 2.3vw, 2.2rem); text-transform: none; }
-.todo-markind .setlist__track { font-size: clamp(1.15rem, 2.1vw, 2rem); text-transform: none; }
-.todo-markind .stages__lead { font-size: clamp(1.2rem, 2.1vw, 2rem); text-transform: none; }
-.todo-markind .stages__track { font-size: clamp(2.6rem, 7.4vw, 7.4rem); text-transform: none; }
-.todo-markind .booking-done__sub { font-size: clamp(1.2rem, 2.5vw, 2.2rem); text-transform: none; }
-
-/* Formulario en forma de frase */
-.todo-markind .booking__line { font-size: clamp(1.35rem, 3vw, 2.9rem); line-height: 1.65; letter-spacing: 0; }
-.todo-markind .booking__line strong { font-style: italic; margin-inline-end: .14em; }
-
-/* Textos pequeños: un punto más grandes, para que la letra de alto contraste se lea */
-.todo-markind .live__note,
-.todo-markind .setlist__legal { font-size: .96rem; line-height: 1.45; }
-.todo-markind .booking__legal { font-size: .96rem; }
-.todo-markind .foot__row { font-size: .96rem; }
-.todo-markind .foot__row .link { font-size: .84rem; }
-
-/* Palabra gigante del pie: los trazos de las mayúsculas de Markind se cruzan y el contorno lo delata; va rellena y tenue */
-.todo-markind .foot__word { letter-spacing: .02em; color: rgba(243, 233, 220, .1); -webkit-text-stroke: 0; }
-.todo-markind .foot__word:hover { color: var(--orange); }
-
-/* Página legal */
-.todo-markind .legal h1 { font-size: clamp(2.1rem, 5vw, 4rem); line-height: 1; text-transform: none; }
-.todo-markind .legal h2 { font-size: clamp(1.4rem, 2.6vw, 2rem); line-height: 1.1; text-transform: none; }
-.todo-markind .legal p,
-.todo-markind .legal li { line-height: 1.7; }
