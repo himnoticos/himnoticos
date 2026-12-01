@@ -906,6 +906,177 @@ html.is-locked { overflow: hidden; }
 .foot__row p { margin-right: auto; }
 .foot__row .link { font-size: .75rem; }
 
+/* ---------- Chat de contratación ---------- */
+/* Botón flotante con el rayo del logo: abre y cierra el chat. Solo existe si hay JavaScript. */
+.fab { display: none; }
+.js .fab {
+  position: fixed; z-index: 60;
+  right: max(1.25rem, env(safe-area-inset-right)); bottom: max(1.25rem, env(safe-area-inset-bottom));
+  display: flex; align-items: center; justify-content: center;
+  height: 3.75rem; min-width: 3.75rem; padding: 0; border: 0; border-radius: 999px;
+  background: var(--orange); color: var(--bg); cursor: pointer;
+  box-shadow: 0 .6rem 1.8rem rgba(0, 0, 0, .55), 0 0 0 1px rgba(10, 9, 8, .3);
+  transition: transform .35s var(--ease), opacity .3s, background-color .25s, color .25s, visibility 0s;
+}
+.fab::before {   /* onda que avisa de que está ahí */
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  border: 2px solid var(--orange); opacity: 0;
+  animation: fab-ping 3.6s var(--ease) 3s infinite;
+}
+@keyframes fab-ping { 0% { opacity: .85; transform: scale(1); } 30%, 100% { opacity: 0; transform: scale(1.5); } }
+.fab__bolt { flex: none; width: 1.75rem; height: 2.25rem; margin-inline: 1rem; }
+.fab__x { display: none; font-size: 2.1rem; font-weight: 400; line-height: 1; }
+.fab__label {
+  max-width: 0; overflow: hidden; white-space: nowrap; opacity: 0;
+  font-size: .82rem; font-weight: 800; font-stretch: 112%; letter-spacing: .1em; text-transform: uppercase;
+  transition: max-width .45s var(--ease), padding .45s var(--ease), opacity .3s;
+}
+.fab:focus-visible .fab__label { max-width: 9rem; padding-left: 1.4rem; opacity: 1; }
+@media (hover: hover) {
+  .fab:hover { transform: translateY(-3px); background: var(--hot); }
+  .fab:hover .fab__label { max-width: 9rem; padding-left: 1.4rem; opacity: 1; }
+}
+/* Con una conversación a medias, un punto lo recuerda */
+.fab.has-chat::after {
+  content: ""; position: absolute; top: .1rem; right: .1rem; width: .85rem; height: .85rem;
+  border-radius: 50%; background: var(--cream); border: 2px solid var(--bg);
+}
+/* Sobre la sección naranja de contratación se invierte para que se siga viendo */
+.fab.is-inverse { background: var(--bg); color: var(--orange); outline-color: var(--bg); }
+.fab.is-inverse::before { border-color: var(--bg); }
+@media (hover: hover) { .fab.is-inverse:hover { background: #241f1c; } }
+
+/* Entra después del hero y enseña un momento para qué sirve */
+.js-ready .fab { opacity: 0; visibility: hidden; }
+.js-ready.is-in .fab { opacity: 1; visibility: visible; animation: fab-in .6s cubic-bezier(.3, 1.5, .5, 1) 1.6s backwards; }
+.js-ready.is-in .fab__label { animation: fab-label 5.5s var(--ease) 2.4s backwards; }
+.no-intro.is-in .fab { animation-delay: .5s; }
+.no-intro.is-in .fab__label { animation-delay: 1.3s; }
+/* Pasada la presentación (o al abrir el chat) el script la da por terminada, para que no se repita
+   cada vez que el botón se oculta y vuelve */
+.js-ready.is-in .fab.is-settled, .js-ready.is-in .fab.is-settled .fab__label { animation: none; }
+@keyframes fab-in { from { opacity: 0; transform: scale(.3) rotate(-25deg); } }
+@keyframes fab-label {
+  0% { max-width: 0; padding-left: 0; opacity: 0; }
+  10%, 82% { max-width: 9rem; padding-left: 1.4rem; opacity: 1; }
+  100% { max-width: 0; padding-left: 0; opacity: 0; }
+}
+
+/* Con el chat abierto el botón pasa a ser el de cerrar */
+.chat-open .fab .fab__bolt, .chat-open .fab .fab__label { display: none; }
+.chat-open .fab .fab__x { display: block; }
+.chat-open .fab::before, .chat-open .fab::after { display: none; }
+
+/* Panel */
+.chat {
+  position: fixed; z-index: 60;
+  right: max(1.25rem, env(safe-area-inset-right));
+  bottom: calc(max(1.25rem, env(safe-area-inset-bottom)) + 4.6rem);
+  display: flex; flex-direction: column;
+  width: min(24rem, calc(100vw - 2.5rem)); height: min(37rem, calc(100vh - 7.2rem));
+  overflow: hidden; border: 1px solid var(--line); border-radius: 1.1rem;
+  background: var(--bg-2); color: var(--cream); color-scheme: dark;
+  box-shadow: 0 1.6rem 4.5rem rgba(0, 0, 0, .7);
+  transform-origin: 100% 100%;
+  animation: chat-in .35s var(--ease);
+}
+.chat:focus { outline: 0; }
+@keyframes chat-in { from { opacity: 0; transform: translateY(1rem) scale(.94); } }
+@keyframes chat-up { from { opacity: 0; transform: translateY(2rem); } }
+
+.chat__head {
+  flex: none; display: flex; align-items: center; gap: .75rem;
+  padding: .75rem .7rem .75rem 1rem;
+  background: var(--orange); color: var(--bg);
+}
+.chat__bolt { flex: none; width: 1.3rem; height: 1.7rem; }
+.chat__title {
+  flex: 1; min-width: 0;
+  font-size: .95rem; font-weight: 800; font-stretch: 112%; line-height: 1.15;
+  letter-spacing: .08em; text-transform: uppercase;
+}
+.chat__title small {
+  display: block; margin-top: .15rem;
+  font-size: .72rem; font-weight: 600; font-stretch: 100%; letter-spacing: 0; text-transform: none;
+}
+.chat__close {
+  flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem;
+  border: 0; border-radius: 50%; background: none; color: inherit;
+  font-size: 1.8rem; line-height: 1; cursor: pointer;
+  transition: background-color .2s;
+}
+.chat__close:hover { background: rgba(10, 9, 8, .14); }
+.chat__head :focus-visible { outline-color: var(--bg); outline-offset: -2px; }
+
+.chat__log {
+  flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  display: flex; flex-direction: column; gap: .55rem;
+  padding: 1rem .9rem;
+  scrollbar-width: thin; scrollbar-color: rgba(243, 233, 220, .25) transparent;
+}
+.chat__log:focus-visible { outline-offset: -3px; }
+.msg {
+  max-width: 86%; padding: .62rem .85rem; border-radius: 1.05rem;
+  font-size: .95rem; line-height: 1.42; white-space: pre-wrap; overflow-wrap: anywhere;
+  animation: msg-in .3s var(--ease);
+}
+@keyframes msg-in { from { opacity: 0; transform: translateY(.5rem); } }
+.msg--bot { align-self: flex-start; background: #26201c; border-bottom-left-radius: .3rem; }
+.msg--user { align-self: flex-end; background: var(--orange); color: var(--bg); font-weight: 600; border-bottom-right-radius: .3rem; }
+.msg--ok { box-shadow: inset 0 0 0 2px var(--orange); }
+.msg--note {
+  align-self: center; max-width: 94%; padding: .2rem .4rem;
+  font-size: .78rem; line-height: 1.35; text-align: center; color: var(--muted);
+}
+.msg--warn { color: var(--hot); }
+.msg--typing { display: flex; gap: .32rem; padding: .85rem .9rem; }
+.msg--typing i { width: .42rem; height: .42rem; border-radius: 50%; background: var(--cream); opacity: .55; animation: chat-dot 1s ease-in-out infinite; }
+.msg--typing i:nth-child(2) { animation-delay: .15s; }
+.msg--typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes chat-dot { 0%, 60%, 100% { opacity: .3; transform: none; } 30% { opacity: 1; transform: translateY(-.22rem); } }
+
+/* Respuestas rápidas para empezar sin escribir */
+.chat__quick { flex: none; display: flex; flex-wrap: wrap; gap: .45rem; padding: 0 .9rem .85rem; }
+.chat__quick button {
+  padding: .55rem .85rem; border: 1px solid var(--orange); border-radius: 999px;
+  background: none; color: var(--hot);
+  font-size: .8rem; font-weight: 700; line-height: 1; cursor: pointer;
+  transition: background-color .2s, color .2s;
+}
+.chat__quick button:hover, .chat__quick button:focus-visible { background: var(--orange); color: var(--bg); }
+
+.chat__form {
+  flex: none; display: flex; align-items: flex-end; gap: .5rem;
+  padding: .7rem .8rem .5rem; border-top: 1px solid var(--line); background: var(--bg);
+}
+.chat__input {
+  flex: 1; min-width: 0; min-height: 2.75rem; max-height: 7.6rem; margin: 0; padding: .62rem .9rem;
+  border: 1px solid rgba(243, 233, 220, .28); border-radius: 1.35rem;
+  background: var(--bg-2); color: var(--cream);
+  font-size: 1rem; line-height: 1.4; resize: none;   /* 16 px: por debajo, iOS amplía la página al enfocar */
+}
+.chat__input::placeholder { color: var(--muted); opacity: 1; }
+.chat__input:focus-visible { outline: 0; border-color: var(--orange); }
+.chat__send {
+  flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem;
+  border: 0; border-radius: 50%; background: var(--orange); color: var(--bg);
+  font-size: 1.25rem; cursor: pointer;
+  transition: transform .25s var(--ease), background-color .2s, opacity .2s;
+}
+.chat__send:not([disabled]):hover { background: var(--hot); transform: scale(1.06); }
+.chat__send[disabled] { opacity: .4; cursor: default; }
+.chat__again {
+  flex: none; margin: .8rem .8rem .3rem; padding: .85rem 1rem; border: 0; border-radius: 999px;
+  background: var(--orange); color: var(--bg);
+  font-size: .82rem; font-weight: 800; font-stretch: 112%; letter-spacing: .08em; text-transform: uppercase; cursor: pointer;
+}
+.chat__again:hover { background: var(--hot); }
+.chat__legal {
+  flex: none; padding: .35rem 1rem .75rem; background: var(--bg);
+  font-size: .7rem; line-height: 1.4; color: var(--muted);
+}
+.chat__legal a { color: var(--cream); text-decoration: underline; text-underline-offset: .15em; }
+
 /* ---------- Página legal ---------- */
 .legal { max-width: 74ch; margin-inline: auto; padding: 7rem var(--gutter) 5rem; }
 .legal h1 { font-size: clamp(1.9rem, 4.4vw, 3.4rem); line-height: 1; }
@@ -959,6 +1130,18 @@ html.is-locked { overflow: hidden; }
   .row { grid-template-columns: 2.4rem minmax(0, 1fr); }
   .row__d { grid-column: 2; }
   .row__go { grid-column: 2; margin-top: .35rem; }
+
+  .js .fab { right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); height: 3.4rem; min-width: 3.4rem; }
+  .fab__bolt { width: 1.6rem; height: 2.05rem; margin-inline: .9rem; }
+  /* El chat ocupa toda la pantalla; el script ajusta su alto a la parte visible (teclado incluido) */
+  .chat {
+    top: var(--chat-top, 0px); right: 0; bottom: auto; left: 0;
+    width: auto; height: var(--chat-h, 100vh);
+    border: 0; border-radius: 0; animation-name: chat-up;
+  }
+  .chat-open .fab { display: none; }   /* se cierra con el aspa de la cabecera */
+  .hero__hint { left: var(--gutter); margin-inline: 0; }   /* a la izquierda, como el resto del hero: en el centro lo pisaría el botón */
+  .chat__legal { padding-bottom: max(.75rem, env(safe-area-inset-bottom)); }
 
   .booking__line { line-height: 1.5; }
   .blank input { width: 100%; }

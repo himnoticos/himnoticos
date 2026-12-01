@@ -511,7 +511,7 @@
 
     addEventListener('click', e => {
       if (e.detail === 0) return;                                  // clic de teclado
-      if (e.target.closest('input, select, textarea, label, [data-reel], [data-spotify], .modal')) return;
+      if (e.target.closest('input, select, textarea, label, [data-reel], [data-spotify], .modal, .chat, .fab')) return;
       hit(e.clientX, e.clientY);
     });
 
@@ -844,6 +844,285 @@
   }
 
   /* ------------------------------------------------------------------
+     Chat de contratación: botón flotante + panel. El asistente vive en el
+     servidor (carpeta servidor/); aquí solo se pinta la conversación.
+     Todo el texto se escribe con textContent: nada de lo que llega se
+     interpreta como HTML.
+     ------------------------------------------------------------------ */
+  function initChat(strike) {
+    const panel = $('#chat');
+    const fab = $('.fab');
+    if (!panel || !fab || !window.fetch) return;
+    const log = $('.chat__log', panel);
+    const form = $('.chat__form', panel);
+    const input = $('.chat__input', panel);
+    const sendBtn = $('.chat__send', panel);
+    const quick = $('.chat__quick', panel);
+    const again = $('.chat__again', panel);
+    const closeBtn = $('.chat__close', panel);
+    const fabText = $('[data-fab-text]', fab);
+    const contact = $('.contact');
+    const sheet = matchMedia('(max-width: 760px)');   // en móvil el panel ocupa toda la pantalla
+
+    // Dirección del servidor. Solo trabajando en local se puede apuntar a otro (el de «npm run simulacro»)
+    // con ?chat-api=http://localhost:8791; en la web publicada ese parámetro se ignora.
+    let api = panel.dataset.api || '';
+    if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) api = new URLSearchParams(location.search).get('chat-api') || api;
+    api = api.replace(/\/+$/, '');
+
+    const KEY = 'himnoticos-chat';
+    const MAX = 1000;
+    const HELLO = '¡Buenas! Soy el asistente de contratación de Los Himnóticos. Cuéntame qué tienes entre manos (qué evento, cuándo y dónde) y le paso tu solicitud a la banda.';
+    const OFFLINE = 'No he podido conectar con el chat. Comprueba tu conexión y vuelve a enviarlo; si sigue igual, tienes el formulario un poco más abajo.';
+    const RESTARTED = 'La conversación se había reiniciado por inactividad: puede que te vuelva a preguntar algún dato.';
+    const WHO = { user: 'Tú: ', bot: 'Asistente: ', note: '' };
+
+    let state = { sessionId: '', messages: [], done: false, sent: false };
+    let busy = false;
+    let painted = false;
+    let warn = null;      // aviso pasajero (fallo de conexión)
+    let locked = false;   // si este chat ha bloqueado el scroll de la página
+
+    // La conversación se conserva al recargar la página (solo en esta pestaña)
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(KEY) || 'null');
+      if (saved && Array.isArray(saved.messages)) {
+        state = {
+          sessionId: typeof saved.sessionId === 'string' ? saved.sessionId : '',
+          messages: saved.messages.filter(m => m && typeof m.text === 'string' && m.who in WHO).slice(-80),
+          done: !!saved.done,
+          sent: !!saved.sent
+        };
+      }
+    } catch (e) { /* sin almacenamiento o con datos rotos: se empieza de cero */ }
+    const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* no pasa nada */ } };
+
+    const toEnd = () => { log.scrollTop = log.scrollHeight; };
+
+    function bubble(m) {
+      const el = doc.createElement('p');
+      el.className = `msg msg--${m.who}${m.ok ? ' msg--ok' : ''}`;
+      if (WHO[m.who]) {
+        const who = doc.createElement('span');
+        who.className = 'sr-only';
+        who.textContent = WHO[m.who];
+        el.appendChild(who);
+      }
+      el.appendChild(doc.createTextNode(m.text));
+      log.appendChild(el);
+      return el;
+    }
+
+    function add(m) {
+      state.messages.push(m);
+      const el = bubble(m);
+      toEnd();
+      return el;
+    }
+
+    function refresh() {
+      const started = state.messages.some(m => m.who === 'user');
+      quick.hidden = started || state.done;
+      form.hidden = state.done;
+      again.hidden = !state.done;
+      sendBtn.disabled = busy || !input.value.trim();
+      fab.classList.toggle('has-chat', started && !state.done);
+    }
+
+    function paint() {
+      log.textContent = '';
+      bubble({ who: 'bot', text: HELLO });
+      state.messages.forEach(bubble);
+      painted = true;
+      refresh();
+    }
+
+    function grow() {
+      input.style.height = 'auto';
+      input.style.height = `${Math.min(input.scrollHeight + 2, 122)}px`;
+    }
+
+    async function send(raw) {
+      const text = String(raw || '').trim().slice(0, MAX);
+      if (!text || busy || state.done) return;
+      busy = true;
+      if (warn) { warn.remove(); warn = null; }
+      const mine = add({ who: 'user', text });
+      refresh();
+
+      const typing = doc.createElement('p');
+      typing.className = 'msg msg--bot msg--typing';
+      typing.setAttribute('aria-hidden', 'true');
+      typing.append(doc.createElement('i'), doc.createElement('i'), doc.createElement('i'));
+      log.appendChild(typing);
+      toEnd();
+
+      let data = null;
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 45000);
+      try {
+        const res = await fetch(`${api}/chat`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(state.sessionId ? { message: text, sessionId: state.sessionId } : { message: text }),
+          signal: ctrl.signal
+        });
+        data = await res.json();   // también los errores traen un texto para mostrar
+      } catch (e) {
+        data = null;               // sin red, tiempo agotado o respuesta ilegible
+      }
+      clearTimeout(timer);
+      typing.remove();
+      busy = false;
+
+      if (!data || typeof data.reply !== 'string') {
+        // No ha llegado al servidor: el mensaje vuelve a la caja para poder reenviarlo
+        state.messages.pop();
+        mine.remove();
+        if (!input.value.trim()) { input.value = text; grow(); }
+        warn = doc.createElement('p');
+        warn.className = 'msg msg--note msg--warn';
+        warn.textContent = OFFLINE;
+        log.appendChild(warn);
+        toEnd();
+      } else {
+        if (typeof data.sessionId === 'string') state.sessionId = data.sessionId;
+        if (data.restarted) add({ who: 'note', text: RESTARTED });
+        state.done = !!data.done;
+        state.sent = !!data.sent;
+        const el = add({ who: 'bot', text: data.reply, ok: !!data.sent });
+        if (data.sent) {
+          // Solicitud enviada: cae un rayo sobre la confirmación
+          const r = el.getBoundingClientRect();
+          strike.hit(r.left + r.width / 2, r.top + r.height / 2);
+        }
+      }
+      save();
+      refresh();
+      if (state.done) again.focus({ preventScroll: true });
+      else if (FINE) input.focus({ preventScroll: true });
+    }
+
+    const isOpen = () => !panel.hidden;
+
+    // En móvil el panel se ajusta a la parte visible de la pantalla, que encoge al salir el teclado
+    function fit() {
+      if (!isOpen() || !sheet.matches) {
+        panel.style.removeProperty('--chat-h');
+        panel.style.removeProperty('--chat-top');
+        return;
+      }
+      const vv = window.visualViewport;
+      panel.style.setProperty('--chat-h', `${Math.round(vv ? vv.height : innerHeight)}px`);
+      panel.style.setProperty('--chat-top', `${Math.round(vv ? vv.offsetTop : 0)}px`);
+      toEnd();
+    }
+
+    function lock() {
+      const want = isOpen() && sheet.matches;
+      if (want === locked) return;
+      locked = want;
+      root.classList.toggle('is-locked', want);
+    }
+
+    function open() {
+      if (isOpen()) return;
+      if (!painted) paint();
+      panel.hidden = false;
+      root.classList.add('chat-open');
+      fab.classList.add('is-settled');
+      fab.setAttribute('aria-expanded', 'true');
+      fabText.textContent = 'Cerrar el chat de contratación';
+      lock();
+      fit();
+      toEnd();
+      // con ratón, directo a escribir; en táctil no, para que el teclado no tape el saludo
+      (state.done ? again : FINE && !sheet.matches ? input : panel).focus({ preventScroll: true });
+    }
+
+    function close() {
+      if (!isOpen()) return;
+      panel.hidden = true;
+      root.classList.remove('chat-open');
+      fab.setAttribute('aria-expanded', 'false');
+      fabText.textContent = 'Abrir el chat de contratación';
+      lock();
+      fit();
+      fab.focus({ preventScroll: true });
+    }
+
+    fab.addEventListener('click', () => (isOpen() ? close() : open()));
+    // la presentación del botón (entrada y etiqueta) solo se ve una vez
+    fab.addEventListener('animationend', e => { if (e.animationName === 'fab-label') fab.classList.add('is-settled'); });
+    closeBtn.addEventListener('click', close);
+    $$('[data-chat-open]').forEach(el => el.addEventListener('click', e => { e.preventDefault(); open(); }));
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      if (busy) return;
+      const text = input.value;
+      input.value = '';
+      grow();
+      send(text);
+    });
+    input.addEventListener('input', () => { grow(); refresh(); });
+    input.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;   // Mayús + Intro: salto de línea
+      e.preventDefault();
+      if (busy || !input.value.trim()) return;
+      if (form.requestSubmit) form.requestSubmit();
+      else form.dispatchEvent(new Event('submit', { cancelable: true }));
+    });
+    quick.addEventListener('click', e => {
+      const b = e.target.closest('[data-say]');
+      if (b) send(b.dataset.say);
+    });
+    again.addEventListener('click', () => {
+      state = { sessionId: '', messages: [], done: false, sent: false };
+      save();
+      paint();
+      toEnd();
+      (FINE && !sheet.matches ? input : panel).focus({ preventScroll: true });
+    });
+
+    addEventListener('keydown', e => {
+      if (!isOpen()) return;
+      const modal = $('#reel-modal');
+      if (e.key === 'Escape' && (!modal || modal.hidden)) { close(); return; }
+      // a pantalla completa el foco no sale del chat
+      if (e.key === 'Tab' && sheet.matches) {
+        const items = $$('button, textarea, a[href], [tabindex="0"]', panel).filter(el => !el.disabled && el.offsetParent !== null);
+        if (!items.length) return;
+        const first = items[0], last = items[items.length - 1];
+        if (e.shiftKey && (doc.activeElement === first || doc.activeElement === panel)) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && doc.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    });
+
+    const refit = () => { lock(); fit(); };
+    if (window.visualViewport) {
+      visualViewport.addEventListener('resize', fit);
+      visualViewport.addEventListener('scroll', fit);
+    }
+    addEventListener('resize', refit);
+    if (sheet.addEventListener) sheet.addEventListener('change', refit);
+
+    // Sobre la sección naranja de contratación el botón se invierte para que se vea
+    if (contact) {
+      const upd = () => {
+        const r = contact.getBoundingClientRect(), fr = fab.getBoundingClientRect();
+        const y = fr.height ? fr.top + fr.height / 2 : innerHeight - 50;
+        fab.classList.toggle('is-inverse', r.top < y && r.bottom > y);
+      };
+      addEventListener('scroll', upd, { passive: true });
+      addEventListener('resize', upd);
+      upd();
+    }
+
+    refresh();
+  }
+
+  /* ------------------------------------------------------------------
      Bolos -> formulario: elegir un formato lo deja marcado en el form
      ------------------------------------------------------------------ */
   function initRows() {
@@ -1097,6 +1376,7 @@
   initSetlist();
   initRows();
   initForm(strike);
+  initChat(strike);
   $$('[data-year]').forEach(n => { n.textContent = new Date().getFullYear(); });
 
   const fontsReady = doc.fonts && doc.fonts.ready ? doc.fonts.ready : Promise.resolve();

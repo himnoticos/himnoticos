@@ -45,11 +45,20 @@ Para enviar basta con el nombre, el tipo de evento y un correo o un teléfono; l
 
 Ese mismo correo trae un código alternativo. Conviene sustituir con él la dirección en el atributo `action` del `<form id="booking">` de `index.html` (`https://formsubmit.co/CÓDIGO`), para que el correo no quede visible en el código de la página.
 
-## Chat de contratación (en preparación)
+## Chat de contratación
 
-La banda no quiere recibir solicitudes por WhatsApp, así que el contacto rápido será un chat: un asistente recoge los datos charlando y se los manda a la banda por correo, sin que la persona tenga que rellenar el formulario. Como la web es estática y las claves no pueden estar en una página pública, el chat necesita un servidor propio, que está en la carpeta `servidor/` y se despliega en Railway. Su documentación está en [`servidor/README.md`](servidor/README.md).
+La banda no quiere recibir solicitudes por WhatsApp, así que el contacto rápido es un chat: el botón flotante con el rayo del logo (abajo a la derecha) abre una conversación con un asistente con IA que recoge los datos y se los manda a la banda por correo, sin que la persona tenga que rellenar el formulario.
 
-Estado: el servidor está escrito y probado con IA y correo simulados. Faltan el despliegue, el chat en la web y pasar el formulario a ese mismo servidor (con lo que FormSubmit dejará de hacer falta).
+Como la web es estática y las claves no pueden estar en una página pública, el asistente vive en un servidor aparte, desplegado en Railway desde la carpeta `servidor/`. Su documentación está en [`servidor/README.md`](servidor/README.md).
+
+- **Dónde está cada cosa.** El botón y el panel están al final de `index.html` (`<button class="fab">` y `<section class="chat">`), sus estilos en el bloque «Chat de contratación» de `css/styles.css` y su lógica en `initChat` de `js/main.js`.
+- **Dirección del servidor.** Va en el atributo `data-api` de `<section class="chat">`. Si el servidor cambia de dirección, se cambia ahí.
+- **Textos.** El saludo y las respuestas rápidas («Festival o sala»…) están en la web (`js/main.js` e `index.html`): no gastan IA. Lo que el asistente sabe y cómo habla se cambia en `servidor/src/prompt.js`.
+- **Probarlo en local sin gastar.** Con el servidor en simulacro (`cd servidor && npm run simulacro`, puerto 8080) y la web servida en local, abrir `http://localhost:8000/?chat-api=http://localhost:8080`. Ese parámetro solo funciona en local; en la web publicada se ignora.
+- **Privacidad.** La conversación se guarda solo en la pestaña del visitante (para no perderla al recargar) y, en el servidor, en memoria durante 45 minutos como máximo. El panel avisa de que se habla con una IA y enlaza la política de privacidad.
+- Sin JavaScript el chat no aparece y queda el formulario.
+
+Pendiente: pasar el formulario a ese mismo servidor (con lo que FormSubmit dejará de hacer falta), mencionar el chat en los textos legales y, antes del lanzamiento, que el correo de las solicitudes llegue al buzón de la banda (ver «El correo, sin dominio propio» en `servidor/README.md`).
 
 ## Logo
 

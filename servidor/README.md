@@ -7,7 +7,7 @@ Pequeño servidor (Node, sin frameworks) que recibe las solicitudes de contratac
 
 La web es estática y está en GitHub Pages; este servidor vive aparte (Railway) porque las claves de la IA y del correo no pueden estar en una página pública.
 
-> Estado: el servidor está escrito y probado con IA y correo simulados. Falta desplegarlo en Railway y conectar la web (el chat y el formulario todavía no lo usan).
+> Estado: desplegado en Railway y probado de punta a punta con Claude y Resend reales. El chat de la web ya lo usa; el formulario todavía no (sigue en FormSubmit).
 
 ## Qué hace y qué no
 
