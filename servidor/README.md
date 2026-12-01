@@ -13,7 +13,7 @@ La web es estática y está en GitHub Pages; este servidor vive aparte (Railway)
 
 - El asistente solo sabe lo que está publicado en la web. **No da precios ni disponibilidad**: lo apunta y dice que la banda lo confirma.
 - La solicitud solo sale con nombre, tipo de evento y un correo o un teléfono, y después de que la persona confirme el resumen.
-- El correo va siempre a la dirección de la banda (`CORREO_DESTINO`); el chat no puede escribir a nadie más. Lleva los datos, la conversación completa y, si la persona dejó su correo, basta con darle a «Responder».
+- El correo va siempre al buzón de destino (`CORREO_DESTINO`); el chat no puede escribir a nadie más. Lleva los datos, la conversación completa y, si la persona dejó su correo, basta con darle a «Responder».
 - No se guarda nada en disco: las conversaciones viven en memoria y se borran a los 45 minutos sin actividad (o si el servidor se reinicia). En el registro no se escribe el contenido de las conversaciones.
 
 ## Rutas
@@ -64,7 +64,8 @@ Las claves se ponen **solo en Railway** (pestaña Variables del servicio). No va
 |---|---|---|
 | `ANTHROPIC_API_KEY` | Sí | Clave de la API de Claude (platform.claude.com). |
 | `RESEND_API_KEY` | Sí | Clave de Resend (resend.com), el servicio que envía el correo. |
-| `CORREO_DESTINO` | No | A quién llegan las solicitudes. Por defecto, `himnoticos@gmail.com`. |
+| `CORREO_DESTINO` | No | Buzón al que llegan las solicitudes. Por defecto, `himnoticos@gmail.com`. No se muestra nunca al público. |
+| `CORREO_CONTACTO` | No | Correo de la banda que el chat da a quien escribe («si falla, escribe a…»). Por defecto, `himnoticos@gmail.com`. |
 | `CORREO_REMITENTE` | No | Remitente. Por defecto, `Web de Los Himnóticos <onboarding@resend.dev>`. |
 | `ORIGENES_PERMITIDOS` | No | Webs que pueden llamar al servidor, separadas por comas. Por defecto, `https://soyjuanmr-create.github.io`. Si la web pasa a un dominio propio hay que añadirlo aquí. |
 | `MODELO_CLAUDE` | No | Por defecto, `claude-haiku-5-5`. |

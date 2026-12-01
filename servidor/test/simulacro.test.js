@@ -23,6 +23,7 @@ test('en simulacro no hacen falta claves; sin simulacro, sí', () => {
   assert.deepEqual(missingConfig(loadConfig({ ANTHROPIC_API_KEY: 'x', RESEND_API_KEY: 'y' })), []);
   assert.equal(loadConfig({}).model, 'claude-haiku-5-5');
   assert.equal(loadConfig({}).mailTo, 'himnoticos@gmail.com');
+  assert.equal(loadConfig({}).contactEmail, 'himnoticos@gmail.com');
 });
 
 test('el guion simulado recorre toda la conversación y «envía» el correo', async t => {

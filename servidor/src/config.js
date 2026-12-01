@@ -25,7 +25,10 @@ export function loadConfig(env = process.env) {
 
     // Correo
     resendApiKey: env.RESEND_API_KEY || '',
+    // Buzón al que llegan las solicitudes. No se muestra nunca al público.
     mailTo: env.CORREO_DESTINO || 'himnoticos@gmail.com',
+    // Correo de contacto de la banda que el chat sí da a quien escribe. Es independiente del anterior.
+    contactEmail: env.CORREO_CONTACTO || 'himnoticos@gmail.com',
     mailFrom: env.CORREO_REMITENTE || 'Web de Los Himnóticos <onboarding@resend.dev>',
 
     // Desde qué webs se puede llamar al servidor (separadas por comas, sin barra final)

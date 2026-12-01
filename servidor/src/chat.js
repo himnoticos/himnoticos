@@ -12,17 +12,17 @@ import { composeEmail, validate } from './solicitud.js';
 const MAX_CALLS_PER_TURN = 3;
 
 // Respuestas fijas: las que no deben depender de la IA (confirmaciones y avisos).
-const texts = mailTo => ({
+const texts = contact => ({
   empty: 'No me ha llegado ningún mensaje. ¿Qué evento tienes entre manos?',
   tooLong: max => `Ese mensaje es demasiado largo para el chat. ¿Me lo resumes en menos de ${max} caracteres?`,
   busy: 'Dame un segundo, que todavía estoy contestando al mensaje anterior.',
-  rate: `Hay mucho jaleo en el chat ahora mismo. Prueba en unos minutos, usa el formulario de la web o escribe a ${mailTo}.`,
-  failure: `Se me ha cruzado un cable y no he podido contestar. ¿Me lo repites? Si sigue fallando, tienes el formulario de la web y el correo ${mailTo}.`,
+  rate: `Hay mucho jaleo en el chat ahora mismo. Prueba en unos minutos, usa el formulario de la web o escribe a ${contact}.`,
+  failure: `Se me ha cruzado un cable y no he podido contestar. ¿Me lo repites? Si sigue fallando, tienes el formulario de la web y el correo ${contact}.`,
   refusal: 'Con eso no puedo ayudarte. Si quieres contratar a la banda, cuéntame qué evento tienes entre manos.',
-  closed: `Esta conversación ya ha dado todo lo que podía. Si tu solicitud no ha quedado enviada, usa el formulario de la web o escribe a ${mailTo}.`,
-  alreadySent: `Tu solicitud ya está enviada. Si quieres añadir o cambiar algo, escribe a ${mailTo}.`,
-  mailFailed: `No he podido enviar la solicitud ahora mismo. Dime «envíala» dentro de un minuto y lo intento otra vez, o escribe a ${mailTo}.`,
-  mailLimit: `Hoy ya no puedo enviar más solicitudes desde el chat. Escribe a ${mailTo} y te atienden igual.`,
+  closed: `Esta conversación ya ha dado todo lo que podía. Si tu solicitud no ha quedado enviada, usa el formulario de la web o escribe a ${contact}.`,
+  alreadySent: `Tu solicitud ya está enviada. Si quieres añadir o cambiar algo, escribe a ${contact}.`,
+  mailFailed: `No he podido enviar la solicitud ahora mismo. Dime «envíala» dentro de un minuto y lo intento otra vez, o escribe a ${contact}.`,
+  mailLimit: `Hoy ya no puedo enviar más solicitudes desde el chat. Escribe a ${contact} y te atienden igual.`,
   sent: data => {
     const name = data.nombre.split(' ')[0];
     const where = data.email ? `a ${data.email}` : `al ${data.telefono}`;
@@ -33,7 +33,7 @@ const texts = mailTo => ({
 export function createChat({ ai, mailer, config, limiters, now = Date.now, log = () => {} }) {
   const { limits } = config;
   const ttl = limits.sessionMinutes * 60_000;
-  const T = texts(config.mailTo);
+  const T = texts(config.contactEmail);
   const sessions = new Map();
   let lastSweep = 0;
 
@@ -60,7 +60,7 @@ export function createChat({ ai, mailer, config, limiters, now = Date.now, log =
     const session = {
       id: randomUUID(),
       // Las instrucciones llevan la fecha de hoy: se fijan aquí para que no cambien a mitad de conversación
-      system: buildSystemPrompt({ now: t, mailTo: config.mailTo }),
+      system: buildSystemPrompt({ now: t, contactEmail: config.contactEmail }),
       messages: [],   // historial tal y como se envía a la API; solo se le añade por el final
       turns: 0,
       mails: 0,

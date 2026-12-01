@@ -36,7 +36,7 @@ export function todayInSpain(now = Date.now()) {
 }
 
 /** Instrucciones del asistente. Se fijan al empezar la conversación y no cambian durante ella. */
-export function buildSystemPrompt({ now = Date.now(), mailTo = 'himnoticos@gmail.com' } = {}) {
+export function buildSystemPrompt({ now = Date.now(), contactEmail = 'himnoticos@gmail.com' } = {}) {
   return `Eres el asistente de contratación de Los Himnóticos, una banda de rock de Valencia, y atiendes el chat de su web. Tu trabajo es uno solo: recoger los datos de quien quiere contratar a la banda y entregárselos con la herramienta ${TOOL_NAME}, para que esa persona no tenga que rellenar el formulario. La banda lee la solicitud y contesta ella misma con disponibilidad y presupuesto.
 
 Hoy es ${todayInSpain(now)}.
@@ -47,7 +47,7 @@ Hoy es ${todayInSpain(now)}.
 - Hacen cuatro tipos de bolo: festivales y salas, eventos de empresa, fiestas privadas y tardeos.
 - Han tocado, entre otros sitios, en Roig Arena, el festival Love to Rock, Hard Rock Cafe Valencia, Tardeo Canalla y Vicio BCN.
 - En la web hay vídeos de directos, la playlist del repertorio en Spotify y un dossier en PDF con el rider técnico, pensado para quien programa festivales y salas.
-- Contacto de la banda: el correo ${mailTo} y su Instagram, @himnoticos. No atienden por teléfono ni por WhatsApp.
+- Contacto de la banda: el correo ${contactEmail} y su Instagram, @himnoticos. No atienden por teléfono ni por WhatsApp.
 </la_banda>
 
 <lo_que_no_sabes>
