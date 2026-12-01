@@ -15,6 +15,8 @@ export function loadConfig(env = process.env) {
   return {
     simulacro,
     port: int(env.PORT, 8080, { min: 1, max: 65535 }),
+    // Commit desplegado (Railway lo pone solo): se muestra en /health para saber qué versión está en marcha
+    version: String(env.RAILWAY_GIT_COMMIT_SHA || '').slice(0, 7),
 
     // IA
     anthropicApiKey: env.ANTHROPIC_API_KEY || '',

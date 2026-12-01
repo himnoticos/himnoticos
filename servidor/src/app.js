@@ -4,6 +4,7 @@
 //   POST /solicitud  el formulario de la web -> el mismo correo que manda el chat
 
 import { createChat } from './chat.js';
+import { mailFailureCode } from './correo.js';
 import { createLimiter } from './limites.js';
 import { composeEmail, validate } from './solicitud.js';
 
@@ -108,7 +109,7 @@ export function createApp({ ai, mailer, config, now = Date.now, log = () => {} }
       limiters.mailIp.giveBack(ip);
       limiters.mailDay.giveBack('all');
       log('correo_fallido', { origen: 'formulario', status: error?.status, code: error?.code, message: String(error?.message || '').slice(0, 300) });
-      return { status: 502, body: { ok: false, error: 'envio_fallido', message: `No se ha podido enviar. Inténtalo de nuevo en un minuto o escribe a ${config.mailTo}.` } };
+      return { status: 502, body: { ok: false, error: 'envio_fallido', detalle: mailFailureCode(error), message: `No se ha podido enviar. Inténtalo de nuevo en un minuto o escribe a ${config.mailTo}.` } };
     }
     log('solicitud_enviada', { origen: 'formulario', evento: checked.data.evento });
     return { status: 200, body: { ok: true } };
@@ -127,7 +128,7 @@ export function createApp({ ai, mailer, config, now = Date.now, log = () => {} }
       }
 
       if (req.method === 'GET' && (path === '/health' || path === '/')) {
-        return send(res, 200, { ok: true, servicio: 'himnoticos-contratacion', ...(config.simulacro ? { simulacro: true } : {}) });
+        return send(res, 200, { ok: true, servicio: 'himnoticos-contratacion', ...(config.version ? { version: config.version } : {}), ...(config.simulacro ? { simulacro: true } : {}) });
       }
 
       const isApi = path === '/chat' || path === '/solicitud';

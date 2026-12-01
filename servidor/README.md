@@ -20,11 +20,23 @@ La web es estática y está en GitHub Pages; este servidor vive aparte (Railway)
 
 | Ruta | Para qué |
 |---|---|
-| `GET /health` | Comprobación de vida. Devuelve `{"ok":true}`. |
+| `GET /health` | Comprobación de vida. Devuelve `{"ok":true}` y, en Railway, la versión desplegada (`version`, el commit). |
 | `POST /chat` | Un mensaje del chat. Entra `{ "message": "…", "sessionId": "…" }` (sin `sessionId` en el primer mensaje) y sale `{ "sessionId", "reply", "done", "sent" }`. `done` indica que la conversación ha terminado y `sent` que el correo ha salido. Si algo falla, la respuesta trae igualmente un `reply` con un texto para mostrar y un `error` con el motivo. |
 | `POST /solicitud` | El formulario. Entra `{ nombre, evento, fecha, lugar, email, telefono, mensaje, privacidad, _honey }` (los nombres de los campos del formulario de la web) y sale `{ "ok": true }` o `{ "ok": false, "message", "campos" }`. |
 
 Las dos rutas `POST` solo admiten JSON y solo atienden a los orígenes permitidos (la web de la banda).
+
+Si el correo no sale, la respuesta trae además un `detalle` con el estado que devolvió Resend, para saber qué pasa sin entrar en los registros:
+
+| `detalle` | Qué significa | Arreglo |
+|---|---|---|
+| `correo_401` | La clave de Resend no vale. | Revisar `RESEND_API_KEY` en Railway. |
+| `correo_403` | Resend no deja escribir a ese destinatario: sin dominio verificado solo entrega al correo de la propia cuenta. | Que `CORREO_DESTINO` sea el correo con el que se creó la cuenta de Resend. |
+| `correo_422` | Resend no acepta algún dato del correo (remitente, destinatario). | Revisar `CORREO_REMITENTE` y `CORREO_DESTINO`. |
+| `correo_429` | Cuota de Resend agotada o demasiadas peticiones. | Esperar; si se repite, revisar el plan. |
+| `correo_5xx`, `correo_sin_conexion` | Fallo pasajero de Resend o de la red. | Reintentar más tarde. |
+
+El texto completo del error queda en los registros de Railway, en la línea `correo_fallido`.
 
 ## Probarlo sin gastar
 

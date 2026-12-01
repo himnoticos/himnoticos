@@ -3,6 +3,7 @@
 
 import Anthropic from '@anthropic-ai/sdk';
 import { randomUUID } from 'node:crypto';
+import { mailFailureCode } from './correo.js';
 import { TOOL, TOOL_NAME, buildSystemPrompt } from './prompt.js';
 import { composeEmail, validate } from './solicitud.js';
 
@@ -109,6 +110,7 @@ export function createChat({ ai, mailer, config, limiters, now = Date.now, log =
   async function runTools(session, calls, ip) {
     const results = [];
     let reply = null;
+    let detalle;
 
     for (const call of calls) {
       const result = (content, isError = true) => results.push({ type: 'tool_result', tool_use_id: call.id, content, ...(isError ? { is_error: true } : {}) });
@@ -142,6 +144,7 @@ export function createChat({ ai, mailer, config, limiters, now = Date.now, log =
         log('correo_fallido', { session: session.id.slice(0, 8), status: error?.status, code: error?.code, message: String(error?.message || '').slice(0, 300) });
         result('No se ha enviado por un fallo temporal del correo. La persona ya está avisada; si pide reintentarlo, vuelve a llamar a la herramienta.');
         reply = T.mailFailed;
+        detalle = mailFailureCode(error);
         continue;
       }
 
@@ -152,7 +155,7 @@ export function createChat({ ai, mailer, config, limiters, now = Date.now, log =
       reply = T.sent(checked.data);
     }
 
-    return { results, reply };
+    return { results, reply, detalle };
   }
 
   async function turn(session, text, ip, extra) {
@@ -211,7 +214,7 @@ export function createChat({ ai, mailer, config, limiters, now = Date.now, log =
         session.messages.push({ role: 'user', content: outcome.results });
         if (outcome.reply) {
           session.turns += 1;
-          return ok(session, outcome.reply, extra);
+          return ok(session, outcome.reply, { ...extra, ...(outcome.detalle ? { detalle: outcome.detalle } : {}) });
         }
         continue;   // algún dato no valía: el asistente se lo cuenta a la persona en la siguiente llamada
       }

@@ -16,6 +16,9 @@ export class MailError extends Error {
   }
 }
 
+/** Código corto del fallo de envío para diagnosticar desde fuera (solo el estado HTTP, sin textos ni datos). */
+export const mailFailureCode = error => `correo_${Number.isInteger(error?.status) ? error.status : 'sin_conexion'}`;
+
 export function createResendMailer({ apiKey, from, to, fetchImpl = fetch, timeoutMs = 15000, retries = 1, retryDelayMs = 700 }) {
   async function attempt(payload, idempotencyKey) {
     let res;
