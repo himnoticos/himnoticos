@@ -372,3 +372,21 @@ test('dos mensajes a la vez en la misma sesión: el segundo espera', async t => 
   release();
   assert.equal((await slow).body.reply, 'Lenta');
 });
+
+test('el buzón de destino es privado: el chat solo da el correo de contacto de la banda', async t => {
+  const ai = scriptedAi([said('Hola'), toolCall(SOLICITUD)]);
+  const mailer = fakeMailer({ failTimes: 1 });
+  const s = await startServer({ ai, mailer, env: { CORREO_DESTINO: 'buzon-privado@example.com', LIMITE_CARACTERES: '200' } });
+  t.after(s.close);
+
+  const a = await s.chat('Hola');
+  const failed = await s.chat('Envíalo', a.body.sessionId);
+  const tooLong = await s.chat('a'.repeat(201));
+  const form = await s.post('/solicitud', { nombre: 'Luis', evento: 'Tardeo', email: 'luis@example.com', privacidad: 'aceptada' });
+
+  assert.equal(s.config.mailTo, 'buzon-privado@example.com');
+  assert.match(failed.body.reply, /escribe a himnoticos@gmail\.com/);
+  const everything = JSON.stringify([ai.calls, a.body, failed.body, tooLong.body, form.body]);
+  assert.doesNotMatch(everything, /buzon-privado/, 'el destino no aparece ni en las instrucciones de la IA ni en ninguna respuesta');
+  assert.match(ai.calls[0].system, /himnoticos@gmail\.com/);
+});

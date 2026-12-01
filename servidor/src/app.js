@@ -97,7 +97,7 @@ export function createApp({ ai, mailer, config, now = Date.now, log = () => {} }
 
     if (!limiters.mailIp.allows(ip) || !limiters.mailDay.allows('all')) {
       log('limite_correos', { origen: 'formulario' });
-      return { status: 429, body: { ok: false, error: 'limite', message: `Hoy ya no se pueden enviar más solicitudes desde la web. Escribe a ${config.mailTo}.` } };
+      return { status: 429, body: { ok: false, error: 'limite', message: `Hoy ya no se pueden enviar más solicitudes desde la web. Escribe a ${config.contactEmail}.` } };
     }
 
     limiters.mailIp.take(ip);
@@ -109,7 +109,7 @@ export function createApp({ ai, mailer, config, now = Date.now, log = () => {} }
       limiters.mailIp.giveBack(ip);
       limiters.mailDay.giveBack('all');
       log('correo_fallido', { origen: 'formulario', status: error?.status, code: error?.code, message: String(error?.message || '').slice(0, 300) });
-      return { status: 502, body: { ok: false, error: 'envio_fallido', detalle: mailFailureCode(error), message: `No se ha podido enviar. Inténtalo de nuevo en un minuto o escribe a ${config.mailTo}.` } };
+      return { status: 502, body: { ok: false, error: 'envio_fallido', detalle: mailFailureCode(error), message: `No se ha podido enviar. Inténtalo de nuevo en un minuto o escribe a ${config.contactEmail}.` } };
     }
     log('solicitud_enviada', { origen: 'formulario', evento: checked.data.evento });
     return { status: 200, body: { ok: true } };

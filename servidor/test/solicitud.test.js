@@ -78,7 +78,7 @@ test('el correo indica cómo contestar', () => {
 test('las instrucciones llevan la fecha de España y no mencionan precios concretos', () => {
   // 23:30 UTC del 30 de junio ya es 1 de julio en España (verano, UTC+2)
   assert.equal(todayInSpain(Date.parse('2027-06-30T23:30:00Z')), 'jueves, 1 de julio de 2027');
-  const prompt = buildSystemPrompt({ now: Date.parse('2026-12-01T12:00:00Z'), mailTo: 'banda@example.com' });
+  const prompt = buildSystemPrompt({ now: Date.parse('2026-12-01T12:00:00Z'), contactEmail: 'banda@example.com' });
   assert.match(prompt, /Hoy es martes, 1 de diciembre de 2026\./);
   assert.match(prompt, /banda@example\.com/);
   assert.doesNotMatch(prompt, /\d+\s?(€|euros)/);
