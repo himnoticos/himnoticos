@@ -551,7 +551,7 @@
 
     addEventListener('click', e => {
       if (e.detail === 0) return;                                  // clic de teclado
-      if (e.target.closest('input, select, textarea, label, [data-reel], .modal')) return;
+      if (e.target.closest('input, select, textarea, label, [data-reel], [data-spotify], .modal')) return;
       hit(e.clientX, e.clientY);
     });
 
@@ -865,6 +865,25 @@
   }
 
   /* ------------------------------------------------------------------
+     Repertorio: el reproductor de Spotify sustituye a la tarjeta al pulsarla
+     ------------------------------------------------------------------ */
+  function initSetlist() {
+    const link = $('[data-spotify]');
+    if (!link) return;
+    link.addEventListener('click', e => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;   // abrir en pestaña nueva sigue funcionando
+      e.preventDefault();
+      const f = doc.createElement('iframe');
+      f.src = `https://open.spotify.com/embed/playlist/${encodeURIComponent(link.dataset.spotify)}?utm_source=generator&theme=0`;
+      f.title = 'Playlist de Los Himnóticos en Spotify';
+      f.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
+      f.tabIndex = 0;
+      link.replaceWith(f);
+      f.focus({ preventScroll: true });
+    });
+  }
+
+  /* ------------------------------------------------------------------
      Bolos -> formulario: elegir un formato lo deja marcado en el form
      ------------------------------------------------------------------ */
   function initRows() {
@@ -1116,6 +1135,7 @@
   const heroVideo = initHeroVideo();
   initSwipeColor();
   initLive();
+  initSetlist();
   initRows();
   initForm(strike);
   $$('[data-year]').forEach(n => { n.textContent = new Date().getFullYear(); });

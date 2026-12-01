@@ -223,7 +223,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .brand__bolt { width: 1.2rem; height: 1.55rem; color: var(--orange); }
 .brand__name { font-size: 1.6rem; line-height: 1; white-space: nowrap; color: var(--cream); }
 
-.nav { display: flex; gap: 2.2rem; margin-left: auto; }
+.nav { display: flex; gap: clamp(1.3rem, 2vw, 2.2rem); margin-left: auto; }
 .nav a {
   position: relative; padding: .4em 0;
   font-size: .75rem; font-weight: 600; font-stretch: 112%;
@@ -609,6 +609,75 @@ html.is-locked { overflow: hidden; }
 .modal__close:hover { transform: rotate(90deg); }
 .modal__out { color: var(--cream); }
 
+/* ---------- Repertorio ---------- */
+.setlist { overflow: hidden; padding-block: clamp(3rem, 7vw, 7rem) clamp(4rem, 9vw, 8rem); }
+.setlist__grid {
+  display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: center;
+  gap: clamp(2rem, 5vw, 5rem);
+}
+.setlist__text { display: grid; justify-items: start; gap: clamp(1.2rem, 2.2vw, 2.2rem); }
+.setlist .h-xl { font-size: clamp(2.6rem, 6.2vw, 6.4rem); }   /* cabe «uno por uno.» en una línea */
+.setlist__lead { max-width: 30ch; font-size: clamp(1.05rem, 1.5vw, 1.4rem); line-height: 1.35; }
+.setlist__legal { max-width: 34ch; font-size: .8rem; line-height: 1.4; color: var(--muted); }
+.setlist__legal a { text-decoration: underline; text-underline-offset: .15em; }
+
+.setlist__player { height: clamp(420px, 62vh, 540px); }
+.setlist__player iframe { display: block; width: 100%; height: 100%; border: 0; border-radius: 12px; }
+
+/* Tarjeta que ocupa el sitio del reproductor hasta que se pulsa */
+.setlist__facade {
+  position: relative; overflow: hidden;
+  display: flex; flex-direction: column; height: 100%;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--bg-2);
+  text-align: center;
+  transition: border-color .3s;
+}
+.setlist__body {
+  flex: 1; display: grid; place-content: center; justify-items: center; gap: 1rem;
+  padding: 2rem 1.5rem 1rem;
+}
+.setlist__play {
+  display: grid; place-items: center;
+  width: clamp(4rem, 6vw, 5.4rem); height: clamp(4rem, 6vw, 5.4rem); border-radius: 50%;
+  background: var(--orange); color: var(--bg);
+  transition: transform .4s var(--ease);
+}
+.setlist__play .i { width: 42%; height: 42%; margin-left: 6%; }
+.setlist__cta { font-size: clamp(1.5rem, 2.8vw, 2.6rem); font-weight: 900; font-stretch: 62%; line-height: 1; text-transform: uppercase; }
+
+/* Ecualizador: decoración bajo el texto, sin solaparse con él */
+.eq { flex: 0 0 34%; display: flex; align-items: flex-end; gap: 1.2%; padding-inline: 4%; }
+.eq i {
+  flex: 1; height: 100%; transform-origin: bottom;
+  background: linear-gradient(to top, var(--orange), rgba(242, 110, 38, .12));
+  transform: scaleY(var(--h, .6));
+  animation: eq var(--t, 1.1s) ease-in-out var(--d, 0s) infinite alternate;
+}
+@keyframes eq { from { transform: scaleY(.1); } to { transform: scaleY(var(--h, .6)); } }
+
+@media (hover: hover) {
+  .setlist__facade:hover { border-color: var(--orange); }
+  .setlist__facade:hover .setlist__play { transform: scale(1.12); }
+}
+
+/* Cinta con los artistas del repertorio */
+.setlist__marquee {
+  margin-top: clamp(3rem, 6vw, 5.5rem); padding-block: clamp(.7rem, 1.3vw, 1.2rem);
+  border-block: 1px solid var(--line);
+}
+.setlist__track {
+  display: flex; align-items: center; width: max-content;
+  font-size: clamp(1.3rem, 2.6vw, 2.4rem); font-weight: 900; font-stretch: 62%;
+  line-height: 1; white-space: nowrap; text-transform: uppercase;
+  will-change: transform;
+}
+.setlist__track .i { width: .6em; height: .6em; margin-inline: .8em; color: var(--orange); }
+
+@media (max-width: 860px) {
+  .setlist__grid { grid-template-columns: minmax(0, 1fr); }
+  .setlist__player { height: 440px; }
+}
+
 /* ---------- Bolos ---------- */
 .formats { padding-block: clamp(3rem, 7vw, 7rem) clamp(5rem, 10vw, 9rem); }
 .formats__head { display: grid; gap: clamp(1.4rem, 2.6vw, 2.6rem); margin-bottom: clamp(2.4rem, 5vw, 5rem); }
@@ -856,7 +925,7 @@ html.is-locked { overflow: hidden; }
 .legal__lead { margin-top: 1.2rem; font-size: 1.1rem; }
 
 /* ---------- Tablet: el menú no cabe junto a la marca y el botón ---------- */
-@media (max-width: 960px) {
+@media (max-width: 1100px) {
   .nav { display: none; }
 }
 
