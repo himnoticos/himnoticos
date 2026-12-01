@@ -224,138 +224,98 @@
   }
 
   /* ------------------------------------------------------------------
-     Título del hero: se parte en letras para la entrada y se ajusta
-     para llenar el ancho disponible
+     Electricidad en el logo del hero: al acercar el ratón a sus letras,
+     el logo se carga y saltan descargas desde su contorno
      ------------------------------------------------------------------ */
-  function initTitle() {
-    const el = $('[data-title]');
-    if (!el) return { fit() {} };
-    const box = el.parentElement;
-    const text = el.textContent.trim();
-    el.textContent = '';
-    Array.from(text).forEach((c, i) => {
-      const s = doc.createElement('span');
-      s.className = 'ch';
-      s.textContent = c;
-      s.style.setProperty('--i', i);
-      el.appendChild(s);
-    });
+  function initLogoZap(strike) {
+    const box = $('[data-logo]');
+    const svg = box && $('svg', box);
+    if (!svg || !FINE || RM) return;
+    const VW = svg.viewBox.baseVal.width, VH = svg.viewBox.baseVal.height;
+    let pts = null;      // puntos del contorno [x, y, nx, ny] en unidades del dibujo; (nx, ny) apunta hacia fuera
+    let live = false, next = 0, offTimer = 0;
 
-    function fit() {
-      box.style.fontSize = '100px';
-      const natural = el.getBoundingClientRect().width;
-      if (natural > 0) box.style.fontSize = (100 * box.clientWidth / natural * 0.995).toFixed(2) + 'px';
-    }
-    fit();
-
-    let rt;
-    addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(fit, 120); });
-    return { fit };
-  }
-
-  /* ------------------------------------------------------------------
-     Electricidad en el título: al pasar el ratón, la letra se carga y
-     saltan descargas desde su contorno
-     ------------------------------------------------------------------ */
-  function initZap(strike) {
-    const word = $('[data-title]');
-    if (!word || !FINE || RM) return;
-    const box = word.parentElement;
-    const chars = $$('.ch', word);
-    let geo = [];        // por letra: puntos del contorno [x, y, nx, ny], con x e y relativos a su caja
-    let stale = true;
-    let cur = -1, next = 0, offTimer = 0;
-
-    // Contorno real de la letra (y hacia dónde queda el exterior), leído de un lienzo auxiliar
-    function outline(ch, fs, font, baseline) {
-      const w = ch.offsetWidth, h = ch.offsetHeight;
-      const pad = Math.ceil(fs * 0.3);
-      const c = doc.createElement('canvas');
-      c.width = Math.ceil(w) + pad * 2;
-      c.height = Math.ceil(h) + pad * 2;
-      const x = c.getContext('2d', { willReadFrequently: true });
-      x.font = font;
-      x.textBaseline = 'alphabetic';
-      // si el lienzo no reproduce el ancho real de la letra, no sirve
-      if (Math.abs(x.measureText(ch.textContent).width - w) > w * 0.08) return null;
-      x.fillText(ch.textContent, pad, pad + baseline);
-      const data = x.getImageData(0, 0, c.width, c.height).data;
-      const on = (px, py) => px >= 0 && py >= 0 && px < c.width && py < c.height && data[(py * c.width + px) * 4 + 3] > 128;
-      const st = Math.max(2, Math.round(fs / 60));
-      const pts = [];
-      for (let py = 0; py < c.height; py += st) {
-        for (let px = 0; px < c.width; px += st) {
-          if (!on(px, py)) continue;
-          let nx = 0, ny = 0;
-          for (let dy = -1; dy <= 1; dy++) {
-            for (let dx = -1; dx <= 1; dx++) {
-              if ((dx || dy) && !on(px + dx * st, py + dy * st)) { nx += dx; ny += dy; }
-            }
-          }
-          const n = Math.hypot(nx, ny);
-          if (n < 0.5) continue;   // interior de la letra (o trazo demasiado fino)
-          pts.push([(px - pad) / w, (py - pad) / h, nx / n, ny / n]);
+    // Contorno del logo, muestreado del propio trazado SVG
+    function build() {
+      const out = [];
+      try {
+        const d = $('#logo-word path').getAttribute('d');
+        const path = doc.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', d);
+        const total = path.getTotalLength();
+        const shape = new Path2D(d);
+        const ctx = doc.createElement('canvas').getContext('2d');
+        const step = Math.max(6, total / 1500);
+        for (let l = 0; l < total; l += step) {
+          const p = path.getPointAtLength(l);
+          const a = path.getPointAtLength(Math.max(0, l - 1.5)), b = path.getPointAtLength(Math.min(total, l + 1.5));
+          const tx = b.x - a.x, ty = b.y - a.y, n = Math.hypot(tx, ty);
+          if (n < 0.5 || n > 6) continue;   // salto entre dos contornos
+          let nx = ty / n, ny = -tx / n;
+          if (ctx.isPointInPath(shape, p.x + nx * 3, p.y + ny * 3)) { nx = -nx; ny = -ny; }
+          out.push([p.x, p.y, nx, ny]);
+        }
+      } catch (e) { /* sin geometría SVG: se usa la alternativa de abajo */ }
+      if (out.length < 40) {
+        // alternativa: una banda inclinada que sigue la línea base del logo
+        out.length = 0;
+        for (let i = 0; i <= 40; i++) {
+          const f = i / 40, x = VW * (0.03 + 0.94 * f), y = VH * (0.9 - 0.62 * f);
+          out.push([x, y, 0.21, 0.98], [x, y - VH * 0.36, -0.21, -0.98]);
         }
       }
-      return pts.length > 12 ? pts : null;
+      return out;
     }
 
-    // Alternativa: el borde de la caja de la letra
-    function boxOutline() {
-      const pts = [];
-      for (let i = 0; i <= 12; i++) {
-        const f = i / 12;
-        pts.push([0.08, f, -1, 0], [0.92, f, 1, 0], [f, 0.1, 0, -1], [f, 0.95, 0, 1]);
-      }
-      return pts;
+    function setLive(on) {
+      if (on === live) return;
+      live = on;
+      box.classList.toggle('is-live', on);
+      if (on) next = 0;
     }
 
-    function rebuild() {
-      const fs = parseFloat(getComputedStyle(box).fontSize);
-      const cs = getComputedStyle(chars[0]);
-      const font = `${cs.fontWeight} ${fs}px ${cs.fontFamily}`;
-      const probe = doc.createElement('span');
-      probe.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
-      word.appendChild(probe);
-      const baseY = probe.getBoundingClientRect().top;
-      word.removeChild(probe);
-      geo = chars.map(ch => {
-        const r = ch.getBoundingClientRect();
-        const k = r.height / (ch.offsetHeight || 1) || 1;
-        return outline(ch, fs, font, (baseY - r.top) / k) || boxOutline();
-      });
-    }
+    // Se prepara en un rato libre, para que el primer paso del ratón no dé un tirón
+    const prepare = () => { if (!pts) pts = build(); };
+    if ('requestIdleCallback' in window) requestIdleCallback(prepare, { timeout: 4000 }); else setTimeout(prepare, 2500);
 
-    function setLive(i) {
-      if (i === cur) return;
-      if (cur >= 0) chars[cur].classList.remove('is-live');
-      cur = i;
-      if (cur >= 0) { chars[cur].classList.add('is-live'); next = 0; }
-    }
-
-    addEventListener('resize', () => { stale = true; });
     box.addEventListener('pointermove', e => {
       if (!box.classList.contains('is-ready')) return;   // aún está entrando
-      if (stale) { rebuild(); stale = false; }
+      prepare();
+      const r = svg.getBoundingClientRect(), k = r.width / VW;
+      const ux = (e.clientX - r.left) / k, uy = (e.clientY - r.top) / k;
+      const reach = VH * 0.1;   // el logo deja esquinas vacías: solo cuenta estar cerca de la tinta
+      let near = false;
+      for (let i = 0; i < pts.length; i++) {
+        const dx = pts[i][0] - ux, dy = pts[i][1] - uy;
+        if (dx * dx + dy * dy < reach * reach) { near = true; break; }
+      }
       clearTimeout(offTimer);
-      const ch = e.target.closest ? e.target.closest('.ch') : null;
-      if (ch) setLive(chars.indexOf(ch));
+      if (near) setLive(true);
+      else offTimer = setTimeout(() => setLive(false), 140);
     });
-    box.addEventListener('pointerleave', () => { offTimer = setTimeout(() => setLive(-1), 90); });
+    box.addEventListener('pointerleave', () => { clearTimeout(offTimer); offTimer = setTimeout(() => setLive(false), 90); });
 
     subs.push(now => {
-      if (cur < 0 || now < next || !geo[cur]) return;
+      if (!live || now < next || !pts) return;
       next = now + 40 + Math.random() * 60;
-      const r = chars[cur].getBoundingClientRect();
-      const g = geo[cur];
-      const size = r.height;
-      const at = p => [r.left + p[0] * r.width, r.top + p[1] * r.height];
-      // punto del contorno al azar, con preferencia por los cercanos al puntero
+      const r = svg.getBoundingClientRect(), k = r.width / VW;
+      const size = r.height * 0.4;   // altura aproximada de las letras, en px
+      const at = p => [r.left + p[0] * k, r.top + p[1] * k];
+      const ux = (S.px - r.left) / k, uy = (S.py - r.top) / k;
+
+      // puntos del contorno alrededor del puntero
+      const R = VH * 0.42, around = [];
+      for (let i = 0; i < pts.length; i++) {
+        const dx = pts[i][0] - ux, dy = pts[i][1] - uy;
+        if (dx * dx + dy * dy < R * R) around.push(pts[i]);
+      }
+      if (!around.length) return;
+      // uno al azar, con preferencia por los más cercanos al puntero
       const near = () => {
         let best = null, bd = Infinity;
         for (let i = 0; i < 4; i++) {
-          const p = g[(Math.random() * g.length) | 0], q = at(p);
-          const d = Math.hypot(q[0] - S.px, q[1] - S.py);
+          const p = around[(Math.random() * around.length) | 0];
+          const d = (p[0] - ux) * (p[0] - ux) + (p[1] - uy) * (p[1] - uy);
           if (d < bd) { bd = d; best = p; }
         }
         return best;
@@ -372,9 +332,9 @@
           strike.arc([a, b]);
           if (Math.random() < 0.35) strike.sparks(b[0], b[1], 2);
         } else {
-          // arco que bordea la letra por fuera hasta otro punto de su contorno
+          // arco que bordea la letra por fuera hasta otro punto del contorno
           for (let tries = 0; tries < 10; tries++) {
-            const q = g[(Math.random() * g.length) | 0], b = at(q);
+            const q = around[(Math.random() * around.length) | 0], b = at(q);
             const dist = Math.hypot(b[0] - a[0], b[1] - a[1]);
             if (dist < size * 0.1 || dist > size * 0.5) continue;
             const bulge = dist * (0.35 + Math.random() * 0.3);
@@ -1060,8 +1020,8 @@
     const enter = () => {
       root.classList.add('is-in');
       heroVideo.start();
-      // terminada la entrada de las letras, el título ya puede desbordar (brillos)
-      setTimeout(() => { const n = $('.hero__name'); if (n) n.classList.add('is-ready'); }, RM ? 0 : seen ? 1900 : 2400);
+      // terminada la entrada del logo, ya puede desbordar (brillos) y cargarse con el ratón
+      setTimeout(() => { const n = $('.hero__logo'); if (n) n.classList.add('is-ready'); }, RM ? 0 : seen ? 1900 : 2400);
     };
     if (!loader || !cv || RM || seen) {
       if (loader) loader.remove();
@@ -1124,9 +1084,8 @@
      Arranque
      ------------------------------------------------------------------ */
   const field = initField();
-  const title = initTitle();
   const strike = initStrike();
-  initZap(strike);
+  initLogoZap(strike);
   initScrollText();
   initReveal();
   initMagnetic();
@@ -1142,7 +1101,6 @@
 
   const fontsReady = doc.fonts && doc.fonts.ready ? doc.fonts.ready : Promise.resolve();
   fontsReady.then(() => {
-    title.fit();
     initFit();
     initMarquees();
   });
