@@ -220,8 +220,14 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .top.is-contact .btn { opacity: 0; visibility: hidden; }
 
 .brand { display: flex; align-items: center; gap: .55rem; }
-.brand__bolt { width: 1.2rem; height: 1.55rem; color: var(--orange); }
-.brand__name { font-size: 1.6rem; line-height: 1; white-space: nowrap; color: var(--cream); }
+/* El logo es apaisado (1489 x 487): se fija la altura y el ancho sale de la proporción */
+.brand__logo {
+  --h: 3rem;
+  display: block; flex: none; height: var(--h); width: calc(var(--h) * 1489 / 487);
+  margin-block: -.2rem;   /* el logo puede ser algo más alto sin engordar la cabecera */
+  color: var(--cream); fill: currentColor; transition: color .25s;
+}
+.brand:hover .brand__logo, .brand:focus-visible .brand__logo { color: var(--orange); }
 
 .nav { display: flex; gap: clamp(1.3rem, 2vw, 2.2rem); margin-left: auto; }
 .nav a {
@@ -931,7 +937,7 @@ html.is-locked { overflow: hidden; }
 
 /* ---------- Móvil ---------- */
 @media (max-width: 760px) {
-  .brand__name { font-size: 1.4rem; }
+  .brand__logo { --h: 2.5rem; }
 
   .hero { padding-top: 4.6rem; }
   .hero::after {
@@ -983,7 +989,7 @@ html.is-locked { overflow: hidden; }
 
 /* ---------- Móviles estrechos ---------- */
 @media (max-width: 380px) {
-  .brand__name { font-size: 1.25rem; }
+  .brand__logo { --h: 2.25rem; }
   .contact__fast .btn { padding-inline: 1em; font-size: .75rem; }
 }
 
