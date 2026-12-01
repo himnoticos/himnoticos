@@ -54,6 +54,14 @@ El logo de la cabecera y el del título del hero es el de la banda (tipografía 
 
 Los titulares en letra de acento usan también Markind (itálica), con los archivos que aportó la banda. Es una tipografía comercial de Say Studio: su uso en la web depende de que la licencia de la banda cubra el uso web. En `assets/fonts/` solo va un subconjunto latino en WOFF2.
 
+## Prueba de tipografía: Markind en toda la web
+
+Ahora mismo la web está en modo de prueba: todos los textos van en Markind (la letra del logo), no solo los titulares de acento. La prueba es la clase `todo-markind` en la etiqueta `<html>` de `index.html` y `legal.html`, más el bloque «PRUEBA · Markind en toda la web» al final de `css/styles.css`.
+
+- Para comparar con la tipografía anterior sin tocar nada: abrir la home con `?letra=original` al final de la dirección.
+- Para descartar la prueba: quitar la clase `todo-markind` de las dos páginas, borrar ese bloque del CSS y volver a precargar `archivo-var.woff2` en lugar de `markind.woff2` en los dos `<head>`.
+- El dossier en PDF y la imagen para compartir no forman parte de la prueba: siguen con la tipografía anterior.
+
 ## Dossier para promotores
 
 El bloque «¿Programas un festival o una sala?» descarga `assets/docs/dossier-los-himnoticos.pdf`: portada, la banda (texto, fotos, escenarios y repertorio) y el rider técnico con el plano de escenario.
