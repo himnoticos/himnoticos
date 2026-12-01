@@ -10,7 +10,7 @@ legal.html            aviso legal, política de privacidad y cookies
 sitemap.xml           mapa del sitio para buscadores
 css/styles.css        estilos
 js/main.js            animaciones e interacciones
-assets/fonts/         tipografías autoalojadas (Archivo, libre; Markind, comercial)
+assets/fonts/         tipografías autoalojadas (Archivo, libre; Markind recta e itálica, comercial)
 assets/img/           favicon, imagen para compartir, fotos de la banda y portadas de los vídeos
 assets/video/         vídeo de fondo del hero y su imagen fija
 assets/docs/          dossier para promotores, en PDF
@@ -52,15 +52,18 @@ El botón «Escríbenos por WhatsApp» de la sección de contratación abre un c
 
 El logo de la cabecera y el del título del hero es el de la banda (tipografía Markind, de Say Studio), vectorizado a partir de su arte original. Está incrustado una sola vez como símbolo SVG `logo-word` al principio de `index.html` y de `legal.html`, y toma el color del texto. La electricidad que salta del logo del hero al pasar el ratón se calcula a partir de ese mismo trazado, así que si se sustituye el logo sigue funcionando.
 
-Los titulares en letra de acento usan también Markind (itálica), con los archivos que aportó la banda. Es una tipografía comercial de Say Studio: su uso en la web depende de que la licencia de la banda cubra el uso web. En `assets/fonts/` solo va un subconjunto latino en WOFF2.
+La misma tipografía se usa en los titulares (ver «Tipografía»).
 
-## Prueba de tipografía: Markind en toda la web
+## Tipografía
 
-Ahora mismo la web está en modo de prueba: todos los textos van en Markind (la letra del logo), no solo los titulares de acento. La prueba es la clase `todo-markind` en la etiqueta `<html>` de `index.html` y `legal.html`, más el bloque «PRUEBA · Markind en toda la web» al final de `css/styles.css`.
+Dos familias, las dos alojadas en la propia web (`assets/fonts/`):
 
-- Para comparar con la tipografía anterior sin tocar nada: abrir la home con `?letra=original` al final de la dirección.
-- Para descartar la prueba: quitar la clase `todo-markind` de las dos páginas, borrar ese bloque del CSS y volver a precargar `archivo-var.woff2` en lugar de `markind.woff2` en los dos `<head>`.
-- El dossier en PDF y la imagen para compartir no forman parte de la prueba: siguen con la tipografía anterior.
+- **Markind** (la letra del logo, de Say Studio) para los titulares, **siempre en mayúsculas**: en redonda para el titular y en itálica naranja para el acento, los nombres de la banda y las etiquetas. En minúsculas pierde fuerza y en cuerpos pequeños se lee mal, así que no se usa para texto.
+- **Archivo** para todo lo demás: párrafos, rótulos, menú, botones y formulario.
+
+Las mayúsculas las pone el CSS (`text-transform`), así que en `index.html` los textos se escriben con mayúsculas y minúsculas normales. Para que un titular nuevo salga en Markind basta con usar las clases `h-xl` o `h-xxl`, y `goth` para la parte de acento.
+
+Markind es una tipografía comercial, usada con los archivos que aportó la banda: su uso en la web depende de que la licencia de la banda cubra el uso web. En el repositorio solo van subconjuntos latinos en WOFF2.
 
 ## Dossier para promotores
 
