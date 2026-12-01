@@ -50,7 +50,7 @@ Las claves se ponen **solo en Railway** (pestaña Variables del servicio). No va
 
 | Variable | Obligatoria | Qué es |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | Sí | Clave de la API de Claude (console.anthropic.com). |
+| `ANTHROPIC_API_KEY` | Sí | Clave de la API de Claude (platform.claude.com). |
 | `RESEND_API_KEY` | Sí | Clave de Resend (resend.com), el servicio que envía el correo. |
 | `CORREO_DESTINO` | No | A quién llegan las solicitudes. Por defecto, `himnoticos@gmail.com`. |
 | `CORREO_REMITENTE` | No | Remitente. Por defecto, `Web de Los Himnóticos <onboarding@resend.dev>`. |
@@ -66,7 +66,16 @@ Resend, mientras no se verifique un dominio, solo deja enviar **desde** `onboard
 
 ## Despliegue en Railway
 
-Datos del servicio: directorio raíz `servidor`, arranque `npm start`, comprobación de vida en `/health`, Node 20 o superior. Hay que generarle un dominio público y poner las dos claves en Variables. La URL resultante es la que usará la web.
+1. **New Project → Deploy from GitHub repo** y elegir este repositorio.
+2. En el servicio, **Settings → Root Directory**: `/servidor`. Railway solo usa esa carpeta, instala las dependencias y arranca con `npm start`.
+3. **Settings → Watch Paths**: `/servidor/**`. Así el servidor solo se redespliega cuando cambia su carpeta, y no con cada retoque de la web (un redespliegue corta las conversaciones que haya abiertas).
+4. **Variables**: añadir `ANTHROPIC_API_KEY` y `RESEND_API_KEY` (se pueden sellar con «Seal» para que nadie vuelva a ver el valor). Los cambios quedan pendientes hasta pulsar **Deploy**.
+5. **Settings → Networking → Public Networking → Generate Domain**. Esa dirección es la que usará la web.
+6. Opcional: **Settings → Healthcheck Path**: `/health`.
+
+Con cada `push` a `main` que toque `servidor/`, Railway vuelve a desplegar solo.
+
+Las conversaciones viven en la memoria del servidor: si el plan de Railway duerme el servicio cuando no hay tráfico (el plan gratuito lo hace), una conversación a medias se reinicia. Con el plan Hobby el servidor queda siempre encendido.
 
 ## Gasto y límites
 
