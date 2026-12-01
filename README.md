@@ -44,10 +44,6 @@ Para enviar basta con el nombre, el tipo de evento y un correo o un teléfono; l
 
 Ese mismo correo trae un código alternativo. Conviene sustituir con él la dirección en el atributo `action` del `<form id="booking">` de `index.html` (`https://formsubmit.co/CÓDIGO`), para que el correo no quede visible en el código de la página.
 
-## WhatsApp
-
-El botón «Escríbenos por WhatsApp» de la sección de contratación abre un chat con el **+34 617 32 85 11**. Para cambiar el número: en `index.html`, dentro de `<p class="contact__fast">`, sustituirlo en el enlace `https://wa.me/…` (prefijo 34, sin `+` ni espacios).
-
 ## Logo
 
 El logo de la cabecera y el del título del hero es el de la banda (tipografía Markind, de Say Studio), vectorizado a partir de su arte original. Está incrustado una sola vez como símbolo SVG `logo-word` al principio de `index.html` y de `legal.html`, y toma el color del texto. La electricidad que salta del logo del hero al pasar el ratón se calcula a partir de ese mismo trazado, así que si se sustituye el logo sigue funcionando.
@@ -77,7 +73,7 @@ node herramientas/dossier/generar.js
 
 Necesita Playwright con Chromium. El script toma del propio repositorio las tipografías, las fotos de la banda y el logo, y avisa si alguna página se sale de la hoja. Los datos del rider (lista de canales, P.A., monitores y requerimientos) y el plano de escenario (`plano-escenario.jpg`) salen del rider técnico de la banda; si el rider cambia, hay que actualizar `dossier.html` y volver a generar.
 
-Como contacto figuran el correo, el WhatsApp y el Instagram de la banda, los mismos de la web. El rider original incluye además un nombre y un móvil personales, que no se han publicado.
+Como contacto figuran el correo y el Instagram de la banda, los mismos de la web. La banda no quiere recibir solicitudes por WhatsApp ni por teléfono, así que no se publica ningún número: el rider original incluye un nombre y un móvil personales que se han dejado fuera.
 
 ## Pendiente antes del lanzamiento definitivo
 
