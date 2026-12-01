@@ -49,7 +49,7 @@ El botón «Escríbenos por WhatsApp» de la sección de contratación abre un c
 
 ## Logo
 
-El logo de la cabecera es el de la banda (tipografía Markind, de Say Studio), vectorizado a partir de su arte original. Está incrustado como símbolo SVG `logo-word` al principio de `index.html` y de `legal.html`, y toma el color del texto.
+El logo de la cabecera y el del título del hero es el de la banda (tipografía Markind, de Say Studio), vectorizado a partir de su arte original. Está incrustado una sola vez como símbolo SVG `logo-word` al principio de `index.html` y de `legal.html`, y toma el color del texto. La electricidad que salta del logo del hero al pasar el ratón se calcula a partir de ese mismo trazado, así que si se sustituye el logo sigue funcionando.
 
 Markind es una tipografía comercial y no está incluida en la web: los titulares en letra gótica usan Pirata One. Para usar Markind también en los textos hace falta el archivo de la fuente con licencia de uso web.
 

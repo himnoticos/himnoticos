@@ -300,59 +300,52 @@ button, input, select, textarea { font: inherit; color: inherit; }
   letter-spacing: .22em; text-transform: uppercase; color: var(--muted);
 }
 
-.hero__title { position: relative; margin-top: auto; line-height: .82; }
-
-.hero__los {
-  position: relative; z-index: 2;
-  display: block; width: max-content;
-  margin: 0 0 -.16em .05em;
-  font-size: clamp(3.2rem, 9.5vw, 10rem); line-height: .8;
+/* El título es el logo de la banda. Ocupa el ancho disponible, sin crecer tanto que empuje el pie fuera de pantalla */
+.hero__title {
+  position: relative; margin-top: auto;
+  width: min(100%, max(18rem, calc((100svh - 26rem) * 3.057)));
+}
+.hero__logo { display: block; aspect-ratio: 1489 / 487; color: var(--cream); }
+.hero__logo svg {
+  display: block; width: 100%; height: 100%; overflow: visible; fill: currentColor;
+  filter: drop-shadow(0 .1rem .5rem rgba(10, 9, 8, .55));   /* lo separa del vídeo y de las rayas del rayo */
 }
 
-.hero__name {
-  display: block;
-  overflow: hidden; padding-top: .2em; margin-top: -.2em;
-  font-size: 12.4vw; font-weight: 900; font-stretch: 100%;   /* el script ajusta el cuerpo al ancho exacto */
-  line-height: .82; letter-spacing: -.012em;
-  white-space: nowrap;
+/* Entrada: se descubre de izquierda a derecha, con el borde inclinado como sus letras */
+.js-ready .hero__logo { clip-path: polygon(-6% -25%, -6% -25%, -20% 125%, -20% 125%); }
+.js-ready.is-in .hero__logo {
+  clip-path: polygon(-6% -25%, 126% -25%, 112% 125%, -20% 125%);
+  transition: clip-path 1.15s var(--ease) .15s;
 }
-.hero__word { display: inline-block; white-space: nowrap; }
-.ch { display: inline-block; will-change: transform; }
+.js-ready.is-in .hero__logo.is-ready { clip-path: none; transition: none; }   /* ya puede desbordar (brillos) */
 
-/* Letra cargada: al pasar el ratón (los arcos los dibuja el script) */
-.hero__name.is-ready { overflow: visible; }
-.ch.is-live {
+/* Logo cargado: al acercar el ratón a sus letras (los arcos los dibuja el script) */
+.hero__logo.is-live svg {
   color: #fff6ea;
-  text-shadow: 0 0 .04em #fff, 0 0 .14em var(--hot), 0 0 .42em rgba(242, 110, 38, .75);
+  filter: drop-shadow(0 0 .1rem #fff) drop-shadow(0 0 .6rem var(--hot)) drop-shadow(0 0 1.5rem rgba(242, 110, 38, .6));
   animation: live .1s steps(2, jump-none) infinite;
 }
-@keyframes live {
-  50% { transform: translate(1px, -1px); text-shadow: 0 0 .03em #fff, 0 0 .1em var(--hot), 0 0 .3em rgba(242, 110, 38, .5); }
-}
-.js-ready .ch { transform: translateY(118%) rotate(6deg); }
-.js-ready.is-in .ch {
-  transform: none;
-  transition: transform 1.1s var(--ease);
-  transition-delay: calc(.12s + var(--i) * 55ms);
-}
+@keyframes live { 50% { transform: translate(1px, -1px); } }
 
+/* «Jaleo Band» va en el hueco que deja el logo abajo a la derecha, paralelo a su línea base */
 .hero__tag {
-  position: absolute; right: .6%; top: 100%; z-index: 2;
-  margin-top: -.62em; padding: .08em .5em .16em;
-  font-size: clamp(1.6rem, 3.8vw, 3.9rem); line-height: 1;
+  position: absolute; right: 3%; top: 42%; z-index: 2;
+  padding: .08em .5em .16em;
+  font-size: clamp(1.25rem, 3.8vw, 3.9rem); line-height: 1;
   background: var(--orange); color: var(--bg);
   box-shadow: .12em .12em 0 var(--bg);
-  transform: rotate(-4deg) skewX(-11deg);
+  transform-origin: 100% 0;
+  transform: rotate(-12.3deg) skewX(-11deg);
 }
-.js-ready .hero__tag { transform: rotate(-4deg) skewX(-11deg) scale(0); }
+.js-ready .hero__tag { transform: rotate(-12.3deg) skewX(-11deg) scale(0); }
 .js-ready.is-in .hero__tag {
-  transform: rotate(-4deg) skewX(-11deg);
+  transform: rotate(-12.3deg) skewX(-11deg);
   transition: transform .6s cubic-bezier(.3, 1.6, .5, 1) 1.15s;
 }
 
 .hero__foot {
   display: flex; justify-content: space-between; align-items: flex-end; gap: 2rem;
-  margin-top: clamp(2.6rem, 5.2vw, 5.4rem);
+  margin-top: clamp(1.8rem, 3.2vw, 3.4rem);
 }
 /* El título y su pie quedan centrados en la altura del hero (no pegados abajo), en escritorio y en móvil */
 .hero__foot { margin-bottom: auto; }
@@ -388,6 +381,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .no-intro.is-in [data-in] { transition-delay: calc(var(--d, 0s) * .3); }
 .no-intro.is-in .top { animation-delay: .1s; }
 .no-intro.is-in .hero__tag { transition-delay: .45s; }
+.no-intro.is-in .hero__logo { transition-delay: .05s; }
 
 /* ---------- Cintas ---------- */
 .tapes {
@@ -959,10 +953,8 @@ html.is-locked { overflow: hidden; }
   .hero__video video { object-position: 100% 12%; }
   .hero__video::after { display: none; }
   .hero__meta { flex-wrap: wrap; gap: .35rem 1rem; letter-spacing: .16em; }   /* las dos etiquetas no caben en una línea: van una bajo otra */
-  .hero__name { font-stretch: 68%; font-size: 17.6vw; transform: scaleY(1.2); transform-origin: bottom; }
-  .hero__los { margin-bottom: .34em; text-shadow: 0 .03em .28em rgba(10, 9, 8, .85); }   /* ahora cae sobre las rayas del rayo */
-  .hero__tag { margin-top: -.5em; }
-  .hero__foot { flex-direction: column; align-items: flex-start; gap: 1.4rem; margin-top: 3.4rem; }
+  .hero__logo svg { filter: drop-shadow(0 .08rem .45rem rgba(10, 9, 8, .8)); }   /* cae sobre las rayas del rayo */
+  .hero__foot { flex-direction: column; align-items: flex-start; gap: 1.4rem; margin-top: 1.9rem; }
   .hero__cta { flex-wrap: wrap; gap: .9rem 1.1rem; max-width: 100%; }
   .hero__cta .btn { padding-inline: 1.25em; }
 
