@@ -15,6 +15,7 @@ assets/img/           favicon, imagen para compartir, fotos de la banda y portad
 assets/video/         vídeo de fondo del hero y su imagen fija
 assets/docs/          dossier para promotores, en PDF
 herramientas/dossier/ fuente del dossier y script que lo genera
+servidor/             servidor de contratación (chat con IA y formulario); se despliega aparte, en Railway
 ```
 
 ## Verla en local
@@ -43,6 +44,12 @@ El formulario envía a través de [FormSubmit](https://formsubmit.co), que reenv
 Para enviar basta con el nombre, el tipo de evento y un correo o un teléfono; los avisos de error salen junto al campo que falla.
 
 Ese mismo correo trae un código alternativo. Conviene sustituir con él la dirección en el atributo `action` del `<form id="booking">` de `index.html` (`https://formsubmit.co/CÓDIGO`), para que el correo no quede visible en el código de la página.
+
+## Chat de contratación (en preparación)
+
+La banda no quiere recibir solicitudes por WhatsApp, así que el contacto rápido será un chat: un asistente recoge los datos charlando y se los manda a la banda por correo, sin que la persona tenga que rellenar el formulario. Como la web es estática y las claves no pueden estar en una página pública, el chat necesita un servidor propio, que está en la carpeta `servidor/` y se despliega en Railway. Su documentación está en [`servidor/README.md`](servidor/README.md).
+
+Estado: el servidor está escrito y probado con IA y correo simulados. Faltan el despliegue, el chat en la web y pasar el formulario a ese mismo servidor (con lo que FormSubmit dejará de hacer falta).
 
 ## Logo
 
