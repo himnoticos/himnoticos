@@ -848,15 +848,6 @@ html.is-locked { overflow: hidden; }
 .booking__more textarea:focus { background: rgba(10, 9, 8, .15); outline: none; }
 .booking__more textarea:focus-visible { outline: 3px solid var(--bg); outline-offset: 3px; }
 
-/* Contacto rápido por WhatsApp */
-.contact__fast {
-  display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.2rem;
-  margin-top: clamp(1.6rem, 3vw, 2.6rem); font-weight: 700;
-}
-.contact .btn.btn--line { --btn-bg: transparent; --btn-fg: var(--bg); --btn-hover: var(--bg); box-shadow: inset 0 0 0 .14rem var(--bg); }
-.contact .btn.btn--line:hover, .contact .btn.btn--line:focus-visible { color: var(--orange); }
-.contact__fast .i { width: 1.3em; height: 1.3em; }
-
 /* Casilla de privacidad */
 .consent {
   display: flex; align-items: flex-start; gap: .8rem;
@@ -989,7 +980,6 @@ html.is-locked { overflow: hidden; }
 /* ---------- Móviles estrechos ---------- */
 @media (max-width: 380px) {
   .brand__logo { --h: 2.25rem; }
-  .contact__fast .btn { padding-inline: 1em; font-size: .75rem; }
 }
 
 /* ---------- Táctil: áreas de pulsación de al menos 44 px sin cambiar el aspecto ---------- */
