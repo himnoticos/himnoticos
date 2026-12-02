@@ -18,13 +18,15 @@ const dataUri = rel => {
   return `data:${MIME[path.extname(file)]};base64,${fs.readFileSync(file).toString('base64')}`;
 };
 
-// El logo se toma del símbolo `logo-word` de la home, para no tener dos copias del trazado
+// El logo se toma de los símbolos `logo-word` y `logo-jaleo` de la home, para no tener dos copias de los trazados
 const home = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 const logo = (home.match(/<symbol id="logo-word"[^>]*><path d="([^"]+)"/) || [])[1];
 if (!logo) throw new Error('No se ha encontrado el símbolo logo-word en index.html');
+const jaleo = (home.match(/<symbol id="logo-jaleo"[^>]*><path d="([^"]+)"/) || [])[1];
+if (!jaleo) throw new Error('No se ha encontrado el símbolo logo-jaleo en index.html');
 
 let html = fs.readFileSync(path.join(__dirname, 'dossier.html'), 'utf8');
-html = html.replace(/\{\{data:([^}]+)\}\}/g, (_, rel) => dataUri(rel)).replace('{{logo}}', logo);
+html = html.replace(/\{\{data:([^}]+)\}\}/g, (_, rel) => dataUri(rel)).replace('{{logo}}', logo).replace('{{jaleo}}', jaleo);
 
 (async () => {
   const browser = await chromium.launch();
