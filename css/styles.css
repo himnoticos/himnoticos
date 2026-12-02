@@ -804,7 +804,7 @@ html.is-locked { overflow: hidden; }
 .blank input:hover, .blank input:focus { background-color: rgba(10, 9, 8, .1); outline: none; }
 .blank input:focus-visible { outline: 3px solid var(--bg); outline-offset: 3px; }
 /* Al llevar el foco a un campo, que no quede bajo la cabecera y haya sitio para su aviso */
-.booking input { scroll-margin-block: 7rem 5rem; }
+.booking :is(input, textarea) { scroll-margin-block: 7rem 5rem; }
 
 /* Aviso de error: aparece junto al campo que falla, no al final del formulario */
 .tip {
@@ -828,6 +828,20 @@ html.is-locked { overflow: hidden; }
   animation: nudge .4s;
 }
 @keyframes nudge { 25% { translate: -5px 0; } 75% { translate: 5px 0; } }
+
+/* Caja de comentario, opcional */
+.booking__more { display: block; max-width: 46rem; margin-top: clamp(1.4rem, 2.6vw, 2.2rem); }
+.booking__more-label { display: block; margin-bottom: .6rem; font-size: .85rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.booking__more small { font-size: 1em; font-weight: 500; opacity: .8; }
+.booking__more textarea {
+  display: block; width: 100%; min-height: 6.5rem; resize: vertical;
+  padding: .9rem 1rem;
+  background: rgba(10, 9, 8, .08); border: .16rem solid var(--bg); border-radius: .2rem;
+  font-size: 1.05rem; font-weight: 500; line-height: 1.4;
+  transition: background-color .25s;
+}
+.booking__more textarea:focus { background: rgba(10, 9, 8, .15); outline: none; }
+.booking__more textarea:focus-visible { outline: 3px solid var(--bg); outline-offset: 3px; }
 
 /* Casilla de privacidad */
 .consent {
@@ -893,8 +907,19 @@ html.is-locked { overflow: hidden; }
   border: 2px solid var(--orange); opacity: 0;
   animation: fab-ping 3.6s var(--ease) 3s infinite;
 }
-@keyframes fab-ping { 0% { opacity: .85; transform: scale(1); } 30%, 100% { opacity: 0; transform: scale(1.5); } }
+@keyframes fab-ping { 0% { opacity: .85; transform: scale(1); } 30%, 100% { opacity: 0; transform: scale(1.7); } }
 .fab__bolt { flex: none; width: 1.75rem; height: 2.25rem; margin-inline: 1rem; }
+/* Para invitar a pulsarlo: el rayo vibra cada pocos segundos, hasta que se abre el chat por primera vez */
+.js-ready.is-in .fab:not(.is-opened) .fab__bolt { animation: fab-buzz 4.2s ease-in-out 4s infinite; transform-origin: 50% 60%; }
+@keyframes fab-buzz {
+  0%, 84%, 100% { transform: none; }
+  86% { transform: translateX(-2px) rotate(-14deg) scale(1.12); }
+  88% { transform: translateX(2px) rotate(12deg) scale(1.12); }
+  90% { transform: translateX(-2px) rotate(-10deg) scale(1.12); }
+  92% { transform: translateX(2px) rotate(8deg) scale(1.1); }
+  94% { transform: translateX(-1px) rotate(-5deg) scale(1.06); }
+  96% { transform: translateX(1px) rotate(3deg); }
+}
 .fab__x { display: none; font-size: 2.1rem; font-weight: 400; line-height: 1; }
 .fab__label {
   max-width: 0; overflow: hidden; white-space: nowrap; opacity: 0;
