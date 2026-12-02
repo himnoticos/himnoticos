@@ -844,6 +844,19 @@
   }
 
   /* ------------------------------------------------------------------
+     Servidor de contratación (carpeta servidor/): lo usan el formulario y el
+     chat. Su dirección va en el atributo data-api del chat. Solo trabajando
+     en local se puede apuntar a otro (el de «npm run simulacro») con
+     ?chat-api=http://localhost:8080; en la web publicada se ignora.
+     ------------------------------------------------------------------ */
+  function apiBase() {
+    const el = $('#chat');
+    let api = (el && el.dataset.api) || '';
+    if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) api = new URLSearchParams(location.search).get('chat-api') || api;
+    return api.replace(/\/+$/, '');
+  }
+
+  /* ------------------------------------------------------------------
      Chat de contratación: botón flotante + panel. El asistente vive en el
      servidor (carpeta servidor/); aquí solo se pinta la conversación.
      Todo el texto se escribe con textContent: nada de lo que llega se
@@ -864,11 +877,7 @@
     const contact = $('.contact');
     const sheet = matchMedia('(max-width: 760px)');   // en móvil el panel ocupa toda la pantalla
 
-    // Dirección del servidor. Solo trabajando en local se puede apuntar a otro (el de «npm run simulacro»)
-    // con ?chat-api=http://localhost:8791; en la web publicada ese parámetro se ignora.
-    let api = panel.dataset.api || '';
-    if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) api = new URLSearchParams(location.search).get('chat-api') || api;
-    api = api.replace(/\/+$/, '');
+    const api = apiBase();
 
     const KEY = 'himnoticos-chat';
     const MAX = 1000;
@@ -1246,42 +1255,33 @@
       hideTip();
       if (form.elements._honey.value) return;   // trampa antispam
 
-      const action = form.getAttribute('action') || '';
-      if (/REEMPLAZAR/.test(action)) {
-        say('El formulario todavía no está conectado. Escríbenos por Instagram: @himnoticos', 'error');
-        return;
-      }
-
       btn.disabled = true;
       form.classList.add('is-sending');
       say('Enviando…');
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 30000);
       try {
-        // FormSubmit: su variante /ajax/ responde en JSON, sin salir de la página
-        const url = action.replace('formsubmit.co/', 'formsubmit.co/ajax/').replace('/ajax/ajax/', '/ajax/');
-        const res = await fetch(url, {
+        // Con apiBase() va al servidor de contratación; si no lo hay, a la dirección del propio formulario
+        const base = apiBase();
+        const res = await fetch(base ? `${base}/solicitud` : form.getAttribute('action'), {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify(Object.fromEntries(new FormData(form)))
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(Object.fromEntries(new FormData(form))),
+          signal: ctrl.signal
         });
         const json = await res.json().catch(() => ({}));
-        if (!res.ok || String(json.success) !== 'true') {
-          if (/activat/i.test(json.message || '')) {
-            // primer envío: el servicio manda a la banda un correo para activar el formulario
-            say('El formulario está pendiente de activar. Mientras tanto, escríbenos por Instagram: @himnoticos', 'error');
-            btn.disabled = false;
-            return;
-          }
-          throw new Error(json.message || 'HTTP ' + res.status);
-        }
+        // Si el servidor no acepta el envío, explica el motivo en `message`
+        if (!res.ok || json.ok !== true) throw Object.assign(new Error('envío rechazado'), { reason: json.message });
         form.hidden = true;
         done.hidden = false;
         done.focus({ preventScroll: true });
         const r = done.getBoundingClientRect();
         strike.hit(r.left + Math.min(r.width, 600) / 2, r.top + r.height / 2);
       } catch (err) {
-        say('No se ha podido enviar. Inténtalo de nuevo o escríbenos por Instagram: @himnoticos', 'error');
+        say(err.reason || 'No se ha podido enviar. Inténtalo de nuevo o escríbenos a himnoticos@gmail.com.', 'error');
         btn.disabled = false;
       } finally {
+        clearTimeout(timer);
         form.classList.remove('is-sending');
       }
     });

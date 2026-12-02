@@ -31,6 +31,9 @@ export function loadConfig(env = process.env) {
     contactEmail: env.CORREO_CONTACTO || 'himnoticos@gmail.com',
     mailFrom: env.CORREO_REMITENTE || 'Web de Los Himnóticos <onboarding@resend.dev>',
 
+    // Dirección de la web: a ella vuelve quien envía el formulario sin JavaScript
+    siteUrl: env.WEB_URL || 'https://soyjuanmr-create.github.io/himnoticos/',
+
     // Desde qué webs se puede llamar al servidor (separadas por comas, sin barra final)
     origins: origins.length ? origins : ['https://soyjuanmr-create.github.io'],
     // En local y en simulacro se admite además cualquier http://localhost o http://127.0.0.1

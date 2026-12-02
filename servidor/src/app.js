@@ -2,6 +2,7 @@
 //   GET  /health     comprobación de vida (la usa Railway)
 //   POST /chat       un mensaje del chat  -> respuesta del asistente
 //   POST /solicitud  el formulario de la web -> el mismo correo que manda el chat
+//                    (en JSON desde el script de la web; como formulario normal si el navegador no tiene JavaScript)
 
 import { createChat } from './chat.js';
 import { mailFailureCode } from './correo.js';
@@ -20,10 +21,46 @@ class HttpError extends Error {
   }
 }
 
-function readJson(req, maxBytes) {
+const esc = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// Página mínima con la que se contesta a quien envía el formulario sin JavaScript.
+function resultPage({ ok, title, message, backUrl, backLabel }) {
+  return `<!doctype html>
+<html lang="es-ES">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>${esc(title)} · Los Himnóticos</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 2rem; box-sizing: border-box;
+    background: #0a0908; color: #f3e9dc; font: 500 1.05rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  main { max-width: 34rem; }
+  h1 { margin: 0 0 1rem; font-size: clamp(2rem, 8vw, 3.4rem); line-height: 1; text-transform: uppercase; color: ${ok ? '#f26e26' : '#f3e9dc'}; }
+  p { margin: 0 0 1.6rem; }
+  a { display: inline-block; padding: .9em 1.5em; border-radius: 999px; background: #f26e26; color: #0a0908;
+    font-weight: 800; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; }
+</style>
+</head>
+<body>
+<main>
+<h1>${esc(title)}</h1>
+<p>${esc(message)}</p>
+<a href="${esc(backUrl)}">${esc(backLabel)}</a>
+</main>
+</body>
+</html>
+`;
+}
+
+// Lee el cuerpo de la petición. Siempre se admite JSON; un formulario normal del navegador
+// (application/x-www-form-urlencoded) solo donde `allowForm` lo permite.
+// Devuelve { data, kind } con kind 'json' o 'form'.
+function readBody(req, maxBytes, { allowForm = false } = {}) {
   return new Promise((resolve, reject) => {
     const type = String(req.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
-    if (type !== 'application/json') {
+    const kind = type === 'application/json' ? 'json' : allowForm && type === 'application/x-www-form-urlencoded' ? 'form' : null;
+    if (!kind) {
       req.resume();
       reject(new HttpError(415, 'tipo_no_admitido', 'El cuerpo debe ser JSON.'));
       return;
@@ -42,10 +79,15 @@ function readJson(req, maxBytes) {
       if (!done) chunks.push(chunk);
     });
     req.on('end', () => {
+      const text = Buffer.concat(chunks).toString('utf8');
+      if (kind === 'form') {
+        finish(resolve, { kind, data: Object.fromEntries(new URLSearchParams(text)) });
+        return;
+      }
       try {
-        const data = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+        const data = JSON.parse(text);
         if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('no es un objeto');
-        finish(resolve, data);
+        finish(resolve, { kind, data });
       } catch {
         finish(reject, new HttpError(400, 'json_invalido', 'El cuerpo no es un JSON válido.'));
       }
@@ -80,6 +122,19 @@ export function createApp({ ai, mailer, config, now = Date.now, log = () => {} }
       'X-Content-Type-Options': 'nosniff',
       'Referrer-Policy': 'no-referrer',
       ...headers,
+    });
+    res.end(payload);
+  }
+
+  function sendPage(res, status, page) {
+    const payload = resultPage(page);
+    res.writeHead(status, {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Content-Length': Buffer.byteLength(payload),
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
+      'Referrer-Policy': 'no-referrer',
+      'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'",
     });
     res.end(payload);
   }
@@ -149,11 +204,19 @@ export function createApp({ ai, mailer, config, now = Date.now, log = () => {} }
       // la cabecera se puede falsear), pero junto con los límites corta el abuso fácil.
       if (!originAllowed(origin)) return send(res, 403, { error: 'origen_no_permitido' }, cors);
 
-      const body = await readJson(req, limits.bodyBytes);
+      const { data: body, kind } = await readBody(req, limits.bodyBytes, { allowForm: path === '/solicitud' });
       const ip = clientIp(req);
       const result = path === '/chat'
         ? await chat.handle({ sessionId: body.sessionId, message: body.message, ip })
         : await handleForm(body, ip);
+
+      // Envío normal del navegador (sin JavaScript): se contesta con una página, no con JSON
+      if (kind === 'form') {
+        const ok = result.status === 200;
+        return sendPage(res, result.status, ok
+          ? { ok, title: '¡Recibido!', message: 'Tu solicitud ya está en manos de la banda. Te escribimos en nada.', backUrl: config.siteUrl, backLabel: 'Volver a la web' }
+          : { ok, title: 'No se ha enviado', message: result.body.message, backUrl: `${config.siteUrl}#contratacion`, backLabel: 'Volver al formulario' });
+      }
 
       return send(res, result.status, result.body, { ...cors, ...(result.retryAfter ? { 'Retry-After': String(result.retryAfter) } : {}) });
     } catch (error) {

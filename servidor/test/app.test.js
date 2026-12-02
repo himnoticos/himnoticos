@@ -160,3 +160,60 @@ test('si el correo del formulario falla se dice claramente y no cuenta para el l
   assert.equal(limited.status, 429);
   assert.equal(mailer.sent.length, 1);
 });
+
+// ---------- Envío normal del navegador (sin JavaScript) ----------
+const urlencoded = data => ({ raw: new URLSearchParams(data).toString(), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
+const postForm = async (s, data, origin = ORIGIN) => {
+  const res = await fetch(`${s.base}/solicitud`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', ...(origin ? { Origin: origin } : {}) }, body: new URLSearchParams(data).toString() });
+  return { status: res.status, type: res.headers.get('content-type'), csp: res.headers.get('content-security-policy'), text: await res.text() };
+};
+
+test('sin JavaScript: el formulario se envía igual y se contesta con una página', async t => {
+  const s = await startServer();
+  t.after(s.close);
+
+  const res = await postForm(s, { ...FORM, telefono: '600 11 22 33' });
+  assert.equal(res.status, 200);
+  assert.match(res.type, /^text\/html/);
+  assert.match(res.csp, /default-src 'none'/);
+  assert.match(res.text, /<h1>¡Recibido!<\/h1>/);
+  assert.match(res.text, /href="https:\/\/soyjuanmr-create\.github\.io\/himnoticos\/"/);
+
+  assert.equal(s.mailer.sent.length, 1);
+  const mail = s.mailer.sent[0];
+  assert.equal(mail.replyTo, 'luis@example.com');
+  assert.match(mail.text, /Nombre: Luis Ferrer/);
+  assert.match(mail.text, /Teléfono: 600 11 22 33/);
+  assert.match(mail.text, /Detalles: Cena de empresa, unas 150 personas\.\nHay escenario\./);
+});
+
+test('sin JavaScript: los errores se explican en la página y enlazan de vuelta al formulario', async t => {
+  const s = await startServer({ env: { WEB_URL: 'https://www.loshimnoticos.example/' } });
+  t.after(s.close);
+
+  const bad = await postForm(s, { nombre: '<script>alert(1)</script>', evento: 'Tardeo', privacidad: 'aceptada' });
+  assert.equal(bad.status, 400);
+  assert.match(bad.text, /<h1>No se ha enviado<\/h1>/);
+  assert.match(bad.text, /Hace falta un correo o un teléfono/);
+  assert.match(bad.text, /href="https:\/\/www\.loshimnoticos\.example\/#contratacion"/);
+  assert.doesNotMatch(bad.text, /<script/, 'lo que escribe la persona no se devuelve en la página');
+
+  const noConsent = await postForm(s, { ...FORM, privacidad: '' });
+  assert.equal(noConsent.status, 400);
+  assert.match(noConsent.text, /aceptar la política de privacidad/);
+
+  const spam = await postForm(s, { ...FORM, _honey: 'spam' });
+  assert.equal(spam.status, 200);
+  assert.equal(s.mailer.sent.length, 0);
+});
+
+test('sin JavaScript: sigue valiendo solo para la web de la banda y solo en el formulario', async t => {
+  const s = await startServer();
+  t.after(s.close);
+
+  assert.equal((await postForm(s, FORM, 'https://otra-web.example')).status, 403);
+  assert.equal((await postForm(s, FORM, null)).status, 403);
+  const chat = await s.post('/chat', null, urlencoded({ message: 'hola' }));
+  assert.equal(chat.status, 415, 'el chat solo admite JSON');
+  assert.equal(s.mailer.sent.length, 0);
+});

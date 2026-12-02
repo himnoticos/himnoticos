@@ -7,7 +7,7 @@ Pequeño servidor (Node, sin frameworks) que recibe las solicitudes de contratac
 
 La web es estática y está en GitHub Pages; este servidor vive aparte (Railway) porque las claves de la IA y del correo no pueden estar en una página pública.
 
-> Estado: desplegado en Railway y probado de punta a punta con Claude y Resend reales. El chat de la web ya lo usa; el formulario todavía no (sigue en FormSubmit).
+> Estado: desplegado en Railway y probado de punta a punta con Claude y Resend reales. Lo usan el chat y el formulario de la web.
 
 ## Qué hace y qué no
 
@@ -24,7 +24,7 @@ La web es estática y está en GitHub Pages; este servidor vive aparte (Railway)
 | `POST /chat` | Un mensaje del chat. Entra `{ "message": "…", "sessionId": "…" }` (sin `sessionId` en el primer mensaje) y sale `{ "sessionId", "reply", "done", "sent" }`. `done` indica que la conversación ha terminado y `sent` que el correo ha salido. Si algo falla, la respuesta trae igualmente un `reply` con un texto para mostrar y un `error` con el motivo. |
 | `POST /solicitud` | El formulario. Entra `{ nombre, evento, fecha, lugar, email, telefono, mensaje, privacidad, _honey }` (los nombres de los campos del formulario de la web) y sale `{ "ok": true }` o `{ "ok": false, "message", "campos" }`. |
 
-Las dos rutas `POST` solo admiten JSON y solo atienden a los orígenes permitidos (la web de la banda).
+Las dos rutas `POST` solo atienden a los orígenes permitidos (la web de la banda). El chat solo admite JSON. El formulario admite JSON (lo que manda el script de la web) y también el envío normal del navegador, para que funcione sin JavaScript: en ese caso se contesta con una página sencilla («¡Recibido!» o el motivo del fallo) que enlaza de vuelta a la web.
 
 Si el correo no sale, la respuesta trae además un `detalle` con el estado que devolvió Resend, para saber qué pasa sin entrar en los registros:
 
@@ -68,6 +68,7 @@ Las claves se ponen **solo en Railway** (pestaña Variables del servicio). No va
 | `CORREO_CONTACTO` | No | Correo de la banda que el chat da a quien escribe («si falla, escribe a…»). Por defecto, `himnoticos@gmail.com`. |
 | `CORREO_REMITENTE` | No | Remitente. Por defecto, `Web de Los Himnóticos <onboarding@resend.dev>`. |
 | `ORIGENES_PERMITIDOS` | No | Webs que pueden llamar al servidor, separadas por comas. Por defecto, `https://soyjuanmr-create.github.io`. Si la web pasa a un dominio propio hay que añadirlo aquí. |
+| `WEB_URL` | No | Dirección de la web, para el enlace de vuelta de la página que ve quien envía el formulario sin JavaScript. Por defecto, `https://soyjuanmr-create.github.io/himnoticos/`. |
 | `MODELO_CLAUDE` | No | Por defecto, `claude-haiku-5-5`. |
 | `PORT` | No | Lo pone Railway. En local, 8080. |
 

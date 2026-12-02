@@ -37,13 +37,13 @@ En un par de minutos queda en `https://soyjuanmr-create.github.io/himnoticos/`.
 
 ## Formulario
 
-El formulario envía a través de [FormSubmit](https://formsubmit.co), que reenvía cada solicitud a `himnoticos@gmail.com` sin necesidad de crear una cuenta.
+El formulario envía la solicitud al servidor de contratación (el mismo del chat, en Railway; ver [`servidor/README.md`](servidor/README.md)), que valida los datos y manda el correo a la banda. No hay nada que activar ni ninguna cuenta de terceros que mantener aparte de las del servidor.
 
-**Activación (una sola vez):** con la web ya publicada, hay que enviar el formulario una primera vez. FormSubmit manda entonces a `himnoticos@gmail.com` un correo con un enlace «Activate Form»; al pulsarlo, el formulario queda activo. Hasta entonces, quien lo envíe verá un aviso de que está pendiente de activar.
-
-Para enviar basta con el nombre, el tipo de evento y un correo o un teléfono; los avisos de error salen junto al campo que falla.
-
-Ese mismo correo trae un código alternativo. Conviene sustituir con él la dirección en el atributo `action` del `<form id="booking">` de `index.html` (`https://formsubmit.co/CÓDIGO`), para que el correo no quede visible en el código de la página.
+- Para enviar basta con el nombre, el tipo de evento y un correo o un teléfono; los avisos de error salen junto al campo que falla.
+- Con JavaScript, el envío lo hace `initForm` (`js/main.js`) sin salir de la página, a la dirección del atributo `data-api` del chat más `/solicitud`.
+- Sin JavaScript, el navegador envía el formulario a la dirección de su atributo `action` y el servidor contesta con una página («¡Recibido!» o el motivo del fallo) que enlaza de vuelta a la web.
+- Si el servidor cambia de dirección hay que cambiarla en esos dos sitios de `index.html`: el `data-api` del chat y el `action` del formulario.
+- Contra el correo basura hay un campo trampa oculto (`_honey`) y, en el servidor, un tope de solicitudes por visitante y día.
 
 ## Chat de contratación
 
@@ -58,7 +58,7 @@ Como la web es estática y las claves no pueden estar en una página pública, e
 - **Privacidad.** La conversación se guarda solo en la pestaña del visitante (para no perderla al recargar) y, en el servidor, en memoria durante 45 minutos como máximo. El panel avisa de que se habla con una IA y enlaza la política de privacidad.
 - Sin JavaScript el chat no aparece y queda el formulario.
 
-Pendiente: pasar el formulario a ese mismo servidor (con lo que FormSubmit dejará de hacer falta), mencionar el chat en los textos legales y, antes del lanzamiento, que el correo de las solicitudes llegue al buzón de la banda (ver «El correo, sin dominio propio» en `servidor/README.md`).
+Pendiente antes del lanzamiento: que el correo de las solicitudes llegue al buzón de la banda (ver «El correo, sin dominio propio» en `servidor/README.md`).
 
 ## Logo
 
@@ -95,7 +95,7 @@ Como contacto figuran el correo y el Instagram de la banda, los mismos de la web
 
 ### 1. Textos legales
 
-`legal.html` es un borrador. Lo que falta está resaltado entre corchetes: titular, NIF, domicilio, fecha y dos puntos que debe revisar alguien con criterio legal (jurisdicción y dónde trata los datos el servicio del formulario). Al completarlo, quitar de `legal.html` la línea `<meta name="robots" content="noindex">`.
+`legal.html` es un borrador. Lo que falta está resaltado entre corchetes: titular, NIF, domicilio, fecha y tres puntos que debe revisar alguien con criterio legal (jurisdicción, licencia web de la tipografía Markind y garantías de los proveedores que tratan datos: Railway, Anthropic, Resend, Google y GitHub). Al completarlo, quitar de `legal.html` la línea `<meta name="robots" content="noindex">`.
 
 ### 2. Indexación en buscadores
 
@@ -105,12 +105,14 @@ Después de quitarla, dar de alta la web en [Google Search Console](https://sear
 
 ### 3. Dominio propio
 
-La dirección de GitHub Pages (`https://soyjuanmr-create.github.io/himnoticos/`) aparece en cinco sitios. Si la web pasa a un dominio propio, cambiarla en todos:
+La dirección de GitHub Pages (`https://soyjuanmr-create.github.io/himnoticos/`) aparece en varios sitios. Si la web pasa a un dominio propio, cambiarla en todos:
 
 - en el `<head>` de `index.html`: `canonical`, `og:url` y `og:image`;
 - en el mismo `<head>`, dentro de los datos estructurados (`url`, `image` y `logo`);
 - en `sitemap.xml`;
 - en `herramientas/dossier/dossier.html` (línea «Vídeos en directo y playlist completa»), y volver a generar el PDF.
+
+Además, el servidor de contratación solo atiende a la web que conoce: en Railway hay que poner el dominio nuevo en las variables `ORIGENES_PERMITIDOS` (por ejemplo `https://www.loshimnoticos.com`, sin barra final) y `WEB_URL` (la dirección completa de la home). Si no, el chat y el formulario dejarían de funcionar desde el dominio nuevo.
 
 ## Vídeos
 

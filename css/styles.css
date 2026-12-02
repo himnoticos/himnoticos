@@ -1086,7 +1086,7 @@ html.is-locked { overflow: hidden; }
 }
 .legal h3 { margin: 1.8rem 0 .5rem; font-size: 1.05rem; font-weight: 800; }
 .legal p, .legal li { line-height: 1.65; color: #d9cfc3; }
-.legal p + p { margin-top: .8rem; }
+.legal p + p, .legal ul + p { margin-top: .8rem; }
 .legal ul { margin: .6rem 0 0 1.2rem; list-style: disc; }
 .legal li + li { margin-top: .3rem; }
 .legal a { color: var(--orange); text-decoration: underline; text-underline-offset: .15em; }
