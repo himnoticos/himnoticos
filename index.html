@@ -423,7 +423,9 @@
         <p class="label" data-reveal><b>07</b> Contratación</p>
         <h2 class="h-xxl" data-reveal>¿Montamos <em class="goth">un jaleo?</em></h2>
 
-        <form class="booking" id="booking" action="https://formsubmit.co/himnoticos@gmail.com" method="POST" data-reveal>
+        <!-- El formulario se envía al servidor de contratación (el mismo del chat). Con JavaScript lo manda el script,
+             sin salir de la página; sin él, el navegador lo envía a esta dirección y el servidor contesta con una página. -->
+        <form class="booking" id="booking" action="https://himnoticos-production.up.railway.app/solicitud" method="POST" data-reveal>
           <p class="booking__line">
             Hola, soy
             <label class="blank"><span class="sr-only">Tu nombre</span><input type="text" name="nombre" placeholder="tu nombre" autocomplete="name" required></label>
@@ -457,8 +459,6 @@
           </label>
 
           <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
-          <input type="hidden" name="_subject" value="Nueva solicitud de contratación (web)">
-          <input type="hidden" name="_template" value="table">
 
           <label class="consent">
             <input type="checkbox" name="privacidad" value="aceptada" required>
