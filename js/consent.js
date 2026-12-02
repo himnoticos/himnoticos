@@ -240,16 +240,16 @@
     box.tabIndex = -1;
     box.hidden = true;
 
-    const title = el('h2', 'cookies__title', 'Cookies');
+    const title = el('h2', 'cookies__title', 'Cookies, de las que no se comen');
     title.id = 'cookies-title';
 
     const text = el('p', 'cookies__text');
     text.id = 'cookies-text';
     const uses = [
-      USES.analytics && 'medir cómo se usa la web',
-      USES.ads && 'mostrarte publicidad de la banda en otras webs y redes según tu navegación'
+      USES.analytics && 'contar cuánta gente pasa por aquí',
+      USES.ads && 'enseñarte anuncios de la banda según tu navegación'
     ].filter(Boolean).join(' y para ');
-    text.append(`Usamos cookies propias y de terceros (${vendors()}) para ${uses}. Puedes aceptarlas, rechazarlas o elegir cuáles. `);
+    text.append(`Estas son nuestras y de ${vendors()}, y sirven para ${uses}. Tú mandas: acéptalas, recházalas o elige cuáles. `);
     const more = el('a', '', 'Más información');
     more.href = 'legal.html#cookies';
     text.append(more, '.');
