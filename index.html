@@ -425,7 +425,7 @@
 
         <!-- El formulario se envía al servidor de contratación (el mismo del chat). Con JavaScript lo manda el script,
              sin salir de la página; sin él, el navegador lo envía a esta dirección y el servidor contesta con una página. -->
-        <form class="booking" id="booking" action="https://himnoticos-production.up.railway.app/solicitud" method="POST" data-reveal>
+        <form class="booking" id="booking" data-clarity-mask="True" action="https://himnoticos-production.up.railway.app/solicitud" method="POST" data-reveal>
           <p class="booking__line">
             Hola, soy
             <label class="blank"><span class="sr-only">Tu nombre</span><input type="text" name="nombre" placeholder="tu nombre" autocomplete="name" required></label>
@@ -488,6 +488,7 @@
     <div class="foot__row wrap">
       <p>© <span data-year>2026</span> Los Himnóticos · Jaleo Band</p>
       <a class="link" href="legal.html">Aviso legal y privacidad</a>
+      <button class="link" type="button" data-cookies-open hidden>Cookies</button>
       <a class="link" href="https://www.instagram.com/himnoticos" target="_blank" rel="noopener">Instagram <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       <a class="link" href="#inicio">Arriba <span aria-hidden="true">↑</span></a>
     </div>
@@ -503,7 +504,7 @@
     <span class="sr-only" data-fab-text>Abrir el chat de contratación</span>
   </button>
 
-  <section class="chat" id="chat" role="dialog" aria-label="Chat de contratación" tabindex="-1" data-api="https://himnoticos-production.up.railway.app" hidden>
+  <section class="chat" id="chat" data-clarity-mask="True" role="dialog" aria-label="Chat de contratación" tabindex="-1" data-api="https://himnoticos-production.up.railway.app" hidden>
     <header class="chat__head">
       <svg class="chat__bolt" aria-hidden="true"><use href="#logo-bolt-mini"/></svg>
       <p class="chat__title">Contratación <small>Asistente con IA · contesta al momento</small></p>
@@ -534,6 +535,8 @@
     </div>
   </div>
 
+  <!-- Consentimiento de cookies y herramientas de medición y publicidad (sus identificadores van dentro) -->
+  <script src="js/consent.js" defer></script>
   <script src="js/main.js" defer></script>
 </body>
 </html>
