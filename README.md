@@ -10,6 +10,7 @@ legal.html            aviso legal, política de privacidad y cookies
 sitemap.xml           mapa del sitio para buscadores
 css/styles.css        estilos
 js/main.js            animaciones e interacciones
+js/consent.js         aviso de cookies y carga de las herramientas de medición y publicidad
 assets/fonts/         tipografías autoalojadas (Archivo, libre; Markind recta e itálica, comercial)
 assets/img/           favicon, imagen para compartir, fotos de la banda y portadas de los vídeos
 assets/video/         vídeo de fondo del hero y su imagen fija
@@ -60,6 +61,37 @@ Como la web es estática y las claves no pueden estar en una página pública, e
 
 Pendiente antes del lanzamiento: que el correo de las solicitudes llegue al buzón de la banda (ver «El correo, sin dominio propio» en `servidor/README.md`).
 
+## Cookies, medición y publicidad
+
+Todo está en `js/consent.js`. La regla es una: **nada de Google, Meta ni Microsoft se carga hasta que la persona lo acepta**, y solo lo que acepta.
+
+**Para activar una herramienta** basta con poner su identificador en el bloque `IDS` del principio de ese archivo:
+
+| Clave | Herramienta | Formato | Finalidad |
+|---|---|---|---|
+| `ga4` | Google Analytics 4 | `G-XXXXXXXXXX` | Analítica |
+| `clarity` | Microsoft Clarity | código del proyecto | Analítica |
+| `metaPixel` | Píxel de Meta | número de 15 o 16 cifras | Publicidad |
+| `googleAds` | Google Ads | `AW-XXXXXXXXXX` | Publicidad |
+| `googleAdsConversion` | Conversión «solicitud» de Google Ads (opcional) | `AW-XXXXXXXXXX/etiqueta` | Publicidad |
+| `gtm` | Google Tag Manager | `GTM-XXXXXXX` | Las dos |
+
+Los que quedan vacíos no se cargan. **Mientras no haya ninguno, el aviso no aparece**, porque no hay nada que consentir. Para verlo antes de tener identificadores: añadir `?cookies=ver` a la dirección de la web.
+
+Cómo funciona:
+
+- **Primera visita:** aparece el aviso con «Rechazar», «Configurar» y «Aceptar». «Rechazar» y «Aceptar» tienen el mismo aspecto y tamaño (lo exige la Agencia Española de Protección de Datos). Navegar sin contestar no cuenta como aceptar.
+- **Configurar:** permite elegir por finalidad (analítica y publicidad), con las casillas sin marcar de entrada.
+- **La elección** se guarda un año en el navegador. Si se añade una herramienta nueva se vuelve a preguntar.
+- **Cambiar de opinión:** enlace «Cookies» del pie y botón «Configurar cookies» de la página legal. Al retirar un permiso se borran las cookies de esas herramientas y se recarga la página.
+- **Google** recibe además la elección por su «modo de consentimiento» (todo denegado por defecto). Con Tag Manager se manda también el suceso `cookies_eleccion` (con `cookies_analitica` y `cookies_publicidad`), por si sus etiquetas se disparan con él; aun así, Tag Manager no se carga hasta que se acepta alguna finalidad.
+- **Clarity** no graba lo que se escribe en el formulario ni el contenido del chat (atributo `data-clarity-mask` en `index.html`).
+- **Solicitudes enviadas:** cuando alguien envía una solicitud por el formulario o por el chat se registra, solo en las herramientas aceptadas, como `generate_lead` (Analytics), `Lead` (Meta), `solicitud_enviada` (Clarity y Tag Manager) y la conversión de Google Ads si se ha puesto su etiqueta.
+
+Si se añade una herramienta que no está en la lista, hay que cargarla dentro de `apply()` según la finalidad que corresponda, nunca directamente en el HTML, y añadirla al apartado «Cookies» de `legal.html`.
+
+En el panel del píxel de Meta conviene dejar desactivada la «coincidencia avanzada automática»: lee lo que se escribe en los formularios (correo, teléfono) y eso no está recogido en la política de privacidad.
+
 ## Logo
 
 El logo de la cabecera y el del título del hero es el de la banda (tipografía Markind, de Say Studio), vectorizado a partir de su arte original. Está incrustado una sola vez como símbolo SVG `logo-word` al principio de `index.html` y de `legal.html`, y toma el color del texto. La electricidad que salta del logo del hero al pasar el ratón se calcula a partir de ese mismo trazado, así que si se sustituye el logo sigue funcionando.
@@ -95,7 +127,7 @@ Como contacto figuran el correo y el Instagram de la banda, los mismos de la web
 
 ### 1. Textos legales
 
-`legal.html` es un borrador. Lo que falta está resaltado entre corchetes: titular, NIF, domicilio, fecha y tres puntos que debe revisar alguien con criterio legal (jurisdicción, licencia web de la tipografía Markind y garantías de los proveedores que tratan datos: Railway, Anthropic, Resend, Google y GitHub). Al completarlo, quitar de `legal.html` la línea `<meta name="robots" content="noindex">`.
+`legal.html` es un borrador. Lo que falta está resaltado entre corchetes: titular, NIF, domicilio, fecha y cuatro puntos que debe revisar alguien con criterio legal (jurisdicción, licencia web de la tipografía Markind, garantías de los proveedores que tratan datos —Railway, Anthropic, Resend, Google y GitHub— y la lista de cookies, que debe coincidir con las herramientas realmente instaladas). Al completarlo, quitar de `legal.html` la línea `<meta name="robots" content="noindex">`.
 
 ### 2. Indexación en buscadores
 

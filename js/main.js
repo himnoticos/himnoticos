@@ -511,7 +511,7 @@
 
     addEventListener('click', e => {
       if (e.detail === 0) return;                                  // clic de teclado
-      if (e.target.closest('input, select, textarea, label, [data-reel], [data-spotify], .modal, .chat, .fab')) return;
+      if (e.target.closest('input, select, textarea, label, [data-reel], [data-spotify], .modal, .chat, .fab, .cookies')) return;
       hit(e.clientX, e.clientY);
     });
 
@@ -1001,6 +1001,7 @@
         state.sent = !!data.sent;
         const el = add({ who: 'bot', text: data.reply, ok: !!data.sent });
         if (data.sent) {
+          if (window.himnoticosTrack) window.himnoticosTrack('solicitud', { via: 'chat' });   // solo mide si se aceptaron las cookies
           // Solicitud enviada: cae un rayo sobre la confirmación
           const r = el.getBoundingClientRect();
           strike.hit(r.left + r.width / 2, r.top + r.height / 2);
@@ -1274,6 +1275,7 @@
         if (!res.ok || json.ok !== true) throw Object.assign(new Error('envío rechazado'), { reason: json.message });
         form.hidden = true;
         done.hidden = false;
+        if (window.himnoticosTrack) window.himnoticosTrack('solicitud', { via: 'formulario' });   // solo mide si se aceptaron las cookies
         done.focus({ preventScroll: true });
         const r = done.getBoundingClientRect();
         strike.hit(r.left + Math.min(r.width, 600) / 2, r.top + r.height / 2);
