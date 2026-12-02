@@ -32,11 +32,10 @@ export function loadConfig(env = process.env) {
     mailFrom: env.CORREO_REMITENTE || 'Web de Los Himnóticos <onboarding@resend.dev>',
 
     // Dirección de la web: a ella vuelve quien envía el formulario sin JavaScript
-    siteUrl: env.WEB_URL || 'https://himnoticos.github.io/himnoticos/',
+    siteUrl: env.WEB_URL || 'https://www.himnoticos.com/',
 
     // Desde qué webs se puede llamar al servidor (separadas por comas, sin barra final)
-    // (la dirección anterior de la web se sigue admitiendo mientras dura la mudanza a la cuenta de la banda)
-    origins: origins.length ? origins : ['https://himnoticos.github.io', 'https://soyjuanmr-create.github.io'],
+    origins: origins.length ? origins : ['https://www.himnoticos.com', 'https://himnoticos.com'],
     // En local y en simulacro se admite además cualquier http://localhost o http://127.0.0.1
     allowLocalhost: simulacro || env.PERMITIR_LOCALHOST === '1',
 

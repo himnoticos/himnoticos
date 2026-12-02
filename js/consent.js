@@ -12,7 +12,7 @@
     ga4: '',                 // Google Analytics 4 ........ G-XXXXXXXXXX
     googleAds: '',           // Google Ads ................ AW-XXXXXXXXXX
     googleAdsConversion: '', // conversión «solicitud» .... AW-XXXXXXXXXX/etiqueta (opcional)
-    gtm: '',                 // Google Tag Manager ........ GTM-XXXXXXX
+    gtm: 'GTM-KHHLBSQZ',     // Etiqueta de Google (Analytics) de la banda
     metaPixel: '',           // Píxel de Meta ............. número de 15 o 16 cifras
     clarity: ''              // Microsoft Clarity ......... código del proyecto (letras y números)
   }, window.HIMNOTICOS_TAGS || {});   // (las pruebas automáticas inyectan aquí identificadores de mentira)
@@ -119,6 +119,7 @@
     if (loaded.gtm || !IDS.gtm) return;
     loaded.gtm = true;
     window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+    gtag('js', new Date());
     script(`https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(IDS.gtm)}`);
   }
 

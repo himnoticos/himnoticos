@@ -34,7 +34,7 @@ Pensado para GitHub Pages. En el repositorio de GitHub:
 1. *Settings → General → Danger Zone → Change repository visibility → Make public* (el plan gratuito solo publica repositorios públicos).
 2. *Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `main` / `(root)` → Save*.
 
-En un par de minutos queda en `https://himnoticos.github.io/himnoticos/`.
+En un par de minutos queda en `https://www.himnoticos.com/`.
 
 ## Formulario
 
@@ -142,7 +142,7 @@ Después de quitarla, dar de alta la web en [Google Search Console](https://sear
 
 ### 3. Dominio propio
 
-La dirección de GitHub Pages (`https://himnoticos.github.io/himnoticos/`) aparece en varios sitios. Si la web pasa a un dominio propio, cambiarla en todos:
+La dirección de GitHub Pages (`https://www.himnoticos.com/`) aparece en varios sitios. Si la web pasa a un dominio propio, cambiarla en todos:
 
 - en el `<head>` de `index.html`: `canonical`, `og:url` y `og:image`;
 - en el mismo `<head>`, dentro de los datos estructurados (`url`, `image` y `logo`);

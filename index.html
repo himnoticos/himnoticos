@@ -7,7 +7,7 @@
   <meta name="description" content="Los Himnóticos: rock internacional en directo desde Valencia para bodas, festivales, eventos de empresa, fiestas privadas y tardeos. Pide fecha y presupuesto.">
   <!-- Dirección oficial de la página. Si se pasa a un dominio propio, cambiarla aquí, en og:url, en og:image,
        en los datos estructurados de más abajo y en sitemap.xml. -->
-  <link rel="canonical" href="https://himnoticos.github.io/himnoticos/">
+  <link rel="canonical" href="https://www.himnoticos.com/">
   <!-- PROVISIONAL: sin indexar en buscadores hasta que la banda dé por lanzada la web. Quitar al lanzar. -->
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#0a0908">
@@ -15,8 +15,8 @@
   <meta property="og:title" content="Los Himnóticos · Jaleo Band">
   <meta property="og:description" content="Himnos de rock internacional para festivales, eventos, bodas y fiestas que no quieres que terminen.">
   <meta property="og:locale" content="es_ES">
-  <meta property="og:url" content="https://himnoticos.github.io/himnoticos/">
-  <meta property="og:image" content="https://himnoticos.github.io/himnoticos/assets/img/og.jpg">
+  <meta property="og:url" content="https://www.himnoticos.com/">
+  <meta property="og:image" content="https://www.himnoticos.com/assets/img/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
@@ -36,9 +36,9 @@
     "alternateName": "Los Himnóticos Jaleo Band",
     "description": "Banda de rock internacional en directo para bodas, festivales, eventos de empresa, fiestas privadas y tardeos.",
     "genre": "Rock",
-    "url": "https://himnoticos.github.io/himnoticos/",
-    "image": "https://himnoticos.github.io/himnoticos/assets/img/og.jpg",
-    "logo": "https://himnoticos.github.io/himnoticos/assets/img/apple-touch-icon.png",
+    "url": "https://www.himnoticos.com/",
+    "image": "https://www.himnoticos.com/assets/img/og.jpg",
+    "logo": "https://www.himnoticos.com/assets/img/apple-touch-icon.png",
     "email": "himnoticos@gmail.com",
     "location": {
       "@type": "Place",
@@ -477,13 +477,18 @@
 
         <!-- El formulario se envía al servidor de contratación (el mismo del chat). Con JavaScript lo manda el script,
              sin salir de la página; sin él, el navegador lo envía a esta dirección y el servidor contesta con una página. -->
-        <form class="booking" id="booking" data-clarity-mask="True" action="https://himnoticos-production.up.railway.app/solicitud" method="POST" data-reveal>
+        <form class="booking" id="booking" data-clarity-mask="True" action="https://himnoticos-production-55a16c83.up.railway.app/solicitud" method="POST" data-reveal>
           <p class="booking__line">
             Hola, soy
             <label class="blank"><span class="sr-only">Tu nombre</span><input type="text" name="nombre" placeholder="tu nombre" autocomplete="name" required></label><span class="dot">.</span>
             Contactadme en
             <label class="blank"><span class="sr-only">Tu teléfono o tu correo</span><input type="text" name="contacto" placeholder="tu teléfono o correo" inputmode="email" autocapitalize="off" spellcheck="false" required></label><span class="dot">.</span>
           </p>
+
+          <label class="booking__more">
+            <span class="booking__more-label">Cuéntanos lo que quieras <small>(opcional)</small></span>
+            <textarea name="mensaje" rows="3" maxlength="2000"></textarea>
+          </label>
 
           <!-- Tipo de evento: no se pregunta; lo rellena el script si se llega desde una fila de «Bolos» -->
           <input type="hidden" name="evento" value="">
@@ -532,7 +537,7 @@
     <span class="sr-only" data-fab-text>Abrir el chat de contratación</span>
   </button>
 
-  <section class="chat" id="chat" data-clarity-mask="True" role="dialog" aria-label="Chat de contratación" tabindex="-1" data-api="https://himnoticos-production.up.railway.app" hidden>
+  <section class="chat" id="chat" data-clarity-mask="True" role="dialog" aria-label="Chat de contratación" tabindex="-1" data-api="https://himnoticos-production-55a16c83.up.railway.app" hidden>
     <header class="chat__head">
       <svg class="chat__bolt" aria-hidden="true"><use href="#logo-bolt-mini"/></svg>
       <p class="chat__title">Contratación <small>Asistente con IA · solo toma nota</small></p>

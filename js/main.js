@@ -1039,7 +1039,7 @@
       if (!painted) paint();
       panel.hidden = false;
       root.classList.add('chat-open');
-      fab.classList.add('is-settled');
+      fab.classList.add('is-settled', 'is-opened');   // ya no hace falta llamar la atención
       fab.setAttribute('aria-expanded', 'true');
       fabText.textContent = 'Cerrar el chat de contratación';
       lock();
