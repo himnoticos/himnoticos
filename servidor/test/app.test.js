@@ -177,7 +177,7 @@ test('sin JavaScript: el formulario se envía igual y se contesta con una págin
   assert.match(res.type, /^text\/html/);
   assert.match(res.csp, /default-src 'none'/);
   assert.match(res.text, /<h1>¡Recibido!<\/h1>/);
-  assert.match(res.text, /href="https:\/\/soyjuanmr-create\.github\.io\/himnoticos\/"/);
+  assert.match(res.text, /href="https:\/\/himnoticos\.github\.io\/himnoticos\/"/);
 
   assert.equal(s.mailer.sent.length, 1);
   const mail = s.mailer.sent[0];

@@ -67,8 +67,8 @@ Las claves se ponen **solo en Railway** (pestaña Variables del servicio). No va
 | `CORREO_DESTINO` | No | Buzón al que llegan las solicitudes. Por defecto, `himnoticos@gmail.com`. No se muestra nunca al público. |
 | `CORREO_CONTACTO` | No | Correo de la banda que el chat da a quien escribe («si falla, escribe a…»). Por defecto, `himnoticos@gmail.com`. |
 | `CORREO_REMITENTE` | No | Remitente. Por defecto, `Web de Los Himnóticos <onboarding@resend.dev>`. |
-| `ORIGENES_PERMITIDOS` | No | Webs que pueden llamar al servidor, separadas por comas. Por defecto, `https://soyjuanmr-create.github.io`. Si la web pasa a un dominio propio hay que añadirlo aquí. |
-| `WEB_URL` | No | Dirección de la web, para el enlace de vuelta de la página que ve quien envía el formulario sin JavaScript. Por defecto, `https://soyjuanmr-create.github.io/himnoticos/`. |
+| `ORIGENES_PERMITIDOS` | No | Webs que pueden llamar al servidor, separadas por comas. Por defecto, `https://himnoticos.github.io`. Si la web pasa a un dominio propio hay que añadirlo aquí. |
+| `WEB_URL` | No | Dirección de la web, para el enlace de vuelta de la página que ve quien envía el formulario sin JavaScript. Por defecto, `https://himnoticos.github.io/himnoticos/`. |
 | `MODELO_CLAUDE` | No | Por defecto, `claude-haiku-5-5`. |
 | `PORT` | No | Lo pone Railway. En local, 8080. |
 

@@ -5,7 +5,7 @@ import http from 'node:http';
 import { createApp } from '../src/app.js';
 import { loadConfig } from '../src/config.js';
 
-export const ORIGIN = 'https://soyjuanmr-create.github.io';
+export const ORIGIN = 'https://himnoticos.github.io';
 
 /** Respuestas con la forma de las de la API de mensajes. */
 const reply = (content, stop_reason, extra = {}) => ({
