@@ -3,7 +3,7 @@
 // La IA simulada sigue un guion fijo; no entiende nada, solo busca datos con expresiones regulares.
 
 import Anthropic from '@anthropic-ai/sdk';
-import { TOOL_NAME } from './prompt.js';
+import { SIN_EVENTO, TOOL_NAME } from './prompt.js';
 
 const EVENTS = [
   [/festival|sala/i, 'festival_o_sala'],
@@ -30,11 +30,11 @@ function gather(messages) {
   const data = { nombre: '', evento: '', fecha: '', lugar: '', email: '', telefono: '', detalles: '' };
   data.email = (all.match(/[^\s@<>,;]+@[^\s@<>,;]+\.[a-z]{2,}/i) || [''])[0];
   data.telefono = (all.match(/\+?\d[\d\s]{7,14}\d/) || [''])[0].trim();
-  data.nombre = (all.match(/(?:soy|me llamo|mi nombre es)\s+([A-ZÁÉÍÓÚÑ][\p{L}]+(?:\s+[A-ZÁÉÍÓÚÑ][\p{L}]+)?)/u) || [])[1] || '';
+  data.nombre = (all.match(/(?:[Ss]oy|[Mm]e llamo|[Mm]i nombre es)\s+([A-ZÁÉÍÓÚÑ][\p{L}]+(?:\s+[A-ZÁÉÍÓÚÑ][\p{L}]+)?)/u) || [])[1] || '';
   data.evento = (EVENTS.find(([re]) => re.test(all)) || [])[1] || '';
   data.fecha = (all.match(/\b\d{1,2}\s+de\s+[a-záéíóú]+(?:\s+de\s+\d{4})?/i) || [''])[0];
   data.lugar = (all.match(/\ben\s+([A-ZÁÉÍÓÚÑ][\p{L}]+(?:\s+[A-ZÁÉÍÓÚÑ][\p{L}]+)?)/u) || [])[1] || '';
-  return { data, last: lines.at(-1) || '', count: lines.length };
+  return { data, last: lines.at(-1) || '', all };
 }
 
 export function createFakeAi({ delayMs = 350 } = {}) {
@@ -43,7 +43,7 @@ export function createFakeAi({ delayMs = 350 } = {}) {
     messages: {
       async create(params) {
         await new Promise(resolve => setTimeout(resolve, delayMs));
-        const { data, last } = gather(params.messages);
+        const { data, last, all } = gather(params.messages);
         const tail = params.messages.at(-1);
 
         // Palabras clave para probar los estados de error del chat
@@ -52,20 +52,17 @@ export function createFakeAi({ delayMs = 350 } = {}) {
 
         // La herramienta ha rechazado algún dato: se le traslada a la persona
         if (Array.isArray(tail?.content) && tail.content.some(b => b.type === 'tool_result' && b.is_error)) {
-          return say('Ese dato no me cuadra. ¿Me repites el correo o el teléfono, bien escrito?');
+          return say('Ese dato no me cuadra. ¿Me repites el teléfono o el correo, bien escrito?');
         }
 
-        if (!data.evento) return say('¡Buenas! ¿Qué tienes entre manos: festival o sala, evento de empresa, fiesta privada o tardeo?');
-        if (!data.nombre) return say('Apuntado. ¿Cómo te llamas? (Dímelo como «soy Marta».)');
-        if (!data.email && !data.telefono) return say(`Genial, ${data.nombre}. ¿A qué correo te contesta la banda?`);
+        const contact = data.email || data.telefono;
+        if (!data.nombre && !contact) return say('Para pasarle tu mensaje a la banda me faltan tu nombre y un teléfono o un correo. (El nombre, dímelo como «soy Marta».)');
+        if (!data.nombre) return say('Apuntado. ¿Y tu nombre? (Dímelo como «soy Marta».)');
+        if (!contact) return say(`Hecho, ${data.nombre}. ¿A qué teléfono o correo te contacta la banda?`);
 
-        const confirmed = /^\s*(s[ií]|vale|ok|dale|env[ií]a|perfecto|adelante)/i.test(last);
-        if (!confirmed) {
-          return say(`Te resumo: ${data.nombre}, ${data.evento.replaceAll('_', ' ')}${data.fecha ? `, el ${data.fecha}` : ''}${data.lugar ? `, en ${data.lugar}` : ''}; contacto: ${data.email || data.telefono}. ¿Lo envío así?`);
-        }
-
+        // Con nombre y contacto se envía ya, sin pedir confirmación
         n += 1;
-        return message([{ type: 'tool_use', id: `toolu_simulacro_${n}`, name: TOOL_NAME, input: data }], 'tool_use');
+        return message([{ type: 'tool_use', id: `toolu_simulacro_${n}`, name: TOOL_NAME, input: { ...data, evento: data.evento || SIN_EVENTO, detalles: all.slice(0, 500) } }], 'tool_use');
       },
     },
   };

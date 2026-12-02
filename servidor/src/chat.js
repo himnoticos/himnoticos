@@ -13,20 +13,20 @@ const MAX_CALLS_PER_TURN = 3;
 
 // Respuestas fijas: las que no deben depender de la IA (confirmaciones y avisos).
 const texts = contact => ({
-  empty: 'No me ha llegado ningún mensaje. ¿Qué evento tienes entre manos?',
+  empty: 'No me ha llegado nada. Déjame tu nombre y un teléfono o un correo, y la banda te contacta.',
   tooLong: max => `Ese mensaje es demasiado largo para el chat. ¿Me lo resumes en menos de ${max} caracteres?`,
   busy: 'Dame un segundo, que todavía estoy contestando al mensaje anterior.',
   rate: `Hay mucho jaleo en el chat ahora mismo. Prueba en unos minutos, usa el formulario de la web o escribe a ${contact}.`,
   failure: `Se me ha cruzado un cable y no he podido contestar. ¿Me lo repites? Si sigue fallando, tienes el formulario de la web y el correo ${contact}.`,
-  refusal: 'Con eso no puedo ayudarte. Si quieres contratar a la banda, cuéntame qué evento tienes entre manos.',
-  closed: `Esta conversación ya ha dado todo lo que podía. Si tu solicitud no ha quedado enviada, usa el formulario de la web o escribe a ${contact}.`,
-  alreadySent: `Tu solicitud ya está enviada. Si quieres añadir o cambiar algo, escribe a ${contact}.`,
-  mailFailed: `No he podido enviar la solicitud ahora mismo. Dime «envíala» dentro de un minuto y lo intento otra vez, o escribe a ${contact}.`,
-  mailLimit: `Hoy ya no puedo enviar más solicitudes desde el chat. Escribe a ${contact} y te atienden igual.`,
+  refusal: 'Con eso no puedo ayudarte. Si quieres que la banda te contacte, déjame tu nombre y un teléfono o un correo.',
+  closed: `Esta conversación ya ha dado todo lo que podía. Si tu mensaje no ha quedado enviado, usa el formulario de la web o escribe a ${contact}.`,
+  alreadySent: `Tu mensaje ya está enviado. Si quieres añadir algo, escribe a ${contact}.`,
+  mailFailed: `No he podido enviar tu mensaje ahora mismo. Dime «envíalo» dentro de un minuto y lo intento otra vez, o escribe a ${contact}.`,
+  mailLimit: `Hoy ya no puedo enviar más mensajes desde el chat. Escribe a ${contact} y te atienden igual.`,
   sent: data => {
     const name = data.nombre.split(' ')[0];
-    const where = data.email ? `a ${data.email}` : `al ${data.telefono}`;
-    return `¡Hecho, ${name}! Tu solicitud ya está en manos de la banda. Te contestarán ${where} con disponibilidad y presupuesto. ¡Gracias por el jaleo!`;
+    const how = data.email ? `Te escriben a ${data.email}` : `Te llaman al ${data.telefono}`;
+    return `¡Hecho, ${name}! Tu mensaje ya está en manos de la banda, que es gente de carne y hueso. ${how}. ¡Gracias por el jaleo!`;
   },
 });
 
@@ -118,7 +118,8 @@ export function createChat({ ai, mailer, config, limiters, now = Date.now, log =
       if (call.name !== TOOL_NAME) { result('Esa herramienta no existe.'); continue; }
       if (reply) { result('Solo se procesa una solicitud por mensaje.'); continue; }
 
-      const checked = validate(call.input);
+      // El asistente no pregunta el tipo de evento: si la persona no lo dice, queda sin concretar
+      const checked = validate(call.input, { eventoObligatorio: false });
       if (!checked.ok) {
         result(`No se ha enviado. ${Object.values(checked.errors).join(' ')} Pídeselo a la persona y vuelve a llamar a la herramienta cuando lo tengas.`);
         continue;

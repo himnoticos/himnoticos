@@ -26,30 +26,35 @@ test('en simulacro no hacen falta claves; sin simulacro, sí', () => {
   assert.equal(loadConfig({}).contactEmail, 'himnoticos@gmail.com');
 });
 
-test('el guion simulado recorre toda la conversación y «envía» el correo', async t => {
+test('el guion simulado toma nombre y contacto y «envía» el mensaje sin más preguntas', async t => {
   const s = await simulacro();
   t.after(s.close);
 
   const health = await (await fetch(`${s.base}/health`)).json();
   assert.equal(health.simulacro, true);
 
-  const a = await s.chat('Hola', undefined, LOCAL);
+  // sin datos: pide solo lo que falta
+  const a = await s.chat('Hola, ¿qué tocáis?', undefined, LOCAL);
   assert.equal(a.status, 200);
-  assert.match(a.body.reply, /festival o sala/);
+  assert.match(a.body.reply, /me faltan tu nombre y un teléfono o un correo/);
   const id = a.body.sessionId;
+  const b = await s.chat('soy Marta', id, LOCAL);
+  assert.match(b.body.reply, /Hecho, Marta\. ¿A qué teléfono o correo te contacta la banda\?/);
+  assert.equal(b.body.done, false);
 
-  assert.match((await s.chat('Es para un festival en Castellón el 12 de junio de 2027', id, LOCAL)).body.reply, /Cómo te llamas/);
-  assert.match((await s.chat('soy Marta', id, LOCAL)).body.reply, /qué correo/);
-  const summary = await s.chat('marta@example.com', id, LOCAL);
-  assert.match(summary.body.reply, /Te resumo: Marta, festival o sala, el 12 de junio de 2027, en Castellón; contacto: marta@example\.com/);
-  assert.equal(summary.body.done, false);
-
-  const end = await s.chat('Sí, envíalo', id, LOCAL);
+  // con el contacto, se envía sin confirmación
+  const end = await s.chat('marta@example.com', id, LOCAL);
   assert.equal(end.body.sent, true);
-  assert.match(end.body.reply, /¡Hecho, Marta!/);
+  assert.match(end.body.reply, /¡Hecho, Marta!.*Te escriben a marta@example\.com/);
   assert.equal(s.mailer.sent.length, 1);
   assert.match(s.printed[0], /CORREO SIMULADO \(no se envía\)/);
-  assert.match(s.printed[0], /Asunto: Solicitud de contratación · Festival o sala/);
+  assert.match(s.printed[0], /Nombre: Marta\nCorreo: marta@example\.com/);
+
+  // todo en un solo mensaje: una ida y vuelta
+  const one = await s.chat('soy Luis, mi teléfono es 600 11 22 33 y quiero un tardeo', undefined, LOCAL);
+  assert.equal(one.body.sent, true);
+  assert.match(one.body.reply, /Te llaman al 600 11 22 33/);
+  assert.match(s.mailer.sent[1].subject, /Tardeo/);
 });
 
 test('el simulacro permite provocar los errores para probar el chat', async t => {
@@ -64,8 +69,7 @@ test('el simulacro permite provocar los errores para probar el chat', async t =>
   assert.equal(refused.status, 200);
   assert.match(refused.body.reply, /Con eso no puedo ayudarte/);
 
-  const a = await s.chat('soy Marta, un tardeo, marta@example.com #fallocorreo', undefined, LOCAL);
-  const failed = await s.chat('sí', a.body.sessionId, LOCAL);
+  const failed = await s.chat('soy Marta, un tardeo, marta@example.com #fallocorreo', undefined, LOCAL);
   assert.equal(failed.body.sent, false);
-  assert.match(failed.body.reply, /No he podido enviar la solicitud/);
+  assert.match(failed.body.reply, /No he podido enviar tu mensaje/);
 });

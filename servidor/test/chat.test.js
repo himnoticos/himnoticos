@@ -40,7 +40,7 @@ test('una conversación completa acaba en un único correo a la banda', async t 
   assert.match(mail.subject, /^Solicitud de contratación · Festival o sala · sábado 12 de junio de 2027 · Castellón/);
   assert.match(mail.text, /el chat de la web/);
   assert.match(mail.text, /Nombre: Marta Soler/);
-  assert.match(mail.text, /Detalles: Aforo de 400 personas/);
+  assert.match(mail.text, /Mensaje: Aforo de 400 personas/);
   assert.match(mail.text, /Cliente: Hola, soy Marta y quiero a la banda para mi festival/);
   assert.match(mail.text, /Asistente: ¡Buenas! ¿Para cuándo y dónde sería\?/);
   assert.match(mail.text, /Cliente: Sí, envíalo/);
@@ -50,7 +50,7 @@ test('una conversación completa acaba en un único correo a la banda', async t 
   const d = await s.chat('Otra cosa', a.body.sessionId);
   assert.equal(d.status, 200);
   assert.equal(d.body.done, true);
-  assert.match(d.body.reply, /ya está enviada/);
+  assert.match(d.body.reply, /ya está enviado/);
   assert.equal(ai.calls.length, 3);
   assert.equal(s.mailer.sent.length, 1);
 });
@@ -83,6 +83,12 @@ test('la petición a la IA usa Haiku y solo parámetros que el modelo admite', a
   assert.match(first.system, /Hoy es \p{L}+, \d{1,2} de \p{L}+ de \d{4}\./u);
   assert.match(first.system, /himnoticos@gmail\.com/);
   assert.match(first.system, /No atienden por teléfono ni por WhatsApp/);
+  // El giro: una banda a la que no le gustan los bots. El asistente toma nota y no hace de cuestionario
+  assert.match(first.system, /a la banda no le gustan los bots/);
+  assert.match(first.system, /sin pedir confirmación y sin hacer más preguntas/);
+  assert.match(first.system, /No preguntes por el tipo de evento, la fecha, el lugar/);
+  assert.match(first.system, /Roy \(guitarra\)/);
+  assert.doesNotMatch(first.system, /Roi\b/);
   assert.equal(second.system, first.system, 'las instrucciones no cambian durante la conversación');
 
   // El historial termina siempre en un turno del usuario (el modelo no admite respuestas precargadas)
@@ -169,7 +175,7 @@ test('si el correo falla se avisa a la persona, no se da por enviado y se puede 
   assert.equal(a.status, 200);
   assert.equal(a.body.sent, false);
   assert.equal(a.body.done, false);
-  assert.match(a.body.reply, /No he podido enviar la solicitud/);
+  assert.match(a.body.reply, /No he podido enviar tu mensaje/);
   assert.equal(a.body.detalle, 'correo_500', 'el motivo del fallo se ve desde fuera, sin textos ni datos');
   assert.equal(mailer.sent.length, 0);
 
@@ -352,7 +358,7 @@ test('tope de correos por visitante y día', async t => {
   const second = await s.chat('envía otro', undefined, { ip });
   assert.equal(second.body.sent, false);
   assert.equal(second.body.done, true);
-  assert.match(second.body.reply, /no puedo enviar más solicitudes/);
+  assert.match(second.body.reply, /no puedo enviar más mensajes/);
   assert.equal(s.mailer.sent.length, 1);
 });
 
@@ -389,4 +395,32 @@ test('el buzón de destino es privado: el chat solo da el correo de contacto de 
   const everything = JSON.stringify([ai.calls, a.body, failed.body, tooLong.body, form.body]);
   assert.doesNotMatch(everything, /buzon-privado/, 'el destino no aparece ni en las instrucciones de la IA ni en ninguna respuesta');
   assert.match(ai.calls[0].system, /himnoticos@gmail\.com/);
+});
+
+test('basta con nombre, contacto y mensaje: se envía sin más preguntas', async t => {
+  const ai = scriptedAi([toolCall({ nombre: 'Marta', email: '', telefono: '600 11 22 33', detalles: 'Quiero que me llaméis para un cumpleaños.', evento: 'sin_concretar', fecha: '', lugar: '' })]);
+  const s = await startServer({ ai });
+  t.after(s.close);
+
+  const a = await s.chat('Soy Marta, 600 11 22 33. Quiero que me llaméis para un cumpleaños.');
+  assert.equal(a.status, 200);
+  assert.equal(a.body.sent, true);
+  assert.equal(a.body.done, true);
+  assert.equal(a.body.reply, '¡Hecho, Marta! Tu mensaje ya está en manos de la banda, que es gente de carne y hueso. Te llaman al 600 11 22 33. ¡Gracias por el jaleo!');
+  assert.equal(ai.calls.length, 1, 'una sola llamada a la IA');
+
+  const mail = s.mailer.sent[0];
+  assert.equal(mail.subject, 'Solicitud de contratación');
+  assert.match(mail.text, /Nombre: Marta\nTeléfono: 600 11 22 33\nMensaje: Quiero que me llaméis para un cumpleaños\./);
+  assert.doesNotMatch(mail.text, /Tipo de evento|Fecha:|Lugar:|Correo:/);
+});
+
+test('si la persona cuenta el tipo de evento, la fecha o el lugar, viajan con el mensaje', async t => {
+  const ai = scriptedAi([toolCall({ nombre: 'Luis', email: 'luis@example.com', telefono: '', detalles: 'Fiesta de empresa de fin de año.', evento: 'evento_de_empresa', fecha: 'viernes 18 de diciembre de 2026', lugar: 'Valencia' })]);
+  const s = await startServer({ ai });
+  t.after(s.close);
+
+  const a = await s.chat('Soy Luis, luis@example.com, fiesta de empresa el 18 de diciembre en Valencia');
+  assert.match(a.body.reply, /Te escriben a luis@example\.com/);
+  assert.equal(s.mailer.sent[0].subject, 'Solicitud de contratación · Evento de empresa · viernes 18 de diciembre de 2026 · Valencia');
 });

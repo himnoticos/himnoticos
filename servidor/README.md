@@ -2,7 +2,7 @@
 
 Pequeño servidor (Node, sin frameworks) que recibe las solicitudes de contratación de la web y se las manda por correo a la banda. Tiene dos entradas que acaban en el mismo correo:
 
-- **El chat**: un asistente con IA (Claude Haiku) charla con la persona, recoge los datos y, cuando ella confirma el resumen, entrega la solicitud.
+- **El chat**: un asistente con IA (Claude Haiku) toma nota del nombre, de un contacto y de lo que la persona quiera contar, y se lo pasa a la banda. No entrevista: a la banda no le gustan los bots y prefiere hablar ella con la gente.
 - **El formulario**: los mismos datos, rellenados a mano, sin IA.
 
 La web es estática y está en GitHub Pages; este servidor vive aparte (Railway) porque las claves de la IA y del correo no pueden estar en una página pública.
@@ -11,8 +11,8 @@ La web es estática y está en GitHub Pages; este servidor vive aparte (Railway)
 
 ## Qué hace y qué no
 
-- El asistente solo sabe lo que está publicado en la web. **No da precios ni disponibilidad**: lo apunta y dice que la banda lo confirma.
-- La solicitud solo sale con nombre, tipo de evento y un correo o un teléfono, y después de que la persona confirme el resumen.
+- El asistente solo sabe lo que está publicado en la web. **No da precios ni disponibilidad**: lo apunta en el mensaje y dice que se lo cuenta la banda al contactar.
+- Tanto por el chat como por el formulario basta con el nombre y un contacto (teléfono o correo): la banda pregunta el resto al responder. El chat envía en cuanto los tiene, sin pedir confirmación; si la persona cuenta el tipo de evento, la fecha o el lugar, viajan con el mensaje, pero no se le preguntan.
 - El correo va siempre al buzón de destino (`CORREO_DESTINO`); el chat no puede escribir a nadie más. Lleva los datos, la conversación completa y, si la persona dejó su correo, basta con darle a «Responder».
 - No se guarda nada en disco: las conversaciones viven en memoria y se borran a los 45 minutos sin actividad (o si el servidor se reinicia). En el registro no se escribe el contenido de las conversaciones.
 
@@ -22,7 +22,7 @@ La web es estática y está en GitHub Pages; este servidor vive aparte (Railway)
 |---|---|
 | `GET /health` | Comprobación de vida. Devuelve `{"ok":true}` y, en Railway, la versión desplegada (`version`, el commit). |
 | `POST /chat` | Un mensaje del chat. Entra `{ "message": "…", "sessionId": "…" }` (sin `sessionId` en el primer mensaje) y sale `{ "sessionId", "reply", "done", "sent" }`. `done` indica que la conversación ha terminado y `sent` que el correo ha salido. Si algo falla, la respuesta trae igualmente un `reply` con un texto para mostrar y un `error` con el motivo. |
-| `POST /solicitud` | El formulario. Entra `{ nombre, evento, fecha, lugar, email, telefono, mensaje, privacidad, _honey }` (los nombres de los campos del formulario de la web) y sale `{ "ok": true }` o `{ "ok": false, "message", "campos" }`. |
+| `POST /solicitud` | El formulario. Entra `{ nombre, contacto, evento, privacidad, _honey }` (los campos del formulario de la web) y sale `{ "ok": true }` o `{ "ok": false, "message", "campos" }`. `contacto` es un teléfono o un correo, lo que la persona prefiera; `evento` es opcional. También admite `email`, `telefono`, `fecha`, `lugar` y `mensaje` por separado. |
 
 Las dos rutas `POST` solo atienden a los orígenes permitidos (la web de la banda). El chat solo admite JSON. El formulario admite JSON (lo que manda el script de la web) y también el envío normal del navegador, para que funcione sin JavaScript: en ese caso se contesta con una página sencilla («¡Recibido!» o el motivo del fallo) que enlaza de vuelta a la web.
 

@@ -144,8 +144,18 @@ export function createApp({ ai, mailer, config, now = Date.now, log = () => {} }
     if (String(body._honey || '').trim()) return { status: 200, body: { ok: true } };
 
     const accepted = body.privacidad === true || body.privacidad === 'aceptada' || body.privacidad === 'on';
-    const checked = validate({ ...body, detalles: body.detalles ?? body.mensaje });
-    const errors = { ...(checked.ok ? {} : checked.errors), ...(accepted ? {} : { privacidad: 'Hay que aceptar la política de privacidad.' }) };
+    // El formulario de la web trae un solo hueco de contacto: según lo que lleve, es el correo o el teléfono
+    const contacto = String(body.contacto ?? '').trim();
+    const input = { ...body, detalles: body.detalles ?? body.mensaje };
+    if (contacto && !body.email && !body.telefono) input[contacto.includes('@') ? 'email' : 'telefono'] = contacto;
+    const checked = validate(input, { eventoObligatorio: false });
+    const found = checked.ok ? {} : { ...checked.errors };
+    if ('contacto' in body && (found.email || found.telefono || found.contacto)) {
+      delete found.email;
+      delete found.telefono;
+      found.contacto = 'Hace falta un teléfono o un correo válido para poder responder.';
+    }
+    const errors = { ...found, ...(accepted ? {} : { privacidad: 'Hay que aceptar la política de privacidad.' }) };
     if (Object.keys(errors).length) {
       return { status: 400, body: { ok: false, error: 'datos_invalidos', message: Object.values(errors)[0], campos: errors } };
     }

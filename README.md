@@ -40,7 +40,8 @@ En un par de minutos queda en `https://soyjuanmr-create.github.io/himnoticos/`.
 
 El formulario envía la solicitud al servidor de contratación (el mismo del chat, en Railway; ver [`servidor/README.md`](servidor/README.md)), que valida los datos y manda el correo a la banda. No hay nada que activar ni ninguna cuenta de terceros que mantener aparte de las del servidor.
 
-- Para enviar basta con el nombre, el tipo de evento y un correo o un teléfono; los avisos de error salen junto al campo que falla.
+- Es corto a propósito: pide solo el nombre y un contacto (un teléfono o un correo, en un único hueco), más la casilla de privacidad. La banda pregunta el resto al responder. Los avisos de error salen junto al campo que falla.
+- No pregunta el tipo de evento. Si se llega desde «Pedir fecha» en una fila de «Bolos», ese tipo viaja con la solicitud en un campo oculto.
 - Con JavaScript, el envío lo hace `initForm` (`js/main.js`) sin salir de la página, a la dirección del atributo `data-api` del chat más `/solicitud`.
 - Sin JavaScript, el navegador envía el formulario a la dirección de su atributo `action` y el servidor contesta con una página («¡Recibido!» o el motivo del fallo) que enlaza de vuelta a la web.
 - Si el servidor cambia de dirección hay que cambiarla en esos dos sitios de `index.html`: el `data-api` del chat y el `action` del formulario.
@@ -48,13 +49,15 @@ El formulario envía la solicitud al servidor de contratación (el mismo del cha
 
 ## Chat de contratación
 
-La banda no quiere recibir solicitudes por WhatsApp, así que el contacto rápido es un chat: el botón flotante con el rayo del logo (abajo a la derecha) abre una conversación con un asistente con IA que recoge los datos y se los manda a la banda por correo, sin que la persona tenga que rellenar el formulario.
+La banda no quiere recibir solicitudes por WhatsApp, así que el contacto rápido es un chat: el botón flotante con el rayo del logo (abajo a la derecha) abre una conversación con un asistente con IA.
+
+El planteamiento es de la banda: **odian los bots y prefieren hablar con la gente**. Por eso el asistente no entrevista a nadie: se presenta como el bot de una banda que no soporta los bots, toma nota del nombre, de un teléfono o un correo y de lo que la persona quiera contar, y se lo manda a la banda por correo para que contacten ellos. En cuanto tiene nombre y contacto lo envía, sin más preguntas ni confirmaciones.
 
 Como la web es estática y las claves no pueden estar en una página pública, el asistente vive en un servidor aparte, desplegado en Railway desde la carpeta `servidor/`. Su documentación está en [`servidor/README.md`](servidor/README.md).
 
 - **Dónde está cada cosa.** El botón y el panel están al final de `index.html` (`<button class="fab">` y `<section class="chat">`), sus estilos en el bloque «Chat de contratación» de `css/styles.css` y su lógica en `initChat` de `js/main.js`.
 - **Dirección del servidor.** Va en el atributo `data-api` de `<section class="chat">`. Si el servidor cambia de dirección, se cambia ahí.
-- **Textos.** El saludo y las respuestas rápidas («Festival o sala»…) están en la web (`js/main.js` e `index.html`): no gastan IA. Lo que el asistente sabe y cómo habla se cambia en `servidor/src/prompt.js`.
+- **Textos.** El saludo está en la web (`HELLO`, en `js/main.js`) y no gasta IA. Lo que el asistente sabe, lo que pregunta y cómo habla se cambia en `servidor/src/prompt.js`; la confirmación del envío y los avisos, al principio de `servidor/src/chat.js`.
 - **Probarlo en local sin gastar.** Con el servidor en simulacro (`cd servidor && npm run simulacro`, puerto 8080) y la web servida en local, abrir `http://localhost:8000/?chat-api=http://localhost:8080`. Ese parámetro solo funciona en local; en la web publicada se ignora.
 - **Privacidad.** La conversación se guarda solo en la pestaña del visitante (para no perderla al recargar) y, en el servidor, en memoria durante 45 minutos como máximo. El panel avisa de que se habla con una IA y enlaza la política de privacidad.
 - Sin JavaScript el chat no aparece y queda el formulario.
@@ -102,8 +105,10 @@ La misma tipografía se usa en los titulares (ver «Tipografía»).
 
 Dos familias, las dos alojadas en la propia web (`assets/fonts/`):
 
-- **Markind** (la letra del logo, de Say Studio) para los titulares, **siempre en mayúsculas**: en redonda para el titular y en itálica naranja para el acento, los nombres de la banda y las etiquetas. En minúsculas pierde fuerza y en cuerpos pequeños se lee mal, así que no se usa para texto.
-- **Archivo** para todo lo demás: párrafos, rótulos, menú, botones y formulario.
+- **Markind** (la letra del logo, de Say Studio) para los titulares, **siempre en mayúsculas**: en redonda para el titular y en itálica naranja solo para la palabra de acento y los nombres de la banda. En minúsculas pierde fuerza y en cuerpos pequeños se lee mal, así que no se usa para texto.
+- **Archivo** para todo lo demás, con pocas variantes: **un único ancho** (ni estirada ni condensada) y **dos pesos**, normal (500) y negrita (800). Las mayúsculas, solo en rótulos pequeños (peso normal, interletrado `.16em`) y en menú, botones y enlaces (negrita, interletrado `.08em`).
+
+Si se añade un texto nuevo, que use una de esas combinaciones: nada de `font-stretch` ni de pesos intermedios.
 
 Las mayúsculas las pone el CSS (`text-transform`), así que en `index.html` los textos se escriben con mayúsculas y minúsculas normales. Para que un titular nuevo salga en Markind basta con usar las clases `h-xl` o `h-xxl`, y `goth` para la parte de acento.
 

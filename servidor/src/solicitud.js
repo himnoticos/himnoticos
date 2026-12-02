@@ -33,8 +33,9 @@ export function formatDate(value) {
 /**
  * Normaliza y valida una solicitud.
  * Devuelve { ok: true, data } o { ok: false, errors: { campo: 'qué falla' } }.
+ * `eventoObligatorio`: el chat siempre pregunta el tipo de evento; el formulario corto de la web no.
  */
-export function validate(input) {
+export function validate(input, { eventoObligatorio = true } = {}) {
   const src = input && typeof input === 'object' ? input : {};
   const errors = {};
 
@@ -43,7 +44,7 @@ export function validate(input) {
 
   const rawEvento = line(src.evento, 60);
   const evento = EVENTOS[rawEvento] || EVENTO_LABELS.find(l => l.toLowerCase() === rawEvento.toLowerCase()) || '';
-  if (!evento) errors.evento = 'Falta el tipo de evento (festival o sala, evento de empresa, fiesta privada, tardeo u otro).';
+  if (!evento && eventoObligatorio) errors.evento = 'Falta el tipo de evento (festival o sala, evento de empresa, fiesta privada, tardeo u otro).';
 
   const email = blankIfEmpty(line(src.email, 254)).toLowerCase();
   if (email && !EMAIL_RE.test(email)) errors.email = 'El correo no parece válido: debe tener la forma nombre@dominio.com.';
@@ -74,15 +75,14 @@ const esc = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<'
  * `origen`: 'chat' o 'formulario'. `conversacion`: [{ quien: 'Cliente' | 'Asistente', texto }] (solo en el chat).
  */
 export function composeEmail(data, { origen = 'formulario', conversacion = [] } = {}) {
-  const rows = [
-    ['Nombre', data.nombre],
-    ['Tipo de evento', data.evento],
-    ['Fecha', data.fecha || 'Sin concretar'],
-    ['Lugar', data.lugar || 'Sin concretar'],
-    ['Correo', data.email || 'No lo ha dejado'],
-    ['Teléfono', data.telefono || 'No lo ha dejado'],
-  ];
-  if (data.detalles) rows.push(['Detalles', data.detalles]);
+  // Solo se lista lo que la persona ha dado: con el formulario corto y el chat, lo normal es nombre, contacto y mensaje
+  const rows = [['Nombre', data.nombre]];
+  if (data.email) rows.push(['Correo', data.email]);
+  if (data.telefono) rows.push(['Teléfono', data.telefono]);
+  if (data.evento) rows.push(['Tipo de evento', data.evento]);
+  if (data.fecha) rows.push(['Fecha', data.fecha]);
+  if (data.lugar) rows.push(['Lugar', data.lugar]);
+  if (data.detalles) rows.push(['Mensaje', data.detalles]);
 
   const subject = line(['Solicitud de contratación', data.evento, data.fecha, data.lugar].filter(Boolean).join(' · '), 160);
   const via = origen === 'chat' ? 'el chat de la web' : 'el formulario de la web';

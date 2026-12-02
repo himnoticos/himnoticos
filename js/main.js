@@ -870,7 +870,6 @@
     const form = $('.chat__form', panel);
     const input = $('.chat__input', panel);
     const sendBtn = $('.chat__send', panel);
-    const quick = $('.chat__quick', panel);
     const again = $('.chat__again', panel);
     const closeBtn = $('.chat__close', panel);
     const fabText = $('[data-fab-text]', fab);
@@ -881,7 +880,8 @@
 
     const KEY = 'himnoticos-chat';
     const MAX = 1000;
-    const HELLO = '¡Buenas! Soy el asistente de contratación de Los Himnóticos. Cuéntame qué tienes entre manos (qué evento, cuándo y dónde) y le paso tu solicitud a la banda.';
+    // El saludo no gasta IA. La idea: la banda prefiere hablar con la gente, así que el asistente solo toma nota
+    const HELLO = '¡Buenas! Soy el asistente de Los Himnóticos. Te aviso: la banda odia los bots y prefiere hablar con personas, así que yo solo tomo nota. Déjame tu nombre, un teléfono o un correo y lo que quieras contarles, y te contactan ellos.';
     const OFFLINE = 'No he podido conectar con el chat. Comprueba tu conexión y vuelve a enviarlo; si sigue igual, tienes el formulario un poco más abajo.';
     const RESTARTED = 'La conversación se había reiniciado por inactividad: puede que te vuelva a preguntar algún dato.';
     const WHO = { user: 'Tú: ', bot: 'Asistente: ', note: '' };
@@ -931,7 +931,6 @@
 
     function refresh() {
       const started = state.messages.some(m => m.who === 'user');
-      quick.hidden = started || state.done;
       form.hidden = state.done;
       again.hidden = !state.done;
       sendBtn.disabled = busy || !input.value.trim();
@@ -1083,10 +1082,6 @@
       if (form.requestSubmit) form.requestSubmit();
       else form.dispatchEvent(new Event('submit', { cancelable: true }));
     });
-    quick.addEventListener('click', e => {
-      const b = e.target.closest('[data-say]');
-      if (b) send(b.dataset.say);
-    });
     again.addEventListener('click', () => {
       state = { sessionId: '', messages: [], done: false, sent: false };
       save();
@@ -1137,11 +1132,11 @@
      ------------------------------------------------------------------ */
   function initRows() {
     const form = $('#booking');
-    if (!form) return;
-    $$('.row[data-event]').forEach(a => {
+    if (!form || !form.elements.evento) return;
+    // El formulario no pregunta el tipo de evento: si se llega desde una fila, se anota solo
+    $$('.row__ask[data-event]').forEach(a => {
       a.addEventListener('click', () => {
         form.elements.evento.value = a.dataset.event;
-        form.elements.evento.dispatchEvent(new Event('input', { bubbles: true }));
         const first = form.elements.nombre;
         if (first) setTimeout(() => first.focus({ preventScroll: true }), 900);
       });
@@ -1159,20 +1154,9 @@
     const btn = $('button[type="submit"]', form);
     const say = (msg, state) => { status.textContent = msg; status.dataset.state = state || ''; };
 
-    // Fecha mínima: hoy (en hora local). Sin rellenar se marca para mostrarla atenuada, como los demás huecos.
-    const date = form.elements.fecha;
-    if (date) {
-      const d = new Date();
-      date.min = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-      const empty = () => date.toggleAttribute('data-empty', !date.value);
-      date.addEventListener('input', empty);
-      date.addEventListener('change', empty);
-      empty();
-    }
-
     // Los huecos crecen con el texto donde el navegador no lo hace solo
     if (!(window.CSS && CSS.supports('field-sizing', 'content'))) {
-      $$('.blank input:not([type="date"])', form).forEach(inp => {
+      $$('.blank input', form).forEach(inp => {
         const base = inp.placeholder.length + 1;
         const size = () => { inp.style.width = Math.max(base, inp.value.length + 1) + 'ch'; };
         inp.addEventListener('input', size);
@@ -1181,20 +1165,22 @@
     }
 
     /* Validación: el aviso sale junto al campo que falla y dice qué le pasa a ese campo.
-       Para el contacto basta un correo o un teléfono (sin este script, el HTML sigue exigiendo el correo). */
-    const mail = form.elements.email, tel = form.elements.telefono;
-    const fields = [form.elements.nombre, form.elements.evento, date, mail, form.elements.privacidad].filter(Boolean);
-    mail.required = false;
+       El contacto es un solo hueco que admite un teléfono o un correo. */
+    const contact = form.elements.contacto;
+    const fields = [form.elements.nombre, contact, form.elements.privacidad].filter(Boolean);
+    const EMAIL = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
     const checkContact = () => {
-      const hasTel = tel.value.replace(/\D/g, '').length >= 6;
-      mail.setCustomValidity(mail.value.trim() || hasTel ? '' : 'Déjanos un correo o un teléfono para responderte.');
+      const v = contact.value.trim();
+      const digits = v.replace(/\D/g, '').length;
+      let msg = '';
+      if (!v) msg = 'Déjanos un teléfono o un correo para responderte.';
+      else if (v.includes('@')) { if (!EMAIL.test(v)) msg = 'Ese correo no parece válido. Revísalo.'; }
+      else if (!/^\+?[\d\s().-]+$/.test(v) || digits < 6 || digits > 15) msg = 'Ese teléfono no parece válido. Revísalo o déjanos un correo.';
+      contact.setCustomValidity(msg);
     };
     const why = el => {
-      const v = el.validity;
-      if (el === mail) return v.customError ? el.validationMessage : 'Ese correo no parece válido. Revísalo.';
+      if (el === contact) return el.validationMessage;
       if (el.name === 'nombre') return 'Nos falta tu nombre.';
-      if (el.name === 'evento') return 'Elige el tipo de evento.';
-      if (el.name === 'fecha') return v.rangeUnderflow ? 'Esa fecha ya ha pasado.' : 'Esa fecha no es válida.';
       if (el.name === 'privacidad') return 'Antes de enviar, acepta la política de privacidad.';
       return el.validationMessage;
     };
