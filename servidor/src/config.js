@@ -35,7 +35,8 @@ export function loadConfig(env = process.env) {
     siteUrl: env.WEB_URL || 'https://himnoticos.github.io/himnoticos/',
 
     // Desde qué webs se puede llamar al servidor (separadas por comas, sin barra final)
-    origins: origins.length ? origins : ['https://himnoticos.github.io'],
+    // (la dirección anterior de la web se sigue admitiendo mientras dura la mudanza a la cuenta de la banda)
+    origins: origins.length ? origins : ['https://himnoticos.github.io', 'https://himnoticos.github.io'],
     // En local y en simulacro se admite además cualquier http://localhost o http://127.0.0.1
     allowLocalhost: simulacro || env.PERMITIR_LOCALHOST === '1',
 
