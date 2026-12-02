@@ -339,22 +339,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 @keyframes live { 50% { transform: translate(1px, -1px); } }
 
-/* «Jaleo Band» va en el hueco que deja el logo abajo a la derecha, paralelo a su línea base */
-.hero__tag {
-  position: absolute; right: 3%; top: 42%; z-index: 2;
-  padding: .08em .5em .16em;
-  font-size: clamp(.9rem, 2.6vw, 2.7rem); line-height: 1;
-  background: var(--orange); color: var(--bg);
-  box-shadow: .12em .12em 0 var(--bg);
-  transform-origin: 100% 0;
-  transform: rotate(-12.3deg);
-}
-.js-ready .hero__tag { transform: rotate(-12.3deg) scale(0); }
-.js-ready.is-in .hero__tag {
-  transform: rotate(-12.3deg);
-  transition: transform .6s cubic-bezier(.3, 1.6, .5, 1) 1.15s;
-}
-
 .hero__foot {
   display: flex; justify-content: space-between; align-items: flex-end; gap: 2rem;
   margin-top: clamp(1.8rem, 3.2vw, 3.4rem);
@@ -392,7 +376,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .no-intro .loader { display: none; }
 .no-intro.is-in [data-in] { transition-delay: calc(var(--d, 0s) * .3); }
 .no-intro.is-in .top { animation-delay: .1s; }
-.no-intro.is-in .hero__tag { transition-delay: .45s; }
 .no-intro.is-in .hero__logo { transition-delay: .05s; }
 
 /* ---------- Cintas ---------- */

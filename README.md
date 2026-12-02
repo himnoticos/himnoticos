@@ -94,7 +94,7 @@ En el panel del píxel de Meta conviene dejar desactivada la «coincidencia avan
 
 ## Logo
 
-El logo de la cabecera y el del título del hero es el de la banda (tipografía Markind, de Say Studio), vectorizado a partir de su arte original. Está incrustado una sola vez como símbolo SVG `logo-word` al principio de `index.html` y de `legal.html`, y toma el color del texto. La electricidad que salta del logo del hero al pasar el ratón se calcula a partir de ese mismo trazado, así que si se sustituye el logo sigue funcionando.
+El logo de la cabecera y el del título del hero es el de la banda (tipografía Markind, de Say Studio), vectorizado a partir de su arte original. Está incrustado una sola vez como símbolo SVG `logo-word` al principio de `index.html` y de `legal.html`, y toma el color del texto. El logotipo completo lleva debajo «Jaleo Band»: esas letras son otro símbolo, `logo-jaleo`, con las mismas coordenadas, que se superpone al nombre en el hero, en el dossier y en la imagen para compartir; en la cabecera no se usa porque a ese tamaño no se leería. La electricidad que salta del logo del hero al pasar el ratón se calcula a partir de ese mismo trazado, así que si se sustituye el logo sigue funcionando.
 
 La misma tipografía se usa en los titulares (ver «Tipografía»).
 
