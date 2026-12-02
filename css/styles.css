@@ -461,6 +461,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .member__photo img {
   display: block; width: 100%; height: 100%;
   object-fit: cover; object-position: var(--pos, 50% 20%);
+  scale: var(--zoom, 1); transform-origin: var(--origin, 50% 50%);   /* --zoom y --origin: acercar una foto donde la persona sale lejos */
   filter: grayscale(1) contrast(1.15) brightness(var(--bw, .95));   /* --bw: brillo en blanco y negro, por foto (las de luces rojas quedan oscuras) */
   transform: scale(1.02);
   transition: filter .6s var(--ease), transform 1.1s var(--ease);
