@@ -2,6 +2,7 @@
 // y redacción del correo que recibe la banda.
 
 export const EVENTOS = {
+  boda: 'Boda',
   festival_o_sala: 'Festival o sala',
   evento_de_empresa: 'Evento de empresa',
   fiesta_privada: 'Fiesta privada',

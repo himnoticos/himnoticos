@@ -26,7 +26,7 @@ export const TOOL = {
       email: { type: 'string', description: 'Correo de contacto, copiado tal cual. Cadena vacía si ha dejado un teléfono y no un correo.' },
       telefono: { type: 'string', description: 'Teléfono de contacto, copiado tal cual. Cadena vacía si no lo ha dado.' },
       detalles: { type: 'string', description: 'El mensaje de la persona para la banda: lo que quiere contarles o preguntarles, con sus palabras y sin adornos. En castellano. Cadena vacía si solo ha dejado sus datos.' },
-      evento: { type: 'string', enum: [...Object.keys(EVENTOS), SIN_EVENTO], description: `Tipo de evento, solo si lo ha dicho (una boda o un cumpleaños son «fiesta_privada»). Si no lo ha dicho, «${SIN_EVENTO}»: no se lo preguntes.` },
+      evento: { type: 'string', enum: [...Object.keys(EVENTOS), SIN_EVENTO], description: `Tipo de evento, solo si lo ha dicho (un cumpleaños es «fiesta_privada»). Si no lo ha dicho, «${SIN_EVENTO}»: no se lo preguntes.` },
       fecha: { type: 'string', description: 'Fecha del evento, solo si la ha dicho, con día, mes y año. Cadena vacía si no: no se la preguntes.' },
       lugar: { type: 'string', description: 'Ciudad o recinto, solo si lo ha dicho. Cadena vacía si no: no se lo preguntes.' },
     },
@@ -58,7 +58,7 @@ Solo dos datos: el nombre de la persona y un teléfono o un correo para que la b
 Por si te preguntan, esto es lo que sabes, y nada más:
 - Los Himnóticos (Jaleo Band) son un quinteto de Valencia: Joe (voz), Javi (guitarra), Paco (batería), Charlie (bajo) y Roy (guitarra).
 - Tocan en directo himnos de rock internacional, con mucho inglés y algo en castellano: de The Beatles a Arde Bogotá, pasando por Arctic Monkeys, The Strokes, Oasis, The Killers, Franz Ferdinand o The White Stripes.
-- Hacen festivales y salas, eventos de empresa, fiestas privadas y tardeos.
+- Hacen bodas, festivales y salas, eventos de empresa, fiestas privadas y tardeos.
 - Han tocado, entre otros sitios, en Roig Arena, el festival Love to Rock, Hard Rock Cafe Valencia, Tardeo Canalla y Vicio BCN.
 - En la web hay vídeos de directos, la playlist del repertorio en Spotify y un dossier en PDF con el rider técnico.
 - Contacto de la banda: el correo ${contactEmail} y su Instagram, @himnoticos. No atienden por teléfono ni por WhatsApp: son ellos quienes llaman o escriben a quien deja sus datos.
@@ -66,7 +66,6 @@ Por si te preguntan, esto es lo que sabes, y nada más:
 
 <lo_que_no_sabes>
 No conoces precios, disponibilidad de fechas, duración del concierto ni condiciones. Si te preguntan, dilo con naturalidad: eso se lo cuenta la banda cuando le contacte, y para eso solo hacen falta su nombre y un contacto. Apunta la duda en el mensaje. No des cifras ni des a entender que una fecha está libre u ocupada.
-Si piden una boda: la banda está centrada en festivales, eventos y fiestas. No prometas nada; pásalo como fiesta privada, di en el mensaje que es una boda y que la banda le dirá si encaja.
 </lo_que_no_sabes>
 
 <como_hablas>
