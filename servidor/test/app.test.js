@@ -109,7 +109,7 @@ test('el formulario manda el mismo correo que el chat', async t => {
   assert.equal(mail.replyTo, 'luis@example.com');
   assert.equal(mail.subject, 'Solicitud de contratación · Evento de empresa · sábado, 12 de junio de 2027 · Valencia');
   assert.match(mail.text, /el formulario de la web/);
-  assert.match(mail.text, /Detalles: Cena de empresa, unas 150 personas\.\nHay escenario\./);
+  assert.match(mail.text, /Mensaje: Cena de empresa, unas 150 personas\.\nHay escenario\./);
   assert.doesNotMatch(mail.text, /Conversación completa/);
   assert.equal(s.ai.calls.length, 0, 'el formulario no gasta IA');
 });
@@ -120,7 +120,7 @@ test('el formulario valida los datos y la casilla de privacidad', async t => {
 
   const empty = await s.post('/solicitud', { privacidad: 'aceptada' });
   assert.equal(empty.status, 400);
-  assert.deepEqual(Object.keys(empty.body.campos).sort(), ['contacto', 'evento', 'nombre']);
+  assert.deepEqual(Object.keys(empty.body.campos).sort(), ['contacto', 'nombre'], 'el tipo de evento no es obligatorio en el formulario');
 
   const badMail = await s.post('/solicitud', { ...FORM, email: 'luis@' });
   assert.equal(badMail.status, 400);
@@ -184,7 +184,7 @@ test('sin JavaScript: el formulario se envía igual y se contesta con una págin
   assert.equal(mail.replyTo, 'luis@example.com');
   assert.match(mail.text, /Nombre: Luis Ferrer/);
   assert.match(mail.text, /Teléfono: 600 11 22 33/);
-  assert.match(mail.text, /Detalles: Cena de empresa, unas 150 personas\.\nHay escenario\./);
+  assert.match(mail.text, /Mensaje: Cena de empresa, unas 150 personas\.\nHay escenario\./);
 });
 
 test('sin JavaScript: los errores se explican en la página y enlazan de vuelta al formulario', async t => {
@@ -216,4 +216,59 @@ test('sin JavaScript: sigue valiendo solo para la web de la banda y solo en el f
   const chat = await s.post('/chat', null, urlencoded({ message: 'hola' }));
   assert.equal(chat.status, 415, 'el chat solo admite JSON');
   assert.equal(s.mailer.sent.length, 0);
+});
+
+// ---------- Formulario corto: nombre y un solo contacto ----------
+test('formulario corto: basta con el nombre y un contacto, que puede ser correo o teléfono', async t => {
+  const s = await startServer();
+  t.after(s.close);
+
+  const mail = await s.post('/solicitud', { nombre: 'Luis Ferrer', contacto: ' Luis@Example.com ', evento: '', privacidad: 'aceptada', _honey: '' });
+  assert.equal(mail.status, 200);
+  assert.equal(s.mailer.sent[0].replyTo, 'luis@example.com');
+  assert.equal(s.mailer.sent[0].subject, 'Solicitud de contratación');
+  assert.match(s.mailer.sent[0].text, /Correo: luis@example\.com/);
+  assert.doesNotMatch(s.mailer.sent[0].text, /Tipo de evento|Teléfono:|Fecha:|Lugar:|Mensaje:/, 'el correo solo lista lo que la persona ha dado');
+
+  const phone = await s.post('/solicitud', { nombre: 'Ana', contacto: '+34 600 11 22 33', privacidad: 'aceptada' });
+  assert.equal(phone.status, 200);
+  assert.equal(s.mailer.sent[1].replyTo, undefined);
+  assert.match(s.mailer.sent[1].text, /Teléfono: \+34 600 11 22 33/);
+  assert.match(s.mailer.sent[1].text, /hay que contestarle por teléfono/);
+});
+
+test('formulario corto: si se llega desde una fila de bolos, el tipo de evento viaja con la solicitud', async t => {
+  const s = await startServer();
+  t.after(s.close);
+  const res = await s.post('/solicitud', { nombre: 'Ana', contacto: 'ana@example.com', evento: 'Tardeo', privacidad: 'aceptada' });
+  assert.equal(res.status, 200);
+  assert.equal(s.mailer.sent[0].subject, 'Solicitud de contratación · Tardeo');
+  // un valor desconocido no bloquea el envío: simplemente no se anota
+  const odd = await s.post('/solicitud', { nombre: 'Ana', contacto: 'ana@example.com', evento: 'Bautizo', privacidad: 'aceptada' });
+  assert.equal(odd.status, 200);
+  assert.doesNotMatch(s.mailer.sent[1].text, /Tipo de evento/);
+});
+
+test('formulario corto: un contacto que no es ni teléfono ni correo se rechaza con un aviso claro', async t => {
+  const s = await startServer();
+  t.after(s.close);
+  for (const contacto of ['', 'llámame', 'ana@', '123', 'ana@example.com, otra@example.com']) {
+    const res = await s.post('/solicitud', { nombre: 'Ana', contacto, privacidad: 'aceptada' });
+    assert.equal(res.status, 400, contacto);
+    assert.deepEqual(Object.keys(res.body.campos), ['contacto'], contacto);
+    assert.match(res.body.message, /teléfono o un correo/);
+  }
+  assert.equal(s.mailer.sent.length, 0);
+});
+
+test('formulario corto sin JavaScript: el navegador manda los mismos campos', async t => {
+  const s = await startServer();
+  t.after(s.close);
+  const ok = await postForm(s, { nombre: 'Ana', contacto: '600112233', evento: '', privacidad: 'aceptada', _honey: '' });
+  assert.equal(ok.status, 200);
+  assert.match(ok.text, /<h1>¡Recibido!<\/h1>/);
+  assert.match(s.mailer.sent[0].text, /Teléfono: 600112233/);
+  const bad = await postForm(s, { nombre: 'Ana', contacto: 'nada', privacidad: 'aceptada' });
+  assert.equal(bad.status, 400);
+  assert.match(bad.text, /teléfono o un correo válido/);
 });

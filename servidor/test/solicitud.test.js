@@ -20,7 +20,12 @@ test('el tipo de evento vale con la clave del chat o con el texto del formulario
     assert.equal(validate({ ...BASE, evento: label }).data.evento, label);
   }
   assert.equal(validate({ ...BASE, evento: 'bautizo' }).ok, false);
-  assert.deepEqual(TOOL.input_schema.properties.evento.enum, Object.keys(EVENTOS));
+  // el formulario corto no lo pide: sin tipo de evento, o con uno desconocido, la solicitud vale igual
+  assert.equal(validate({ ...BASE, evento: '' }, { eventoObligatorio: false }).data.evento, '');
+  assert.equal(validate({ ...BASE, evento: 'bautizo' }, { eventoObligatorio: false }).ok, true);
+  assert.equal(validate({ ...BASE, evento: '' }).ok, false, 'en el chat sigue siendo obligatorio');
+  assert.deepEqual(TOOL.input_schema.properties.evento.enum, [...Object.keys(EVENTOS), 'sin_concretar']);
+  assert.equal(validate({ ...BASE, evento: 'sin_concretar' }, { eventoObligatorio: false }).data.evento, '');
 });
 
 test('rechaza correos y teléfonos imposibles', () => {
@@ -68,7 +73,8 @@ test('el correo indica cómo contestar', () => {
   const withMail = composeEmail(validate(BASE).data);
   assert.equal(withMail.replyTo, 'marta@example.com');
   assert.match(withMail.text, /basta con responder a este correo/);
-  assert.match(withMail.text, /Fecha: Sin concretar/);
+  assert.doesNotMatch(withMail.text, /Fecha:|Lugar:|Teléfono:|Mensaje:/, 'solo se lista lo que hay');
+  assert.match(withMail.text, /Tipo de evento: Tardeo/);
 
   const phone = composeEmail(validate({ ...BASE, email: '', telefono: '600112233' }).data);
   assert.equal(phone.replyTo, undefined);

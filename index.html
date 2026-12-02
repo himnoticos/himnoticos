@@ -49,7 +49,7 @@
       { "@type": "OrganizationRole", "roleName": "Guitarra", "member": { "@type": "Person", "name": "Javi" } },
       { "@type": "OrganizationRole", "roleName": "Batería", "member": { "@type": "Person", "name": "Paco" } },
       { "@type": "OrganizationRole", "roleName": "Bajo", "member": { "@type": "Person", "name": "Charlie" } },
-      { "@type": "OrganizationRole", "roleName": "Guitarra", "member": { "@type": "Person", "name": "Roi" } }
+      { "@type": "OrganizationRole", "roleName": "Guitarra", "member": { "@type": "Person", "name": "Roy" } }
     ],
     "sameAs": ["https://www.instagram.com/himnoticos"]
   }
@@ -119,7 +119,7 @@
 
       <div class="hero__meta" data-in style="--d:.9s">
         <span>Rock en directo</span>
-        <span>Desde Valencia a donde haga falta un jaleo</span>
+        <span>Desde Valencia a donde haga falta</span>
       </div>
 
       <h1 class="hero__title">
@@ -327,8 +327,8 @@
         </li>
         <li class="member" style="--i:4">
           <figure>
-            <div class="member__photo"><img src="assets/img/banda/roi.webp" width="717" height="1004" alt="Roi tocando la guitarra bajo los focos" loading="lazy" decoding="async" style="--pos:50% 50%;--bw:1.2"></div>
-            <figcaption><span class="member__name goth">Roi</span><span class="member__role">Guitarra</span></figcaption>
+            <div class="member__photo"><img src="assets/img/banda/roi.webp" width="717" height="1004" alt="Roy tocando la guitarra bajo los focos" loading="lazy" decoding="async" style="--pos:50% 50%;--bw:1.2"></div>
+            <figcaption><span class="member__name goth">Roy</span><span class="member__role">Guitarra</span></figcaption>
           </figure>
         </li>
       </ul>
@@ -340,38 +340,71 @@
         <p class="label" data-reveal><b>05</b> Bolos</p>
         <h2 class="h-xl" data-reveal>Tú di dónde. <em class="goth">Nosotros vamos.</em></h2>
       </header>
+      <!-- Cada fila es un desplegable: se ven el título y «Lo quiero»; al pulsar cualquiera de los dos se abren su texto y el enlace al formulario -->
       <ul class="formats__list">
         <li data-reveal>
-          <a class="row" href="#contratacion" data-event="Festival o sala">
-            <span class="row__n">01</span>
-            <span class="row__t">Festivales y salas</span>
-            <span class="row__d">Nacimos para esto. Amplificadores calientes, primeras filas y estribillos que se escuchan desde la barra.</span>
-            <span class="row__go">Lo quiero <svg class="i" aria-hidden="true"><use href="#i-bolt"/></svg></span>
-          </a>
+          <details class="row" name="bolos">
+            <summary class="row__head">
+              <span class="row__n">01</span>
+              <span class="row__main">
+                <span class="row__t">Festivales y salas</span>
+                <span class="row__go">Lo quiero <svg class="i" aria-hidden="true"><use href="#i-bolt"/></svg></span>
+              </span>
+              <span class="row__more" aria-hidden="true"></span>
+            </summary>
+            <div class="row__body">
+              <p class="row__d">Nacimos para esto. Amplificadores calientes, primeras filas y estribillos que se escuchan desde la barra.</p>
+              <a class="link row__ask" href="#contratacion" data-event="Festival o sala">Pedir fecha <svg class="i" aria-hidden="true"><use href="#i-bolt"/></svg></a>
+            </div>
+          </details>
         </li>
         <li data-reveal>
-          <a class="row" href="#contratacion" data-event="Evento de empresa">
-            <span class="row__n">02</span>
-            <span class="row__t">Eventos de empresa</span>
-            <span class="row__d">La única reunión del año en la que tu jefe acaba dando palmas.</span>
-            <span class="row__go">Lo quiero <svg class="i" aria-hidden="true"><use href="#i-bolt"/></svg></span>
-          </a>
+          <details class="row" name="bolos">
+            <summary class="row__head">
+              <span class="row__n">02</span>
+              <span class="row__main">
+                <span class="row__t">Eventos de empresa</span>
+                <span class="row__go">Lo quiero <svg class="i" aria-hidden="true"><use href="#i-bolt"/></svg></span>
+              </span>
+              <span class="row__more" aria-hidden="true"></span>
+            </summary>
+            <div class="row__body">
+              <p class="row__d">La única reunión del año en la que tu jefe acaba dando palmas.</p>
+              <a class="link row__ask" href="#contratacion" data-event="Evento de empresa">Pedir fecha <svg class="i" aria-hidden="true"><use href="#i-bolt"/></svg></a>
+            </div>
+          </details>
         </li>
         <li data-reveal>
-          <a class="row" href="#contratacion" data-event="Fiesta privada">
-            <span class="row__n">03</span>
-            <span class="row__t">Fiestas privadas</span>
-            <span class="row__d">Casarse, divorciarse o tener un sábado libre y ganas de montarla. Cualquier excusa es buena.</span>
-            <span class="row__go">Lo quiero <svg class="i" aria-hidden="true"><use href="#i-bolt"/></svg></span>
-          </a>
+          <details class="row" name="bolos">
+            <summary class="row__head">
+              <span class="row__n">03</span>
+              <span class="row__main">
+                <span class="row__t">Fiestas privadas</span>
+                <span class="row__go">Lo quiero <svg class="i" aria-hidden="true"><use href="#i-bolt"/></svg></span>
+              </span>
+              <span class="row__more" aria-hidden="true"></span>
+            </summary>
+            <div class="row__body">
+              <p class="row__d">Casarse, divorciarse o tener un sábado libre y ganas de montarla. Cualquier excusa es buena.</p>
+              <a class="link row__ask" href="#contratacion" data-event="Fiesta privada">Pedir fecha <svg class="i" aria-hidden="true"><use href="#i-bolt"/></svg></a>
+            </div>
+          </details>
         </li>
         <li data-reveal>
-          <a class="row" href="#contratacion" data-event="Tardeo">
-            <span class="row__n">04</span>
-            <span class="row__t">Tardeos</span>
-            <span class="row__d">Empezar de día. Lo de acabar de día ya es otro tema.</span>
-            <span class="row__go">Lo quiero <svg class="i" aria-hidden="true"><use href="#i-bolt"/></svg></span>
-          </a>
+          <details class="row" name="bolos">
+            <summary class="row__head">
+              <span class="row__n">04</span>
+              <span class="row__main">
+                <span class="row__t">Tardeos</span>
+                <span class="row__go">Lo quiero <svg class="i" aria-hidden="true"><use href="#i-bolt"/></svg></span>
+              </span>
+              <span class="row__more" aria-hidden="true"></span>
+            </summary>
+            <div class="row__body">
+              <p class="row__d">Empezar de día. Lo de acabar de día ya es otro tema.</p>
+              <a class="link row__ask" href="#contratacion" data-event="Tardeo">Pedir fecha <svg class="i" aria-hidden="true"><use href="#i-bolt"/></svg></a>
+            </div>
+          </details>
         </li>
       </ul>
 
@@ -429,36 +462,13 @@
         <form class="booking" id="booking" data-clarity-mask="True" action="https://himnoticos-production.up.railway.app/solicitud" method="POST" data-reveal>
           <p class="booking__line">
             Hola, soy
-            <label class="blank"><span class="sr-only">Tu nombre</span><input type="text" name="nombre" placeholder="tu nombre" autocomplete="name" required></label>
-            y quiero a <strong>Los Himnóticos</strong> en
-            <label class="blank blank--select"><span class="sr-only">Tipo de evento</span>
-              <select name="evento" required>
-                <option value="" selected disabled hidden>tipo de evento</option>
-                <option value="Festival o sala">mi festival o sala</option>
-                <option value="Evento de empresa">mi evento de empresa</option>
-                <option value="Fiesta privada">mi fiesta privada</option>
-                <option value="Tardeo">mi tardeo</option>
-                <option value="Otro">otro sarao</option>
-              </select>
-            </label>
-            el
-            <label class="blank blank--date"><span class="sr-only">Fecha del evento</span><input type="date" name="fecha"></label>
-            en
-            <label class="blank"><span class="sr-only">Ciudad o lugar</span><input type="text" name="lugar" placeholder="ciudad o lugar" autocomplete="address-level2"></label><span class="dot">.</span>
+            <label class="blank"><span class="sr-only">Tu nombre</span><input type="text" name="nombre" placeholder="tu nombre" autocomplete="name" required></label><span class="dot">.</span>
+            Contactadme en
+            <label class="blank"><span class="sr-only">Tu teléfono o tu correo</span><input type="text" name="contacto" placeholder="tu teléfono o correo" inputmode="email" autocapitalize="off" spellcheck="false" required></label><span class="dot">.</span>
           </p>
-          <p class="booking__line">
-            Escribidme a
-            <label class="blank"><span class="sr-only">Tu correo electrónico</span><input type="email" name="email" placeholder="tu correo" autocomplete="email" required></label>
-            o llamadme al
-            <label class="blank"><span class="sr-only">Tu teléfono</span><input type="tel" name="telefono" placeholder="tu teléfono" autocomplete="tel"></label><span class="dot">.</span>
-          </p>
-          <p class="booking__hint">Nos basta con tu nombre, el tipo de evento y un correo o un teléfono. La fecha y el lugar, si ya los sabes.</p>
 
-          <label class="booking__more">
-            <span class="booking__more-label">¿Algo más? Horario, invitados, si hay escenario… <small>(opcional)</small></span>
-            <textarea name="mensaje" rows="3"></textarea>
-          </label>
-
+          <!-- Tipo de evento: no se pregunta; lo rellena el script si se llega desde una fila de «Bolos» -->
+          <input type="hidden" name="evento" value="">
           <input class="hp" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
 
           <label class="consent">
@@ -468,10 +478,10 @@
 
           <div class="booking__send">
             <button class="btn btn--xl" type="submit" data-magnetic>
-              <span class="btn__label">Pedir fecha y presupuesto</span>
+              <span class="btn__label">Enviar</span>
               <svg class="i" aria-hidden="true"><use href="#i-bolt"/></svg>
             </button>
-            <p class="booking__legal">Te respondemos con disponibilidad y presupuesto. Tus datos, solo para eso.</p>
+            <p class="booking__legal">La banda te contacta con disponibilidad y presupuesto. Tus datos, solo para eso.</p>
           </div>
           <p class="booking__status" role="status" aria-live="polite"></p>
         </form>
@@ -495,8 +505,8 @@
     </div>
   </footer>
 
-  <!-- Chat de contratación. Un asistente con IA recoge los datos charlando y le manda la solicitud a la banda
-       por correo, para que nadie tenga que rellenar el formulario. La conversación pasa por el servidor de la
+  <!-- Chat de contratación. La banda prefiere hablar con la gente, así que el asistente con IA solo toma nota
+       (nombre, un contacto y el mensaje) y se lo manda a la banda por correo para que contacten ellos. La conversación pasa por el servidor de la
        carpeta servidor/ (su dirección va en data-api). Sin JavaScript no se muestra: queda el formulario. -->
   <button class="fab" type="button" aria-expanded="false" aria-controls="chat">
     <span class="fab__label" aria-hidden="true">¿Hablamos?</span>
@@ -508,22 +518,16 @@
   <section class="chat" id="chat" data-clarity-mask="True" role="dialog" aria-label="Chat de contratación" tabindex="-1" data-api="https://himnoticos-production.up.railway.app" hidden>
     <header class="chat__head">
       <svg class="chat__bolt" aria-hidden="true"><use href="#logo-bolt-mini"/></svg>
-      <p class="chat__title">Contratación <small>Asistente con IA · contesta al momento</small></p>
+      <p class="chat__title">Contratación <small>Asistente con IA · solo toma nota</small></p>
       <button class="chat__close" type="button" aria-label="Cerrar el chat">×</button>
     </header>
     <div class="chat__log" role="log" aria-live="polite" aria-label="Conversación" tabindex="0"></div>
-    <div class="chat__quick" hidden>
-      <button type="button" data-say="Quiero a la banda para un festival o una sala.">Festival o sala</button>
-      <button type="button" data-say="Quiero a la banda para un evento de empresa.">Evento de empresa</button>
-      <button type="button" data-say="Quiero a la banda para una fiesta privada.">Fiesta privada</button>
-      <button type="button" data-say="Quiero a la banda para un tardeo.">Tardeo</button>
-    </div>
     <form class="chat__form" novalidate>
       <label class="sr-only" for="chat-input">Tu mensaje</label>
-      <textarea class="chat__input" id="chat-input" rows="1" maxlength="1000" placeholder="Escribe aquí…" enterkeyhint="send" autocomplete="off"></textarea>
+      <textarea class="chat__input" id="chat-input" rows="1" maxlength="1000" placeholder="Nombre, contacto y mensaje…" enterkeyhint="send" autocomplete="off"></textarea>
       <button class="chat__send" type="submit" aria-label="Enviar mensaje" disabled><svg class="i" aria-hidden="true"><use href="#i-bolt"/></svg></button>
     </form>
-    <button class="chat__again" type="button" hidden>Empezar otra solicitud</button>
+    <button class="chat__again" type="button" hidden>Enviar otro mensaje</button>
     <p class="chat__legal">Hablas con un asistente de inteligencia artificial. Tus datos se usan solo para responder a tu solicitud. <a href="legal.html#privacidad" target="_blank" rel="noopener">Privacidad</a>.</p>
   </section>
 
