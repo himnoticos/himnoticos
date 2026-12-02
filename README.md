@@ -127,7 +127,7 @@ Como contacto figuran el correo y el Instagram de la banda, los mismos de la web
 
 ### 1. Textos legales
 
-`legal.html` es un borrador. Lo que falta está resaltado entre corchetes: titular, NIF, domicilio, fecha y cuatro puntos que debe revisar alguien con criterio legal (jurisdicción, licencia web de la tipografía Markind, garantías de los proveedores que tratan datos —Railway, Anthropic, Resend, Google y GitHub— y la lista de cookies, que debe coincidir con las herramientas realmente instaladas). Al completarlo, quitar de `legal.html` la línea `<meta name="robots" content="noindex">`.
+`legal.html` ya tiene los datos del titular. Lo que falta está resaltado entre corchetes: el plazo de conservación de los datos (se proponen 12 meses) y cuatro puntos que debe revisar alguien con criterio legal (jurisdicción, licencia web de la tipografía Markind, garantías de los proveedores que tratan datos —Railway, Anthropic, Resend, Google y GitHub— y la lista de cookies, que debe coincidir con las herramientas realmente instaladas). Al completarlo, quitar de `legal.html` la línea `<meta name="robots" content="noindex">`.
 
 ### 2. Indexación en buscadores
 
