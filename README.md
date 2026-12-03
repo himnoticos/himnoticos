@@ -132,7 +132,14 @@ Como contacto figuran el correo y el Instagram de la banda, los mismos de la web
 
 ### 1. Textos legales
 
-`legal.html` ya tiene los datos del titular. Lo que falta está resaltado entre corchetes: el plazo de conservación de los datos (se proponen 12 meses) y cuatro puntos que debe revisar alguien con criterio legal (jurisdicción, licencia web de la tipografía Markind, garantías de los proveedores que tratan datos —Railway, Anthropic, Resend, Google y GitHub— y la lista de cookies, que debe coincidir con las herramientas realmente instaladas). Al completarlo, quitar de `legal.html` la línea `<meta name="robots" content="noindex">`.
+`legal.html` está completa y sin notas pendientes a la vista: datos del titular, plazo de conservación (12 meses), jurisdicción (ley española; juzgados del domicilio del consumidor y, en los demás casos, los de Valencia) y lista de cookies, que coincide con lo instalado (solo Google).
+
+Quedan dos comprobaciones de la banda, que no son texto de la página:
+
+- Que la licencia de la tipografía Markind cubra el uso en web.
+- Revisar con asesoría las garantías y el contrato de encargo de los proveedores que tratan datos (Railway, Anthropic, Resend, Google y GitHub).
+
+Si se instala otra herramienta de medición (Clarity, píxel de Meta), hay que añadirla a la sección de cookies de `legal.html`. La página sigue con `<meta name="robots" content="noindex">`; quitar esa línea al lanzar.
 
 ### 2. Indexación en buscadores
 
