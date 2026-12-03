@@ -106,7 +106,21 @@ export function createApp({ ai, mailer, config, now = Date.now, log = () => {}, 
     mailIp: createLimiter({ max: limits.mailsPerIpDay, windowMs: DAY, now }),
     mailDay: createLimiter({ max: limits.mailsPerDay, windowMs: DAY, now }),
   };
-  const onClose = store ? createSummarizer({ ai, config, limiter: limiters.chatDay, store, now, log }) : null;
+  // Cuántas fichas se han guardado desde el arranque: se enseña en /health para saber que funciona
+  const fichas = { guardadas: 0, sinResumen: 0, fallos: 0 };
+  const counted = store && {
+    async add(ficha) {
+      try {
+        await store.add(ficha);
+      } catch (error) {
+        fichas.fallos += 1;
+        throw error;
+      }
+      fichas.guardadas += 1;
+      if (ficha.sinResumen) fichas.sinResumen += 1;
+    },
+  };
+  const onClose = store ? createSummarizer({ ai, config, limiter: limiters.chatDay, store: counted, now, log }) : null;
   const chat = createChat({ ai, mailer, config, limiters, now, log, onClose });
   let lastSweep = 0;
   let mailCount = 0;
@@ -196,7 +210,7 @@ export function createApp({ ai, mailer, config, now = Date.now, log = () => {}, 
       }
 
       if (req.method === 'GET' && (path === '/health' || path === '/')) {
-        return send(res, 200, { ok: true, servicio: 'himnoticos-contratacion', ...(config.version ? { version: config.version } : {}), ...(config.simulacro ? { simulacro: true } : {}) });
+        return send(res, 200, { ok: true, servicio: 'himnoticos-contratacion', ...(config.version ? { version: config.version } : {}), ...(config.simulacro ? { simulacro: true } : {}), ...(store ? { resumenes: fichas } : {}) });
       }
 
       const isApi = path === '/chat' || path === '/solicitud';

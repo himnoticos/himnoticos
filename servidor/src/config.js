@@ -31,6 +31,11 @@ export function loadConfig(env = process.env) {
     contactEmail: env.CORREO_CONTACTO || 'himnoticos@gmail.com',
     mailFrom: env.CORREO_REMITENTE || 'Web de Los Himnóticos <onboarding@resend.dev>',
 
+    // Resúmenes de las conversaciones del chat (para el informe de la banda): carpeta donde se guardan y
+    // días que se conservan. En Railway la carpeta sale sola del volumen del servicio; sin carpeta no se guardan.
+    summaryDir: env.RESUMENES_DIR || (env.RAILWAY_VOLUME_MOUNT_PATH ? `${env.RAILWAY_VOLUME_MOUNT_PATH.replace(/\/+$/, '')}/resumenes` : ''),
+    summaryDays: int(env.RESUMENES_DIAS, 90, { min: 1, max: 730 }),
+
     // Dirección de la web: a ella vuelve quien envía el formulario sin JavaScript
     siteUrl: env.WEB_URL || 'https://www.himnoticos.com/',
 
