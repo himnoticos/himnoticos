@@ -139,7 +139,7 @@ Con Claude Haiku una conversación entera cuesta bastante menos de un céntimo. 
 | Mensajes por conversación | 24 | `LIMITE_TURNOS` |
 | Caracteres por mensaje | 1.000 | `LIMITE_CARACTERES` |
 | Correos por visitante y día | 4 | `LIMITE_CORREOS_IP_DIA` |
-| Correos al día, en total | 60 | `LIMITE_CORREOS_DIA` |
+| Correos al día, en total | 20 | `LIMITE_CORREOS_DIA` |
 
 Conviene poner además un límite de gasto mensual en la consola de Anthropic.
 
