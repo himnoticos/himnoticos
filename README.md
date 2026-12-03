@@ -139,13 +139,12 @@ Quedan dos comprobaciones de la banda, que no son texto de la página:
 - Que la licencia de la tipografía Markind cubra el uso en web.
 - Revisar con asesoría las garantías y el contrato de encargo de los proveedores que tratan datos (Railway, Anthropic, Resend, Google y GitHub).
 
-Si se instala otra herramienta de medición (Clarity, píxel de Meta), hay que añadirla a la sección de cookies de `legal.html`. La página sigue con `<meta name="robots" content="noindex">`; quitar esa línea al lanzar.
-
+Si se instala otra herramienta de medición (Clarity, píxel de Meta), hay que añadirla a la sección de cookies de `legal.html`.
 ### 2. Indexación en buscadores
 
-`index.html` lleva también `<meta name="robots" content="noindex">` para que Google no indexe la web hasta que la banda la dé por lanzada. Quitar esa línea al lanzar.
+La web ya está abierta a los buscadores: `index.html` y `legal.html` no llevan `noindex`, y `robots.txt` apunta a `sitemap.xml`.
 
-Después de quitarla, dar de alta la web en [Google Search Console](https://search.google.com/search-console) y enviar ahí la dirección de `sitemap.xml`. Poner el enlace de la web en la bio de Instagram también ayuda a que Google la encuentre.
+Falta enviar la dirección del sitemap (`https://www.himnoticos.com/sitemap.xml`) en [Google Search Console](https://search.google.com/search-console), donde la web ya está verificada. Poner el enlace de la web en la bio de Instagram también ayuda a que Google la encuentre.
 
 ### 3. Dominio propio
 
