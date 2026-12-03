@@ -177,11 +177,20 @@ export function createSummarizer({ ai, config, limiter, store, now = Date.now, l
   };
 }
 
-/** Almacén en memoria: sirve para las pruebas y para el simulacro. */
+/** Almacén en memoria, con las mismas operaciones que el de disco: sirve para las pruebas y para el simulacro. */
 export function createMemoryStore() {
   const fichas = [];
+  let estado = {};
   return {
     fichas,
     async add(ficha) { fichas.push(ficha); },
+    async list({ desde = 0, hasta = Infinity } = {}) {
+      return fichas.filter(ficha => {
+        const t = Date.parse(ficha.fecha);
+        return t >= desde && t < hasta;
+      });
+    },
+    async state() { return { ...estado }; },
+    async saveState(state) { estado = { ...state }; },
   };
 }

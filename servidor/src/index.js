@@ -53,6 +53,10 @@ server.requestTimeout = 90_000;
 // Las conversaciones caducan aunque no entre nadie más a la web
 setInterval(() => app.sweep(), 60_000).unref();
 
+// Informe semanal del chat: se mira cada diez minutos si toca enviarlo (y al arrancar, por si tocaba ya)
+app.report();
+setInterval(() => app.report(), 10 * 60_000).unref();
+
 server.listen(config.port, () => {
   log('arranque', { puerto: config.port, modelo: config.simulacro ? 'simulacro' : config.model, origenes: config.origins });
 });

@@ -8,6 +8,7 @@ const DAY = 24 * 60 * 60 * 1000;
 
 export function createFileStore({ dir, days = 90, now = Date.now }) {
   const file = path.join(dir, 'fichas.jsonl');
+  const stateFile = path.join(dir, 'estado.json');   // anotaciones del servidor: qué informe se ha enviado ya
 
   // Las operaciones van en fila, de una en una, para que dos fichas no se mezclen en el archivo
   let queue = Promise.resolve();
@@ -55,6 +56,24 @@ export function createFileStore({ dir, days = 90, now = Date.now }) {
       const t = Date.parse(ficha.fecha);
       return t >= desde && t < hasta;
     })),
+
+    /** Lo anotado hasta ahora (objeto vacío si aún no hay nada). */
+    state: () => inTurn(async () => {
+      try {
+        const data = JSON.parse(await readFile(stateFile, 'utf8'));
+        return data && typeof data === 'object' ? data : {};
+      } catch (error) {
+        if (error.code === 'ENOENT' || error instanceof SyntaxError) return {};
+        throw error;
+      }
+    }),
+
+    saveState: state => inTurn(async () => {
+      await mkdir(dir, { recursive: true });
+      const tmp = `${stateFile}.tmp`;
+      await writeFile(tmp, JSON.stringify(state));
+      await rename(tmp, stateFile);
+    }),
 
     /** Borra las fichas con más de `days` días. Devuelve cuántas ha borrado. */
     purge: () => inTurn(async () => {

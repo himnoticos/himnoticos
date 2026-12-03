@@ -40,7 +40,15 @@ En un archivo de texto, `fichas.jsonl`, con una ficha por línea, dentro de la c
 - Cuando Railway redespliega, por defecto corta el servidor en el acto y las conversaciones que estuvieran a medias se quedan sin ficha. Con la variable `RAILWAY_DEPLOYMENT_DRAINING_SECONDS=10` le da tiempo a cerrarlas y resumirlas.
 - Un servicio con volumen tiene unos segundos de corte en cada redespliegue (Railway no deja dos copias a la vez sobre el mismo disco).
 
-> Estado: el resumen y el guardado están programados y con pruebas. Falta el informe que se manda a la banda.
+### El informe semanal
+
+Los **lunes a las 9:00 (hora de Madrid)** el servidor manda un correo al buzón de destino (`CORREO_DESTINO`, el mismo de las solicitudes) con la semana anterior, de lunes a domingo: cuántas conversaciones hubo, cuántas terminaron en solicitud, de qué se habló, qué tipos de evento y la lista de resúmenes, separados en «con solicitud enviada» y «sin solicitud». El asunto es «Chat de la web · semana del 30 de noviembre al 6 de diciembre · 4 conversaciones».
+
+- Una semana sin conversaciones no manda nada.
+- No hay que configurar nada: sale solo si hay disco para los resúmenes. El servidor mira cada diez minutos si toca; si estaba parado el lunes a las 9:00, lo manda en cuanto vuelve.
+- Lo ya enviado se anota en `estado.json`, junto a las fichas, para no repetirlo aunque el servidor se reinicie. Si el correo falla, se reintenta cada hora.
+- `GET /health` enseña `"informe": { "semana", "resultado" }` con lo último que se hizo (`enviado`, `sin_conversaciones` o `fallo`; `semana` es la fecha del lunes). En el registro queda como `informe` o `informe_fallido`.
+- El texto del correo se redacta en `composeReport`, en `src/informe.js`.
 
 ## Rutas
 
@@ -146,6 +154,7 @@ src/prompt.js     instrucciones del asistente y su herramienta
 src/solicitud.js  validación de los datos y redacción del correo
 src/resumen.js    resumen sin datos personales de cada conversación del chat
 src/almacen.js    guardado en disco de esos resúmenes
+src/informe.js    informe semanal del chat que se manda a la banda
 src/correo.js     envío por Resend
 src/limites.js    topes de uso
 src/simulacro.js  IA y correo de mentira para probar
