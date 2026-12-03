@@ -6,6 +6,7 @@
 
 import { createChat } from './chat.js';
 import { mailFailureCode } from './correo.js';
+import { createReporter } from './informe.js';
 import { createLimiter } from './limites.js';
 import { createSummarizer } from './resumen.js';
 import { composeEmail, validate } from './solicitud.js';
@@ -122,6 +123,8 @@ export function createApp({ ai, mailer, config, now = Date.now, log = () => {}, 
   };
   const onClose = store ? createSummarizer({ ai, config, limiter: limiters.chatDay, store: counted, now, log }) : null;
   const chat = createChat({ ai, mailer, config, limiters, now, log, onClose });
+  // Informe semanal para la banda, con las fichas guardadas
+  const reporter = store?.list && store?.state ? createReporter({ store, mailer, now, log }) : null;
   let lastSweep = 0;
   let mailCount = 0;
 
@@ -210,7 +213,7 @@ export function createApp({ ai, mailer, config, now = Date.now, log = () => {}, 
       }
 
       if (req.method === 'GET' && (path === '/health' || path === '/')) {
-        return send(res, 200, { ok: true, servicio: 'himnoticos-contratacion', ...(config.version ? { version: config.version } : {}), ...(config.simulacro ? { simulacro: true } : {}), ...(store ? { resumenes: fichas } : {}) });
+        return send(res, 200, { ok: true, servicio: 'himnoticos-contratacion', ...(config.version ? { version: config.version } : {}), ...(config.simulacro ? { simulacro: true } : {}), ...(store ? { resumenes: fichas } : {}), ...(reporter ? { informe: reporter.status() } : {}) });
       }
 
       const isApi = path === '/chat' || path === '/solicitud';
@@ -254,10 +257,12 @@ export function createApp({ ai, mailer, config, now = Date.now, log = () => {}, 
   }
 
   // Para el arranque: `sweep` retira las conversaciones caducadas aunque no entre nadie (así se resumen
-  // a su hora) y `drain` cierra las que queden abiertas al parar el servidor.
+  // a su hora), `drain` cierra las que queden abiertas al parar el servidor y `report` manda el informe
+  // semanal si toca.
   return Object.assign(handler, {
     sweep: () => chat.sweep(true),
     drain: () => chat.closeAll(),
     idle: () => chat.idle(),
+    report: async () => (reporter ? reporter.tick() : 'sin_almacen'),
   });
 }

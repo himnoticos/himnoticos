@@ -5,6 +5,7 @@
 
 import Anthropic from '@anthropic-ai/sdk';
 import { SIN_EVENTO, TOOL_NAME } from './prompt.js';
+import { createMemoryStore } from './resumen.js';
 
 const EVENTS = [
   [/festival|sala/i, 'festival_o_sala'],
@@ -105,11 +106,11 @@ export function createConsoleMailer({ print = console.log } = {}) {
 
 /** Almacén de resúmenes simulado: los imprime en la consola y los guarda en memoria. */
 export function createConsoleStore({ print = console.log } = {}) {
-  const fichas = [];
+  const memory = createMemoryStore();
   return {
-    fichas,
+    ...memory,
     async add(ficha) {
-      fichas.push(ficha);
+      await memory.add(ficha);
       print(`\n===== RESUMEN DE CONVERSACIÓN (simulacro) =====\n${JSON.stringify(ficha, null, 2)}\n===============================================\n`);
     },
   };
