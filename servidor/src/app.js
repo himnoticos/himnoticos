@@ -7,6 +7,7 @@
 import { createChat } from './chat.js';
 import { mailFailureCode } from './correo.js';
 import { createLimiter } from './limites.js';
+import { createSummarizer } from './resumen.js';
 import { composeEmail, validate } from './solicitud.js';
 
 const HOUR = 60 * 60 * 1000;
@@ -96,7 +97,8 @@ function readBody(req, maxBytes, { allowForm = false } = {}) {
   });
 }
 
-export function createApp({ ai, mailer, config, now = Date.now, log = () => {} }) {
+// `store` es donde se guardan los resúmenes de las conversaciones del chat. Sin él no se resume nada.
+export function createApp({ ai, mailer, config, now = Date.now, log = () => {}, store = null }) {
   const { limits } = config;
   const limiters = {
     chatIp: createLimiter({ max: limits.chatPerIpHour, windowMs: HOUR, now }),
@@ -104,7 +106,8 @@ export function createApp({ ai, mailer, config, now = Date.now, log = () => {} }
     mailIp: createLimiter({ max: limits.mailsPerIpDay, windowMs: DAY, now }),
     mailDay: createLimiter({ max: limits.mailsPerDay, windowMs: DAY, now }),
   };
-  const chat = createChat({ ai, mailer, config, limiters, now, log });
+  const onClose = store ? createSummarizer({ ai, config, limiter: limiters.chatDay, store, now, log }) : null;
+  const chat = createChat({ ai, mailer, config, limiters, now, log, onClose });
   let lastSweep = 0;
   let mailCount = 0;
 
@@ -180,7 +183,7 @@ export function createApp({ ai, mailer, config, now = Date.now, log = () => {} }
     return { status: 200, body: { ok: true } };
   }
 
-  return async function handler(req, res) {
+  async function handler(req, res) {
     const origin = req.headers.origin;
     const path = String(req.url || '/').split('?')[0].replace(/\/+$/, '') || '/';
     const cors = originAllowed(origin) ? { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' } : { Vary: 'Origin' };
@@ -234,5 +237,13 @@ export function createApp({ ai, mailer, config, now = Date.now, log = () => {} }
       log('error_inesperado', { name: error?.name, message: String(error?.message || '').slice(0, 300) });
       return send(res, 500, { error: 'error', message: 'Error interno.' }, cors);
     }
-  };
+  }
+
+  // Para el arranque: `sweep` retira las conversaciones caducadas aunque no entre nadie (así se resumen
+  // a su hora) y `drain` cierra las que queden abiertas al parar el servidor.
+  return Object.assign(handler, {
+    sweep: () => chat.sweep(true),
+    drain: () => chat.closeAll(),
+    idle: () => chat.idle(),
+  });
 }

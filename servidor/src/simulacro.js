@@ -1,4 +1,5 @@
-// Modo simulacro (SIMULACRO=1): una «IA» de mentira y un correo que solo se imprime en la consola.
+// Modo simulacro (SIMULACRO=1): una «IA» de mentira, un correo que solo se imprime en la consola y un
+// almacén de resúmenes que hace lo mismo.
 // Sirve para probar el servidor y el chat de la web sin claves, sin gastar y sin escribir a nadie.
 // La IA simulada sigue un guion fijo; no entiende nada, solo busca datos con expresiones regulares.
 
@@ -8,7 +9,8 @@ import { SIN_EVENTO, TOOL_NAME } from './prompt.js';
 const EVENTS = [
   [/festival|sala/i, 'festival_o_sala'],
   [/empresa|corporativ|convenci[oó]n/i, 'evento_de_empresa'],
-  [/fiesta|boda|cumple|privad/i, 'fiesta_privada'],
+  [/boda/i, 'boda'],
+  [/fiesta|cumple|privad/i, 'fiesta_privada'],
   [/tardeo/i, 'tardeo'],
 ];
 
@@ -23,6 +25,23 @@ const message = (content, stop_reason) => ({
   usage: { input_tokens: 0, output_tokens: 0 },
 });
 const say = text => message([{ type: 'text', text }], 'end_turn');
+
+const TOPICS = [
+  [/contrat|soy |me llamo|llamadme|escribidme/i, 'contratar'],
+  [/precio|cu[aá]nto|presupuesto|cach[eé]/i, 'precio'],
+  [/fecha|disponib|libres?\b/i, 'disponibilidad'],
+  [/repertorio|canci[oó]n|toc[aá]is/i, 'repertorio'],
+];
+
+// Ficha de resumen simulada: temas por palabras clave y un texto fijo, sin nada de lo que se escribió
+function summary(params) {
+  // solo lo que escribió la persona, no las respuestas del asistente
+  const text = String(params.messages.at(-1)?.content || '').split('\n').filter(line => line.startsWith('Cliente:')).join('\n');
+  const temas = TOPICS.filter(([re]) => re.test(text)).map(([, tema]) => tema);
+  const evento = (EVENTS.find(([re]) => re.test(text)) || [])[1] || SIN_EVENTO;
+  const resumen = `Conversación de prueba (simulacro). Temas detectados: ${temas.join(', ') || 'ninguno'}.`;
+  return say(JSON.stringify({ temas: temas.length ? temas : ['otro'], evento, resumen }));
+}
 
 function gather(messages) {
   const lines = messages.filter(m => m.role === 'user' && typeof m.content === 'string').map(m => m.content);
@@ -43,6 +62,8 @@ export function createFakeAi({ delayMs = 350 } = {}) {
     messages: {
       async create(params) {
         await new Promise(resolve => setTimeout(resolve, delayMs));
+        // Petición de resumen de una conversación cerrada (lleva formato de salida fijo)
+        if (params.output_config?.format) return summary(params);
         const { data, last, all } = gather(params.messages);
         const tail = params.messages.at(-1);
 
@@ -78,6 +99,18 @@ export function createConsoleMailer({ print = console.log } = {}) {
       sent.push(mail);
       print(`\n===== CORREO SIMULADO (no se envía) =====\nAsunto: ${mail.subject}\nResponder a: ${mail.replyTo || '—'}\n\n${mail.text}\n=========================================\n`);
       return { id: `simulacro-${sent.length}` };
+    },
+  };
+}
+
+/** Almacén de resúmenes simulado: los imprime en la consola y los guarda en memoria. */
+export function createConsoleStore({ print = console.log } = {}) {
+  const fichas = [];
+  return {
+    fichas,
+    async add(ficha) {
+      fichas.push(ficha);
+      print(`\n===== RESUMEN DE CONVERSACIÓN (simulacro) =====\n${JSON.stringify(ficha, null, 2)}\n===============================================\n`);
     },
   };
 }
