@@ -7,7 +7,7 @@
 import { createChat } from './chat.js';
 import { mailFailureCode } from './correo.js';
 import { createReporter } from './informe.js';
-import { createLimiter } from './limites.js';
+import { createLimiter, ipKey } from './limites.js';
 import { createSummarizer } from './resumen.js';
 import { composeEmail, validate } from './solicitud.js';
 
@@ -131,7 +131,8 @@ export function createApp({ ai, mailer, config, now = Date.now, log = () => {}, 
   const originAllowed = origin => Boolean(origin) && (config.origins.includes(origin) || (config.allowLocalhost && LOCAL_ORIGIN.test(origin)));
 
   // Railway pone la IP real del visitante en X-Real-IP; en local se usa la de la conexión.
-  const clientIp = req => String(req.headers['x-real-ip'] || '').trim() || req.socket?.remoteAddress || 'desconocida';
+  // Los límites cuentan por `ipKey`: la IPv4 entera o, en IPv6, la red /64. Una cabecera que no sea una IP se ignora.
+  const clientIp = req => ipKey(req.headers['x-real-ip']) || ipKey(req.socket?.remoteAddress) || 'desconocida';
 
   function send(res, status, body, headers = {}) {
     const payload = body === null ? '' : JSON.stringify(body);

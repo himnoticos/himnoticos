@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { ORIGIN, fakeMailer, said, scriptedAi, startServer } from './ayuda.js';
+import { ipKey } from '../src/limites.js';
 
 const FORM = {
   nombre: 'Luis Ferrer', evento: 'Evento de empresa', fecha: '2027-06-12', lugar: 'Valencia',
@@ -271,4 +272,33 @@ test('formulario corto sin JavaScript: el navegador manda los mismos campos', as
   const bad = await postForm(s, { nombre: 'Ana', contacto: 'nada', privacidad: 'aceptada' });
   assert.equal(bad.status, 400);
   assert.match(bad.text, /teléfono o un correo válido/);
+});
+
+test('ipKey: la IPv4 cuenta entera y la IPv6 por su red /64', () => {
+  assert.equal(ipKey('203.0.113.7'), '203.0.113.7');
+  assert.equal(ipKey(' 203.0.113.7 '), '203.0.113.7');
+  assert.equal(ipKey('::ffff:203.0.113.7'), '203.0.113.7');
+  assert.equal(ipKey('2001:db8:1:2:aaaa:bbbb:cccc:dddd'), '2001:db8:1:2::/64');
+  assert.equal(ipKey('2001:0DB8:0001:0002::1'), '2001:db8:1:2::/64');
+  assert.equal(ipKey('2001:db8::1'), '2001:db8:0:0::/64');
+  assert.equal(ipKey('::1'), '0:0:0:0::/64');
+  assert.equal(ipKey('[2001:db8:1:2::9]'), '2001:db8:1:2::/64');
+  assert.equal(ipKey('fe80::1%eth0'), 'fe80:0:0:0::/64');
+  assert.notEqual(ipKey('2001:db8:1:3::1'), ipKey('2001:db8:1:2::1'));
+  for (const raro of ['', undefined, 'hola', '1.2.3', '203.0.113.7, 10.0.0.1', '2001:db8:::1', 'x'.repeat(5000)]) assert.equal(ipKey(raro), '');
+});
+
+test('límite de correos: cambiar de dirección dentro de la misma red IPv6 no lo esquiva', async () => {
+  const s = await startServer({ env: { LIMITE_CORREOS_IP_DIA: '2' } });
+  const body = { nombre: 'Ana', contacto: 'ana@example.com', privacidad: 'aceptada' };
+  const codes = [];
+  for (const ip of ['2001:db8:1:2::1', '2001:db8:1:2:ffff::2', '2001:db8:1:2:a:b:c:d']) codes.push((await s.post('/solicitud', body, { ip })).status);
+  assert.deepEqual(codes, [200, 200, 429]);
+  // Otra red sí tiene su propio cupo, y una cabecera que no es una IP no abre un cupo nuevo por cada valor
+  assert.equal((await s.post('/solicitud', body, { ip: '2001:db8:1:3::1' })).status, 200);
+  const basura = [];
+  for (const ip of ['abc', 'def', 'ghi']) basura.push((await s.post('/solicitud', body, { ip })).status);
+  assert.deepEqual(basura, [200, 200, 429]);
+  assert.equal(s.mailer.sent.length, 5);
+  await s.close();
 });
