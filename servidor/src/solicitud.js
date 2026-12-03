@@ -69,6 +69,10 @@ export function validate(input, { eventoObligatorio = true } = {}) {
   return Object.keys(errors).length ? { ok: false, errors } : { ok: true, data };
 }
 
+// En el correo de texto, las líneas siguientes de un valor van sangradas: así lo que escribe la persona
+// no puede pasar por otro campo del correo («Correo: …») ni por otra intervención de la conversación.
+const indent = value => String(value).replace(/\n(?=[^\n])/g, '\n    ');
+
 const esc = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /**
@@ -96,10 +100,10 @@ export function composeEmail(data, { origen = 'formulario', conversacion = [] } 
   const text = [
     `Nueva solicitud de contratación recibida por ${via}.`,
     '',
-    ...rows.map(([k, v]) => `${k}: ${v}`),
+    ...rows.map(([k, v]) => `${k}: ${indent(v)}`),
     '',
     answer,
-    ...(talk.length ? ['', '— Conversación completa —', '', ...talk.map(m => `${m.quien}: ${m.texto}`)] : []),
+    ...(talk.length ? ['', '— Conversación completa —', '', ...talk.map(m => `${m.quien}: ${indent(m.texto)}`)] : []),
   ].join('\n');
 
   const td = 'padding:8px 12px;border-bottom:1px solid #e6ddd2;vertical-align:top;';
