@@ -30,7 +30,7 @@ const texts = contact => ({
   },
 });
 
-export function createChat({ ai, mailer, config, limiters, now = Date.now, log = () => {} }) {
+export function createChat({ ai, mailer, config, limiters, now = Date.now, log = () => {}, onClose = null }) {
   const { limits } = config;
   const ttl = limits.sessionMinutes * 60_000;
   const T = texts(config.contactEmail);
@@ -43,18 +43,51 @@ export function createChat({ ai, mailer, config, limiters, now = Date.now, log =
   });
   const fail = (status, error, reply, extra = {}) => ({ status, body: { error, reply, ...extra } });
 
-  function sweep() {
+  // Cierre de una conversación: se avisa una sola vez a `onClose` (que hace el resumen para el informe),
+  // en segundo plano, para no hacer esperar a quien está escribiendo.
+  const pending = new Set();
+  function close(session, cierre) {
+    if (session.closed) return;
+    session.closed = true;
+    if (!onClose) return;
+    const conversacion = transcript(session);
+    const mensajes = conversacion.filter(l => l.quien === 'Cliente').length;
+    if (!mensajes) return;
+    const job = Promise.resolve()
+      .then(() => onClose({ conversacion, mensajes, enviada: session.sent, cierre, nombres: session.names }))
+      .catch(error => log('resumen_error', { name: error?.name, message: String(error?.message || '').slice(0, 200) }))
+      .finally(() => pending.delete(job));
+    pending.add(job);
+  }
+  /** Espera a que terminen los cierres en curso. */
+  const idle = () => Promise.allSettled([...pending]);
+
+  /** Retira las conversaciones caducadas. `force` se salta la espera de un minuto entre pasadas. */
+  function sweep(force = false) {
     const t = now();
-    if (t - lastSweep < 60_000) return;
+    if (!force && t - lastSweep < 60_000) return;
     lastSweep = t;
-    for (const [id, s] of sessions) if (!s.busy && t - s.lastSeen > ttl) sessions.delete(id);
+    for (const [id, s] of sessions) {
+      if (s.busy || t - s.lastSeen <= ttl) continue;
+      close(s, 'caducada');
+      sessions.delete(id);
+    }
+  }
+
+  /** Al parar el servidor: cierra lo que quede abierto y espera a que se guarden los resúmenes. */
+  async function closeAll(cierre = 'parada') {
+    for (const s of sessions.values()) close(s, cierre);
+    await idle();
   }
 
   function create() {
     if (sessions.size >= limits.maxSessions) {
       let oldest = null;
       for (const s of sessions.values()) if (!s.busy && (!oldest || s.lastSeen < oldest.lastSeen)) oldest = s;
-      if (oldest) sessions.delete(oldest.id);
+      if (oldest) {
+        close(oldest, 'caducada');
+        sessions.delete(oldest.id);
+      }
     }
     const t = now();
     const session = {
@@ -68,6 +101,8 @@ export function createChat({ ai, mailer, config, limiters, now = Date.now, log =
       busy: false,
       done: false,
       sent: false,
+      closed: false,   // ya se ha avisado de su cierre
+      names: [],       // nombre que ha dado la persona: se borra del resumen si aparece
     };
     sessions.set(session.id, session);
     return session;
@@ -124,6 +159,7 @@ export function createChat({ ai, mailer, config, limiters, now = Date.now, log =
         result(`No se ha enviado. ${Object.values(checked.errors).join(' ')} Pídeselo a la persona y vuelve a llamar a la herramienta cuando lo tengas.`);
         continue;
       }
+      session.names = [checked.data.nombre];
 
       if (!limiters.mailIp.allows(ip) || !limiters.mailDay.allows('all')) {
         log('limite_correos', { session: session.id.slice(0, 8) });
@@ -248,6 +284,7 @@ export function createChat({ ai, mailer, config, limiters, now = Date.now, log =
 
     let session = typeof sessionId === 'string' ? sessions.get(sessionId) : undefined;
     if (session && !session.busy && now() - session.lastSeen > ttl) {
+      close(session, 'caducada');
       sessions.delete(session.id);
       session = undefined;
     }
@@ -263,6 +300,7 @@ export function createChat({ ai, mailer, config, limiters, now = Date.now, log =
     if (!session) session = create();
     if (session.turns >= limits.turnsPerSession) {
       session.done = true;
+      close(session, 'terminada');
       return ok(session, T.closed, extra);
     }
 
@@ -273,8 +311,9 @@ export function createChat({ ai, mailer, config, limiters, now = Date.now, log =
     } finally {
       session.busy = false;
       session.lastSeen = now();
+      if (session.done) close(session, session.sent ? 'enviada' : 'terminada');
     }
   }
 
-  return { handle, sessions };
+  return { handle, sessions, sweep, closeAll, idle };
 }

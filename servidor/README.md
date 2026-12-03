@@ -16,6 +16,22 @@ La web es estática y está en GitHub Pages; este servidor vive aparte (Railway)
 - El correo va siempre al buzón de destino (`CORREO_DESTINO`); el chat no puede escribir a nadie más. Lleva los datos, la conversación completa y, si la persona dejó su correo, basta con darle a «Responder».
 - No se guarda nada en disco: las conversaciones viven en memoria y se borran a los 45 minutos sin actividad (o si el servidor se reinicia). En el registro no se escribe el contenido de las conversaciones.
 
+## Resumen de las conversaciones (para el informe)
+
+Para que la banda sepa de qué habla la gente en el chat, al cerrarse cada conversación se le pide a Claude una ficha corta y se guarda solo eso, no la conversación:
+
+```json
+{ "fecha": "2026-12-03T18:30:00.000Z", "mensajes": 2, "enviada": false, "cierre": "caducada",
+  "evento": "boda", "temas": ["precio"], "resumen": "Una persona preguntó el precio para una boda y no dejó sus datos." }
+```
+
+- Una conversación se cierra cuando se envía la solicitud (`enviada`), cuando llega a su tope (`terminada`), cuando la persona deja de escribir y pasan los 45 minutos (`caducada`) o cuando el servidor se para con ella a medias (`parada`).
+- **Sin datos personales.** Las instrucciones piden un resumen sin nombres, teléfonos, correos ni nada que identifique a quien escribe. Como red de seguridad, antes de guardar se borran del texto los correos, los teléfonos y el nombre que la persona haya dado. La ficha no lleva identificador de sesión ni IP, y su contenido no se escribe en el registro.
+- El resumen se hace en segundo plano y no retrasa el chat. Gasta del mismo tope diario de llamadas a la IA. Si la IA falla, la conversación se guarda igual, sin resumen (`"sinResumen": true`), para que cuente en el informe.
+- Los temas posibles están en `TEMAS` y las instrucciones en `INSTRUCCIONES`, las dos en `src/resumen.js`.
+
+> Estado: programado y con pruebas. De momento solo está activo en simulacro, donde las fichas se imprimen en la consola. En el servidor real no se guarda nada todavía: faltan el disco donde guardarlas y el informe.
+
 ## Rutas
 
 | Ruta | Para qué |
@@ -48,7 +64,7 @@ npm test
 
 Las pruebas usan una IA con guion y un correo de mentira: no llaman a ningún servicio ni necesitan claves.
 
-Para trastear a mano, el **modo simulacro** arranca el servidor con una IA falsa que sigue un guion fijo y un correo que solo se imprime en la consola:
+Para trastear a mano, el **modo simulacro** arranca el servidor con una IA falsa que sigue un guion fijo, un correo que solo se imprime en la consola y los resúmenes de las conversaciones, que también se imprimen ahí:
 
 ```bash
 npm run simulacro
@@ -115,6 +131,7 @@ src/app.js        rutas HTTP, orígenes permitidos y formulario
 src/chat.js       la conversación: sesiones, llamada a Claude y envío
 src/prompt.js     instrucciones del asistente y su herramienta
 src/solicitud.js  validación de los datos y redacción del correo
+src/resumen.js    resumen sin datos personales de cada conversación del chat
 src/correo.js     envío por Resend
 src/limites.js    topes de uso
 src/simulacro.js  IA y correo de mentira para probar

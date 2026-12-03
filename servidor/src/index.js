@@ -5,7 +5,7 @@ import http from 'node:http';
 import { createApp } from './app.js';
 import { loadConfig, missingConfig } from './config.js';
 import { createResendMailer } from './correo.js';
-import { createConsoleMailer, createFakeAi } from './simulacro.js';
+import { createConsoleMailer, createConsoleStore, createFakeAi } from './simulacro.js';
 
 const config = loadConfig();
 
@@ -26,8 +26,16 @@ const mailer = config.simulacro
   ? createConsoleMailer()
   : createResendMailer({ apiKey: config.resendApiKey, from: config.mailFrom, to: config.mailTo });
 
-const server = http.createServer(createApp({ ai, mailer, config, log }));
+// Resúmenes de las conversaciones del chat (para el informe de la banda). De momento solo en simulacro,
+// donde se imprimen en la consola: en el servidor real no se guarda nada hasta que tenga dónde.
+const store = config.simulacro ? createConsoleStore() : null;
+
+const app = createApp({ ai, mailer, config, log, store });
+const server = http.createServer(app);
 server.requestTimeout = 90_000;
+
+// Las conversaciones caducan aunque no entre nadie más a la web
+setInterval(() => app.sweep(), 60_000).unref();
 
 server.listen(config.port, () => {
   log('arranque', { puerto: config.port, modelo: config.simulacro ? 'simulacro' : config.model, origenes: config.origins });
@@ -36,7 +44,9 @@ server.listen(config.port, () => {
 for (const signal of ['SIGTERM', 'SIGINT']) {
   process.on(signal, () => {
     log('parada', { signal });
-    server.close(() => process.exit(0));
-    setTimeout(() => process.exit(0), 5000).unref();
+    const closed = new Promise(resolve => server.close(resolve));
+    // Antes de salir se resumen las conversaciones que queden abiertas (con un tope de espera)
+    Promise.allSettled([closed, app.drain()]).then(() => process.exit(0));
+    setTimeout(() => process.exit(0), 8000).unref();
   });
 }

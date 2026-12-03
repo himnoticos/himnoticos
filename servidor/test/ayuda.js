@@ -70,10 +70,10 @@ export function makeConfig(env = {}) {
 }
 
 /** Levanta el servidor en un puerto libre y devuelve cómo llamarlo. */
-export async function startServer({ ai = scriptedAi(), mailer = fakeMailer(), env = {}, now } = {}) {
+export async function startServer({ ai = scriptedAi(), mailer = fakeMailer(), env = {}, now, store } = {}) {
   const config = makeConfig(env);
   const logs = [];
-  const app = createApp({ ai, mailer, config, now, log: (event, data) => logs.push({ event, ...data }) });
+  const app = createApp({ ai, mailer, config, now, store, log: (event, data) => logs.push({ event, ...data }) });
   const server = http.createServer(app);
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const base = `http://127.0.0.1:${server.address().port}`;
@@ -88,7 +88,7 @@ export async function startServer({ ai = scriptedAi(), mailer = fakeMailer(), en
   };
 
   return {
-    ai, mailer, config, logs, base, post,
+    ai, mailer, config, logs, base, post, app, store,
     chat: (message, sessionId, options) => post('/chat', { message, ...(sessionId ? { sessionId } : {}) }, options),
     close: () => new Promise(resolve => server.close(resolve)),
   };
