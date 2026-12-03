@@ -53,7 +53,7 @@ export function loadConfig(env = process.env) {
       chatPerIpHour: int(env.LIMITE_MENSAJES_IP_HORA, 40, { min: 1 }),
       chatPerDay: int(env.LIMITE_MENSAJES_DIA, 1500, { min: 1 }),
       mailsPerIpDay: int(env.LIMITE_CORREOS_IP_DIA, 4, { min: 1 }),
-      mailsPerDay: int(env.LIMITE_CORREOS_DIA, 60, { min: 1 }),
+      mailsPerDay: int(env.LIMITE_CORREOS_DIA, 20, { min: 1 }),
       bodyBytes: 16 * 1024,
     },
   };

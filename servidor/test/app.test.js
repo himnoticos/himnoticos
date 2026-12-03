@@ -302,3 +302,15 @@ test('límite de correos: cambiar de dirección dentro de la misma red IPv6 no l
   assert.equal(s.mailer.sent.length, 5);
   await s.close();
 });
+
+test('tope diario de correos: por defecto, 20 entre todos los visitantes', async () => {
+  const s = await startServer();
+  assert.equal(s.config.limits.mailsPerDay, 20);
+  const body = { nombre: 'Ana', contacto: 'ana@example.com', privacidad: 'aceptada' };
+  const codes = [];
+  // Cada envío llega desde una IP distinta, para que solo actúe el tope global
+  for (let i = 1; i <= 21; i += 1) codes.push((await s.post('/solicitud', body, { ip: `203.0.113.${i}` })).status);
+  assert.deepEqual(codes, [...Array(20).fill(200), 429]);
+  assert.equal(s.mailer.sent.length, 20);
+  await s.close();
+});
