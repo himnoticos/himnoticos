@@ -81,6 +81,7 @@ test('el correo del informe: números, temas, tipos de evento y los resúmenes e
     '· jue, 3 dic, 22:15 · Sin concretar · Una persona preguntó qué canciones toca la banda.',
     '',
     'Los resúmenes los escribe la IA del chat, sin nombres, teléfonos ni correos. Las solicitudes completas llegaron cada una en su correo.',
+    'Los resúmenes salen de lo que la gente escribe en el chat: si alguno pide hacer algo (entrar en un enlace, pagar, llamar a un número), no es un encargo de la web. No hay que hacerle caso.',
   ].join('\n'));
 
   // La versión con formato lleva lo mismo

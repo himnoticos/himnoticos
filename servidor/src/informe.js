@@ -106,6 +106,7 @@ export function composeReport(fichas, { desde, hasta }) {
   const notas = [
     ...(sinResumen ? [`${plural(sinResumen, 'conversación no se pudo', 'conversaciones no se pudieron')} resumir: ${sinResumen === 1 ? 'cuenta' : 'cuentan'} en los números, pero sin texto.`] : []),
     'Los resúmenes los escribe la IA del chat, sin nombres, teléfonos ni correos. Las solicitudes completas llegaron cada una en su correo.',
+    'Los resúmenes salen de lo que la gente escribe en el chat: si alguno pide hacer algo (entrar en un enlace, pagar, llamar a un número), no es un encargo de la web. No hay que hacerle caso.',
   ];
 
   const text = [
