@@ -59,7 +59,7 @@ Como la web es estática y las claves no pueden estar en una página pública, e
 - **Dirección del servidor.** Va en el atributo `data-api` de `<section class="chat">`. Si el servidor cambia de dirección, se cambia ahí.
 - **Textos.** El saludo está en la web (`HELLO`, en `js/main.js`) y no gasta IA. Lo que el asistente sabe, lo que pregunta y cómo habla se cambia en `servidor/src/prompt.js`; la confirmación del envío y los avisos, al principio de `servidor/src/chat.js`.
 - **Probarlo en local sin gastar.** Con el servidor en simulacro (`cd servidor && npm run simulacro`, puerto 8080) y la web servida en local, abrir `http://localhost:8000/?chat-api=http://localhost:8080`. Ese parámetro solo funciona en local; en la web publicada se ignora.
-- **Privacidad.** La conversación se guarda solo en la pestaña del visitante (para no perderla al recargar) y, en el servidor, en memoria durante 45 minutos como máximo. El panel avisa de que se habla con una IA y enlaza la política de privacidad.
+- **Privacidad.** La conversación se guarda solo en la pestaña del visitante (para no perderla al recargar) y, en el servidor, en memoria durante 45 minutos como máximo. Al cerrarse, el servidor guarda 90 días un resumen de una o dos frases sin datos personales, para el informe de la banda (ver `servidor/README.md`); la política de privacidad lo explica. El panel avisa de que se habla con una IA y enlaza la política de privacidad.
 - Sin JavaScript el chat no aparece y queda el formulario.
 
 Pendiente antes del lanzamiento: que el correo de las solicitudes llegue al buzón de la banda (ver «El correo, sin dominio propio» en `servidor/README.md`).

@@ -2,6 +2,7 @@
 
 import Anthropic from '@anthropic-ai/sdk';
 import http from 'node:http';
+import { createFileStore } from './almacen.js';
 import { createApp } from './app.js';
 import { loadConfig, missingConfig } from './config.js';
 import { createResendMailer } from './correo.js';
@@ -26,9 +27,24 @@ const mailer = config.simulacro
   ? createConsoleMailer()
   : createResendMailer({ apiKey: config.resendApiKey, from: config.mailFrom, to: config.mailTo });
 
-// Resúmenes de las conversaciones del chat (para el informe de la banda). De momento solo en simulacro,
-// donde se imprimen en la consola: en el servidor real no se guarda nada hasta que tenga dónde.
-const store = config.simulacro ? createConsoleStore() : null;
+// Resúmenes de las conversaciones del chat (para el informe de la banda). Se guardan en disco si hay
+// carpeta para ello (en Railway, el volumen del servicio). Si no la hay o no se puede escribir en ella,
+// no se resume nada y el chat sigue igual; en simulacro, se imprimen en la consola.
+let store = null;
+if (config.summaryDir) {
+  const disk = createFileStore({ dir: config.summaryDir, days: config.summaryDays });
+  try {
+    await disk.ready();
+    const borradas = await disk.purge();
+    store = disk;
+    log('resumenes', { donde: 'disco', dias: config.summaryDays, borradas });
+    // Una vez al día se borran las fichas que pasan del plazo de conservación
+    setInterval(() => disk.purge().catch(error => log('resumenes_purga_fallida', { code: error?.code })), 24 * 60 * 60 * 1000).unref();
+  } catch (error) {
+    log('resumenes_sin_disco', { code: error?.code, message: String(error?.message || '').slice(0, 200) });
+  }
+}
+if (!store && config.simulacro) store = createConsoleStore();
 
 const app = createApp({ ai, mailer, config, log, store });
 const server = http.createServer(app);

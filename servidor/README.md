@@ -14,7 +14,7 @@ La web es estática y está en GitHub Pages; este servidor vive aparte (Railway)
 - El asistente solo sabe lo que está publicado en la web. **No da precios ni disponibilidad**: lo apunta en el mensaje y dice que se lo cuenta la banda al contactar.
 - Tanto por el chat como por el formulario basta con el nombre y un contacto (teléfono o correo): la banda pregunta el resto al responder. El chat envía en cuanto los tiene, sin pedir confirmación; si la persona cuenta el tipo de evento, la fecha o el lugar, viajan con el mensaje, pero no se le preguntan.
 - El correo va siempre al buzón de destino (`CORREO_DESTINO`); el chat no puede escribir a nadie más. Lleva los datos, la conversación completa y, si la persona dejó su correo, basta con darle a «Responder».
-- No se guarda nada en disco: las conversaciones viven en memoria y se borran a los 45 minutos sin actividad (o si el servidor se reinicia). En el registro no se escribe el contenido de las conversaciones.
+- Las conversaciones no se guardan en disco: viven en memoria y se borran a los 45 minutos sin actividad (o si el servidor se reinicia). En el registro no se escribe su contenido. Lo único que se guarda es una ficha de resumen sin datos personales de cada una (ver más abajo).
 
 ## Resumen de las conversaciones (para el informe)
 
@@ -30,7 +30,17 @@ Para que la banda sepa de qué habla la gente en el chat, al cerrarse cada conve
 - El resumen se hace en segundo plano y no retrasa el chat. Gasta del mismo tope diario de llamadas a la IA. Si la IA falla, la conversación se guarda igual, sin resumen (`"sinResumen": true`), para que cuente en el informe.
 - Los temas posibles están en `TEMAS` y las instrucciones en `INSTRUCCIONES`, las dos en `src/resumen.js`.
 
-> Estado: programado y con pruebas. De momento solo está activo en simulacro, donde las fichas se imprimen en la consola. En el servidor real no se guarda nada todavía: faltan el disco donde guardarlas y el informe.
+### Dónde se guardan
+
+En un archivo de texto, `fichas.jsonl`, con una ficha por línea, dentro de la carpeta `resumenes` del **volumen** de Railway (el disco del servicio, lo único que sobrevive a un redespliegue). No hay que configurar nada: si el servicio tiene un volumen, el servidor lo detecta solo (`RAILWAY_VOLUME_MOUNT_PATH`) y empieza a guardar; si no lo tiene, no se resume nada y el chat funciona igual. Fuera de Railway la carpeta se indica con `RESUMENES_DIR`.
+
+- Las fichas se borran solas a los 90 días (`RESUMENES_DIAS`), al arrancar y una vez al día.
+- `GET /health` enseña `"resumenes": { "guardadas", "sinResumen", "fallos" }`, contadas desde el último arranque, para saber desde fuera que está activo y funciona. Si el campo no aparece, no hay disco.
+- Al arrancar, el registro dice `resumenes` (con `donde: "disco"`) o `resumenes_sin_disco` con el motivo.
+- Cuando Railway redespliega, por defecto corta el servidor en el acto y las conversaciones que estuvieran a medias se quedan sin ficha. Con la variable `RAILWAY_DEPLOYMENT_DRAINING_SECONDS=10` le da tiempo a cerrarlas y resumirlas.
+- Un servicio con volumen tiene unos segundos de corte en cada redespliegue (Railway no deja dos copias a la vez sobre el mismo disco).
+
+> Estado: el resumen y el guardado están programados y con pruebas. Falta el informe que se manda a la banda.
 
 ## Rutas
 
@@ -86,6 +96,8 @@ Las claves se ponen **solo en Railway** (pestaña Variables del servicio). No va
 | `ORIGENES_PERMITIDOS` | No | Webs que pueden llamar al servidor, separadas por comas. Por defecto, `https://www.himnoticos.com`. Si la web pasa a un dominio propio hay que añadirlo aquí. |
 | `WEB_URL` | No | Dirección de la web, para el enlace de vuelta de la página que ve quien envía el formulario sin JavaScript. Por defecto, `https://www.himnoticos.com/`. |
 | `MODELO_CLAUDE` | No | Por defecto, `claude-haiku-5-5`. |
+| `RESUMENES_DIR` | No | Carpeta donde se guardan los resúmenes del chat. En Railway no hace falta: se usa la del volumen. |
+| `RESUMENES_DIAS` | No | Días que se conservan los resúmenes. Por defecto, 90. |
 | `PORT` | No | Lo pone Railway. En local, 8080. |
 
 El resto (límites) tiene valores por defecto razonables; están en `src/config.js` y en `.env.example`.
@@ -101,7 +113,8 @@ Resend, mientras no se verifique un dominio, solo deja enviar **desde** `onboard
 3. **Settings → Watch Paths**: `/servidor/**`. Así el servidor solo se redespliega cuando cambia su carpeta, y no con cada retoque de la web (un redespliegue corta las conversaciones que haya abiertas).
 4. **Variables**: añadir `ANTHROPIC_API_KEY` y `RESEND_API_KEY` (se pueden sellar con «Seal» para que nadie vuelva a ver el valor). Los cambios quedan pendientes hasta pulsar **Deploy**.
 5. **Settings → Networking → Public Networking → Generate Domain**. Esa dirección es la que usará la web.
-6. Opcional: **Settings → Healthcheck Path**: `/health`.
+6. Para los resúmenes del chat: crear un **volumen** en el proyecto (botón **Create → Volume**, o clic derecho sobre el lienzo), conectarlo a este servicio y darle como ruta `/data`. Opcional: variable `RAILWAY_DEPLOYMENT_DRAINING_SECONDS` = `10`.
+7. Opcional: **Settings → Healthcheck Path**: `/health`.
 
 Con cada `push` a `main` que toque `servidor/`, Railway vuelve a desplegar solo.
 
@@ -132,6 +145,7 @@ src/chat.js       la conversación: sesiones, llamada a Claude y envío
 src/prompt.js     instrucciones del asistente y su herramienta
 src/solicitud.js  validación de los datos y redacción del correo
 src/resumen.js    resumen sin datos personales de cada conversación del chat
+src/almacen.js    guardado en disco de esos resúmenes
 src/correo.js     envío por Resend
 src/limites.js    topes de uso
 src/simulacro.js  IA y correo de mentira para probar
