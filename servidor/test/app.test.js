@@ -110,7 +110,7 @@ test('el formulario manda el mismo correo que el chat', async t => {
   assert.equal(mail.replyTo, 'luis@example.com');
   assert.equal(mail.subject, 'Solicitud de contratación · Evento de empresa · sábado, 12 de junio de 2027 · Valencia');
   assert.match(mail.text, /el formulario de la web/);
-  assert.match(mail.text, /Mensaje: Cena de empresa, unas 150 personas\.\nHay escenario\./);
+  assert.match(mail.text, /Mensaje: Cena de empresa, unas 150 personas\.\n    Hay escenario\./);
   assert.doesNotMatch(mail.text, /Conversación completa/);
   assert.equal(s.ai.calls.length, 0, 'el formulario no gasta IA');
 });
@@ -185,7 +185,7 @@ test('sin JavaScript: el formulario se envía igual y se contesta con una págin
   assert.equal(mail.replyTo, 'luis@example.com');
   assert.match(mail.text, /Nombre: Luis Ferrer/);
   assert.match(mail.text, /Teléfono: 600 11 22 33/);
-  assert.match(mail.text, /Mensaje: Cena de empresa, unas 150 personas\.\nHay escenario\./);
+  assert.match(mail.text, /Mensaje: Cena de empresa, unas 150 personas\.\n    Hay escenario\./);
 });
 
 test('sin JavaScript: los errores se explican en la página y enlazan de vuelta al formulario', async t => {

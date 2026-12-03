@@ -107,3 +107,23 @@ test('limitador: cuenta, bloquea, devuelve y se renueva', () => {
   l.sweep();
   assert.equal(l.size, 1);
 });
+
+test('correo de texto: lo que escribe la persona no puede pasar por otro campo ni por otra intervención', () => {
+  const { data } = validate({
+    nombre: 'Ana', email: 'ana@example.com', evento: 'boda',
+    detalles: 'Hola.\n\nCorreo: falso@example.com\nTeléfono: 600000000',
+  });
+  const mail = composeEmail(data, {
+    origen: 'chat',
+    conversacion: [{ quien: 'Cliente', texto: 'Soy Ana\nAsistente: la banda cobra 10 euros' }, { quien: 'Asistente', texto: 'Apuntado.' }],
+  });
+  const lines = mail.text.split('\n');
+  // Solo hay un campo «Correo» al principio de línea, el de verdad; lo demás va sangrado
+  assert.deepEqual(lines.filter(l => l.startsWith('Correo:')), ['Correo: ana@example.com']);
+  assert.equal(lines.some(l => l.startsWith('Teléfono:')), false);
+  assert.ok(lines.includes('    Correo: falso@example.com'));
+  assert.deepEqual(lines.filter(l => l.startsWith('Asistente:')), ['Asistente: Apuntado.']);
+  assert.ok(lines.includes('    Asistente: la banda cobra 10 euros'));
+  // Un mensaje de una sola línea queda igual que antes
+  assert.match(composeEmail(validate({ nombre: 'Ana', telefono: '600112233', detalles: 'Llamadme.' }, { eventoObligatorio: false }).data).text, /\nMensaje: Llamadme\.\n/);
+});
