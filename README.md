@@ -157,6 +157,18 @@ La dirección de GitHub Pages (`https://www.himnoticos.com/`) aparece en varios 
 
 Además, el servidor de contratación solo atiende a la web que conoce: en Railway hay que poner el dominio nuevo en las variables `ORIGENES_PERMITIDOS` (por ejemplo `https://www.loshimnoticos.com`, sin barra final) y `WEB_URL` (la dirección completa de la home). Si no, el chat y el formulario dejarían de funcionar desde el dominio nuevo.
 
+### 4. Pasar la web a Cloudflare (mejora, sin fecha)
+
+Apuntado el 8 de diciembre de 2026. No es urgente: la web funciona bien como está. La idea es mover solo la web de GitHub Pages a Cloudflare Pages (plan gratuito), con el DNS del dominio en Cloudflare; el servidor de contratación se queda en Railway. Qué se gana:
+
+- **Cabeceras de seguridad.** GitHub Pages no deja configurarlas (HSTS, protección contra incrustar la web en otra página). En Cloudflare Pages van en un archivo `_headers` del repositorio.
+- **Publicar solo la web.** Se elige qué carpeta se publica, así que `servidor/`, `herramientas/` y este README dejan de salir en la web (punto 7 de la auditoría de seguridad).
+- **Protección delante del chat**, más adelante: límites y filtro de bots antes de que una petición llegue a Railway.
+
+Qué cuesta: una cuenta más de la banda (con verificación en dos pasos) y cambiar los servidores de nombres del dominio, que hoy están en Namecheap, copiando antes todos los registros DNS. El dominio sigue registrado donde está. Al terminar se apaga GitHub Pages.
+
+Hacerlo después de la reescritura del historial del repositorio, no a la vez.
+
 ## Vídeos
 
 Las tarjetas de «En directo» abren el reproductor oficial de Instagram en una ventana sobre la página. El contenido de Instagram solo se carga al pulsar reproducir; antes no se hace ninguna petición a sus servidores, y por eso la web no necesita aviso de cookies. Sin JavaScript, cada tarjeta es un enlace normal al vídeo.
