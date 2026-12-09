@@ -9,10 +9,10 @@
      no aparece, porque no hay nada que consentir.
      ------------------------------------------------------------------ */
   const IDS = Object.assign({
-    ga4: '',                 // Google Analytics 4 ........ G-XXXXXXXXXX
+    ga4: 'G-TE7P1Q6PPZ',     // Google Analytics 4, en la cuenta de la banda
     googleAds: '',           // Google Ads ................ AW-XXXXXXXXXX
     googleAdsConversion: '', // conversión «solicitud» .... AW-XXXXXXXXXX/etiqueta (opcional)
-    gtm: 'GTM-5MSQXVCF',     // Etiqueta de Google (Analytics) de la banda
+    gtm: '',                 // Google Tag Manager ........ GTM-XXXXXXX
     metaPixel: '',           // Píxel de Meta ............. número de 15 o 16 cifras
     clarity: 'zqhqskdbyd'    // Microsoft Clarity ......... código del proyecto (letras y números)
   }, window.HIMNOTICOS_TAGS || {});   // (las pruebas automáticas inyectan aquí identificadores de mentira)
