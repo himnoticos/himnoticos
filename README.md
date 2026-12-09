@@ -33,8 +33,21 @@ Pensado para GitHub Pages. En el repositorio de GitHub:
 
 1. *Settings → General → Danger Zone → Change repository visibility → Make public* (el plan gratuito solo publica repositorios públicos).
 2. *Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `main` / `(root)` → Save*.
+3. *Settings → Pages → Custom domain*: `www.himnoticos.com` (GitHub lo guarda en el archivo `CNAME`).
 
-En un par de minutos queda en `https://www.himnoticos.com/`.
+Cada cambio que llega a `main` queda publicado en un par de minutos en `https://www.himnoticos.com/`.
+
+## Dominio
+
+La web está en el dominio de la banda, `www.himnoticos.com`: lo fija el archivo `CNAME` y los registros DNS están en Namecheap. La dirección aparece en varios sitios; si algún día cambia, hay que cambiarla en todos:
+
+- en `CNAME` (o en *Settings → Pages → Custom domain*, que lo reescribe);
+- en el `<head>` de `index.html`: `canonical`, `og:url` y `og:image`;
+- en el mismo `<head>`, dentro de los datos estructurados (`url`, `image` y `logo`);
+- en `sitemap.xml` y en `robots.txt`;
+- en `herramientas/dossier/dossier.html` (línea «Vídeos en directo y playlist completa»), y volver a generar el PDF.
+
+Además, el servidor de contratación solo atiende a la web que conoce: en Railway habría que poner el dominio nuevo en las variables `ORIGENES_PERMITIDOS` (sin barra final) y `WEB_URL` (la dirección completa de la home). Si no, el chat y el formulario dejarían de funcionar desde el dominio nuevo.
 
 ## Formulario
 
@@ -79,7 +92,7 @@ Todo está en `js/consent.js`. La regla es una: **nada de Google, Meta ni Micros
 | `googleAdsConversion` | Conversión «solicitud» de Google Ads (opcional) | `AW-XXXXXXXXXX/etiqueta` | Publicidad |
 | `gtm` | Google Tag Manager | `GTM-XXXXXXX` | Las dos |
 
-Los que quedan vacíos no se cargan. **Mientras no haya ninguno, el aviso no aparece**, porque no hay nada que consentir. Para verlo antes de tener identificadores: añadir `?cookies=ver` a la dirección de la web.
+Ahora mismo están puestos dos: `gtm` (la etiqueta de Google, creada en la cuenta de la banda) y `clarity`. Los que quedan vacíos no se cargan. **Mientras no haya ninguno, el aviso no aparece**, porque no hay nada que consentir. Para verlo antes de tener identificadores: añadir `?cookies=ver` a la dirección de la web.
 
 Cómo funciona:
 
@@ -112,7 +125,7 @@ Si se añade un texto nuevo, que use una de esas combinaciones: nada de `font-st
 
 Las mayúsculas las pone el CSS (`text-transform`), así que en `index.html` los textos se escriben con mayúsculas y minúsculas normales. Para que un titular nuevo salga en Markind basta con usar las clases `h-xl` o `h-xxl`, y `goth` para la parte de acento.
 
-Markind es una tipografía comercial, usada con los archivos que aportó la banda: su uso en la web depende de que la licencia de la banda cubra el uso web. En el repositorio solo van subconjuntos latinos en WOFF2.
+Markind es una tipografía comercial, usada con los archivos que aportó la banda, que confirmó en diciembre de 2026 que su licencia cubre el uso en web. En el repositorio solo van subconjuntos latinos en WOFF2.
 
 ## Dossier para promotores
 
@@ -134,30 +147,17 @@ Como contacto figuran el correo y el Instagram de la banda, los mismos de la web
 
 `legal.html` está completa y sin notas pendientes a la vista: datos del titular, plazo de conservación (12 meses), jurisdicción (ley española; juzgados del domicilio del consumidor y, en los demás casos, los de Valencia) y lista de cookies, que coincide con lo instalado (Google y Microsoft Clarity).
 
-Quedan dos comprobaciones de la banda, que no son texto de la página:
-
-- Que la licencia de la tipografía Markind cubra el uso en web.
-- Revisar con asesoría las garantías y el contrato de encargo de los proveedores que tratan datos (Railway, Anthropic, Resend, Google, Microsoft y GitHub).
+Queda una comprobación de la banda, que no es texto de la página: revisar con asesoría las garantías y el contrato de encargo de los proveedores que tratan datos (Railway, Anthropic, Resend, Google, Microsoft y GitHub).
 
 Si se instala otra herramienta de medición (por ejemplo, el píxel de Meta), hay que añadirla a la sección de cookies de `legal.html`.
+
 ### 2. Indexación en buscadores
 
 La web ya está abierta a los buscadores: `index.html` y `legal.html` no llevan `noindex`, y `robots.txt` apunta a `sitemap.xml`.
 
 Falta enviar la dirección del sitemap (`https://www.himnoticos.com/sitemap.xml`) en [Google Search Console](https://search.google.com/search-console), donde la web ya está verificada. Poner el enlace de la web en la bio de Instagram también ayuda a que Google la encuentre.
 
-### 3. Dominio propio
-
-La dirección de GitHub Pages (`https://www.himnoticos.com/`) aparece en varios sitios. Si la web pasa a un dominio propio, cambiarla en todos:
-
-- en el `<head>` de `index.html`: `canonical`, `og:url` y `og:image`;
-- en el mismo `<head>`, dentro de los datos estructurados (`url`, `image` y `logo`);
-- en `sitemap.xml`;
-- en `herramientas/dossier/dossier.html` (línea «Vídeos en directo y playlist completa»), y volver a generar el PDF.
-
-Además, el servidor de contratación solo atiende a la web que conoce: en Railway hay que poner el dominio nuevo en las variables `ORIGENES_PERMITIDOS` (por ejemplo `https://www.loshimnoticos.com`, sin barra final) y `WEB_URL` (la dirección completa de la home). Si no, el chat y el formulario dejarían de funcionar desde el dominio nuevo.
-
-### 4. Pasar la web a Cloudflare (mejora, sin fecha)
+### 3. Pasar la web a Cloudflare (mejora, sin fecha)
 
 Apuntado el 8 de diciembre de 2026. No es urgente: la web funciona bien como está. La idea es mover solo la web de GitHub Pages a Cloudflare Pages (plan gratuito), con el DNS del dominio en Cloudflare; el servidor de contratación se queda en Railway. Qué se gana:
 
@@ -171,7 +171,7 @@ Hacerlo después de la reescritura del historial del repositorio, no a la vez.
 
 ## Vídeos
 
-Las tarjetas de «En directo» abren el reproductor oficial de Instagram en una ventana sobre la página. El contenido de Instagram solo se carga al pulsar reproducir; antes no se hace ninguna petición a sus servidores, y por eso la web no necesita aviso de cookies. Sin JavaScript, cada tarjeta es un enlace normal al vídeo.
+Las tarjetas de «En directo» abren el reproductor oficial de Instagram en una ventana sobre la página. El contenido de Instagram solo se carga al pulsar reproducir; antes no se hace ninguna petición a sus servidores, así que no depende del aviso de cookies. Sin JavaScript, cada tarjeta es un enlace normal al vídeo.
 
 Para cambiar un vídeo: en `index.html`, sustituir el identificador del reel (en `href` y en `data-reel`) y su portada en `assets/img/videos/`.
 
