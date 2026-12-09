@@ -14,7 +14,7 @@
     googleAdsConversion: '', // conversión «solicitud» .... AW-XXXXXXXXXX/etiqueta (opcional)
     gtm: 'GTM-KHHLBSQZ',     // Etiqueta de Google (Analytics) de la banda
     metaPixel: '',           // Píxel de Meta ............. número de 15 o 16 cifras
-    clarity: ''              // Microsoft Clarity ......... código del proyecto (letras y números)
+    clarity: 'zqhqskdbyd'    // Microsoft Clarity ......... código del proyecto (letras y números)
   }, window.HIMNOTICOS_TAGS || {});   // (las pruebas automáticas inyectan aquí identificadores de mentira)
 
   const FORMAT = {
