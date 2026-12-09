@@ -132,14 +132,14 @@ Como contacto figuran el correo y el Instagram de la banda, los mismos de la web
 
 ### 1. Textos legales
 
-`legal.html` está completa y sin notas pendientes a la vista: datos del titular, plazo de conservación (12 meses), jurisdicción (ley española; juzgados del domicilio del consumidor y, en los demás casos, los de Valencia) y lista de cookies, que coincide con lo instalado (solo Google).
+`legal.html` está completa y sin notas pendientes a la vista: datos del titular, plazo de conservación (12 meses), jurisdicción (ley española; juzgados del domicilio del consumidor y, en los demás casos, los de Valencia) y lista de cookies, que coincide con lo instalado (Google y Microsoft Clarity).
 
 Quedan dos comprobaciones de la banda, que no son texto de la página:
 
 - Que la licencia de la tipografía Markind cubra el uso en web.
-- Revisar con asesoría las garantías y el contrato de encargo de los proveedores que tratan datos (Railway, Anthropic, Resend, Google y GitHub).
+- Revisar con asesoría las garantías y el contrato de encargo de los proveedores que tratan datos (Railway, Anthropic, Resend, Google, Microsoft y GitHub).
 
-Si se instala otra herramienta de medición (Clarity, píxel de Meta), hay que añadirla a la sección de cookies de `legal.html`.
+Si se instala otra herramienta de medición (por ejemplo, el píxel de Meta), hay que añadirla a la sección de cookies de `legal.html`.
 ### 2. Indexación en buscadores
 
 La web ya está abierta a los buscadores: `index.html` y `legal.html` no llevan `noindex`, y `robots.txt` apunta a `sitemap.xml`.
