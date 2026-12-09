@@ -12,7 +12,7 @@
     ga4: '',                 // Google Analytics 4 ........ G-XXXXXXXXXX
     googleAds: '',           // Google Ads ................ AW-XXXXXXXXXX
     googleAdsConversion: '', // conversión «solicitud» .... AW-XXXXXXXXXX/etiqueta (opcional)
-    gtm: 'GTM-KHHLBSQZ',     // Etiqueta de Google (Analytics) de la banda
+    gtm: 'GTM-5MSQXVCF',     // Etiqueta de Google (Analytics) de la banda
     metaPixel: '',           // Píxel de Meta ............. número de 15 o 16 cifras
     clarity: 'zqhqskdbyd'    // Microsoft Clarity ......... código del proyecto (letras y números)
   }, window.HIMNOTICOS_TAGS || {});   // (las pruebas automáticas inyectan aquí identificadores de mentira)
