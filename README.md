@@ -65,6 +65,7 @@ El formulario envía la solicitud al servidor de contratación (el mismo del cha
 - Sin JavaScript, el navegador envía el formulario a la dirección de su atributo `action` y el servidor contesta con una página («¡Recibido!» o el motivo del fallo) que enlaza de vuelta a la web.
 - Si el servidor cambia de dirección hay que cambiarla en esos dos sitios de `index.html`: el `data-api` del chat y el `action` del formulario.
 - Contra el correo basura hay un campo trampa oculto (`_honey`) y, en el servidor, un tope de solicitudes por visitante y día.
+- Si la persona deja un correo, recibe además un acuse de recibo automático, igual que por el chat. Su texto está en `servidor/src/acuse.js` (ver «Acuse de recibo» en `servidor/README.md`).
 
 ## Chat de contratación
 

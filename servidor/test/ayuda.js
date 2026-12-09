@@ -47,12 +47,20 @@ export function scriptedAi(script = []) {
   };
 }
 
-export function fakeMailer({ failTimes = 0 } = {}) {
+export function fakeMailer({ failTimes = 0, failAcks = false } = {}) {
   const sent = [];
+  const acks = [];
   let failures = failTimes;
   return {
     sent,
+    acks,
     attempts: 0,
+    failAcks,   // se puede cambiar a mitad de una prueba
+    async sendAck(mail) {
+      if (this.failAcks) throw Object.assign(new Error('fallo simulado del acuse'), { status: 403, code: 'simulado' });
+      acks.push(mail);
+      return { id: `acuse-${acks.length}` };
+    },
     async send(mail) {
       this.attempts += 1;
       if (failures > 0) {

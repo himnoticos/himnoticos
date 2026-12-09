@@ -15,7 +15,7 @@ test('GET /health responde sin necesidad de origen', async t => {
   t.after(s.close);
   const res = await fetch(`${s.base}/health`);
   assert.equal(res.status, 200);
-  assert.deepEqual(await res.json(), { ok: true, servicio: 'himnoticos-contratacion' });
+  assert.deepEqual(await res.json(), { ok: true, servicio: 'himnoticos-contratacion', acuses: { enviados: 0, fallos: 0 } });
   assert.equal(res.headers.get('cache-control'), 'no-store');
 });
 

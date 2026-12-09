@@ -37,6 +37,25 @@ test('manda la petición que espera Resend', async () => {
   });
 });
 
+test('el acuse de recibo va a la persona, con el nombre de la banda como remitente', async () => {
+  const { mailer, calls } = mailerWith([json(200, { id: 'acuse-1' })], { ackFrom: 'Los Himnóticos <contrataciones@himnoticos.com>' });
+  assert.deepEqual(await mailer.sendAck({ to: 'marta@example.com', subject: 'Recibido', text: 'Texto', html: '<p>Texto</p>', replyTo: 'banda@example.com', idempotencyKey: 'chat-abc-1-acuse' }), { id: 'acuse-1' });
+
+  const { init } = calls[0];
+  assert.equal(init.headers['Idempotency-Key'], 'chat-abc-1-acuse');
+  assert.deepEqual(JSON.parse(init.body), {
+    from: 'Los Himnóticos <contrataciones@himnoticos.com>', to: ['marta@example.com'], subject: 'Recibido', text: 'Texto', html: '<p>Texto</p>', reply_to: 'banda@example.com',
+  });
+});
+
+test('el correo a la banda no puede ir a otro destinatario aunque se le pida', async () => {
+  const { mailer, calls } = mailerWith([json(200, { id: 'x' })]);
+  await mailer.send({ ...MAIL, to: 'otro@example.com', from: 'Otro <otro@example.com>' });
+  const sent = JSON.parse(calls[0].init.body);
+  assert.deepEqual(sent.to, ['banda@example.com']);
+  assert.equal(sent.from, 'Web <onboarding@resend.dev>');
+});
+
 test('sin correo del cliente no se manda reply_to', async () => {
   const { mailer, calls } = mailerWith([json(200, { id: 'x' })]);
   await mailer.send({ ...MAIL, replyTo: undefined });

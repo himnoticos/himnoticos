@@ -30,7 +30,8 @@ const texts = contact => ({
   },
 });
 
-export function createChat({ ai, mailer, config, limiters, now = Date.now, log = () => {}, onClose = null }) {
+// `acknowledge` manda el acuse de recibo a quien ha dejado su correo (si no se pasa, no hay acuse).
+export function createChat({ ai, mailer, config, limiters, now = Date.now, log = () => {}, onClose = null, acknowledge = null }) {
   const { limits } = config;
   const ttl = limits.sessionMinutes * 60_000;
   const T = texts(config.contactEmail);
@@ -172,9 +173,10 @@ export function createChat({ ai, mailer, config, limiters, now = Date.now, log =
       limiters.mailIp.take(ip);
       limiters.mailDay.take('all');
       session.mails += 1;
+      const key = `chat-${session.id}-${session.mails}`;
       try {
         const mail = composeEmail(checked.data, { origen: 'chat', conversacion: transcript(session) });
-        await mailer.send({ ...mail, idempotencyKey: `chat-${session.id}-${session.mails}` });
+        await mailer.send({ ...mail, idempotencyKey: key });
       } catch (error) {
         limiters.mailIp.giveBack(ip);
         limiters.mailDay.giveBack('all');
@@ -186,6 +188,7 @@ export function createChat({ ai, mailer, config, limiters, now = Date.now, log =
       }
 
       log('solicitud_enviada', { session: session.id.slice(0, 8), origen: 'chat', evento: checked.data.evento });
+      acknowledge?.(checked.data, { key, origen: 'chat' });
       result('Solicitud enviada a la banda. La conversación ha terminado.', false);
       session.done = true;
       session.sent = true;

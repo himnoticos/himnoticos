@@ -5,6 +5,8 @@ Pequeño servidor (Node, sin frameworks) que recibe las solicitudes de contratac
 - **El chat**: un asistente con IA (Claude Haiku) toma nota del nombre, de un contacto y de lo que la persona quiera contar, y se lo pasa a la banda. No entrevista: a la banda no le gustan los bots y prefiere hablar ella con la gente.
 - **El formulario**: los mismos datos, rellenados a mano, sin IA.
 
+Quien deja un correo recibe además un acuse de recibo automático.
+
 La web es estática y está en GitHub Pages; este servidor vive aparte (Railway) porque las claves de la IA y del correo no pueden estar en una página pública.
 
 > Estado: desplegado en Railway y probado de punta a punta con Claude y Resend reales. Lo usan el chat y el formulario de la web.
@@ -13,8 +15,19 @@ La web es estática y está en GitHub Pages; este servidor vive aparte (Railway)
 
 - El asistente solo sabe lo que está publicado en la web. **No da precios ni disponibilidad**: lo apunta en el mensaje y dice que se lo cuenta la banda al contactar.
 - Tanto por el chat como por el formulario basta con el nombre y un contacto (teléfono o correo): la banda pregunta el resto al responder. El chat envía en cuanto los tiene, sin pedir confirmación; si la persona cuenta el tipo de evento, la fecha o el lugar, viajan con el mensaje, pero no se le preguntan.
-- El correo va siempre al buzón de destino (`CORREO_DESTINO`); el chat no puede escribir a nadie más. Lleva los datos, la conversación completa y, si la persona dejó su correo, basta con darle a «Responder».
+- La solicitud va siempre al buzón de destino (`CORREO_DESTINO`). Lleva los datos, la conversación completa y, si la persona dejó su correo, basta con darle a «Responder». El único correo que sale hacia otra dirección es el acuse de recibo, con un texto fijo que ni el chat ni quien escribe pueden cambiar.
 - Las conversaciones no se guardan en disco: viven en memoria y se borran a los 45 minutos sin actividad (o si el servidor se reinicia). En el registro no se escribe su contenido. Lo único que se guarda es una ficha de resumen sin datos personales de cada una (ver más abajo).
+
+## Acuse de recibo
+
+Cuando una solicitud sale hacia la banda, por el chat o por el formulario, y la persona ha dejado un correo, recibe un mensaje automático: que ha llegado, que no hace falta repetirla y que contesta una persona de la banda. Quien solo deja un teléfono no recibe nada.
+
+- **El texto** está al principio de `src/acuse.js`, y es fijo: no lleva el nombre ni nada de lo que la persona ha escrito. Así nadie puede usar la web para hacerle llegar un texto suyo a un tercero con el remitente de la banda.
+- **Remitente:** la misma dirección que el resto de los correos, con el nombre «Los Himnóticos». Si la persona responde, la respuesta va al correo de contacto de la banda (`CORREO_CONTACTO`).
+- **Como mucho, uno al día por dirección**, para que nadie pueda llenarle el buzón a otra persona. Además solo sale si la solicitud ha llegado a la banda, así que también cuentan los topes de solicitudes.
+- Sale en segundo plano y no retrasa la respuesta. Si falla, la solicitud llega igual y el fallo queda en el registro como `acuse_fallido` (sin la dirección).
+- `GET /health` enseña `"acuses": { "enviados", "fallos" }`, contados desde el último arranque.
+- Se apaga con la variable `ACUSE_DE_RECIBO=0`.
 
 ## Resumen de las conversaciones (para el informe)
 
@@ -54,7 +67,7 @@ Los **lunes a las 9:00 (hora de Madrid)** el servidor manda un correo al buzón 
 
 | Ruta | Para qué |
 |---|---|
-| `GET /health` | Comprobación de vida. Devuelve `{"ok":true}` y, en Railway, la versión desplegada (`version`, el commit). |
+| `GET /health` | Comprobación de vida. Devuelve `{"ok":true}` y, en Railway, la versión desplegada (`version`, el commit). También cuenta los acuses de recibo, los resúmenes guardados y el último informe. |
 | `POST /chat` | Un mensaje del chat. Entra `{ "message": "…", "sessionId": "…" }` (sin `sessionId` en el primer mensaje) y sale `{ "sessionId", "reply", "done", "sent" }`. `done` indica que la conversación ha terminado y `sent` que el correo ha salido. Si algo falla, la respuesta trae igualmente un `reply` con un texto para mostrar y un `error` con el motivo. |
 | `POST /solicitud` | El formulario. Entra `{ nombre, contacto, evento, privacidad, _honey }` (los campos del formulario de la web) y sale `{ "ok": true }` o `{ "ok": false, "message", "campos" }`. `contacto` es un teléfono o un correo, lo que la persona prefiera; `evento` es opcional. También admite `email`, `telefono`, `fecha`, `lugar` y `mensaje` por separado. |
 
@@ -100,7 +113,8 @@ Las claves se ponen **solo en Railway** (pestaña Variables del servicio). No va
 | `RESEND_API_KEY` | Sí | Clave de Resend (resend.com), el servicio que envía el correo. |
 | `CORREO_DESTINO` | No | Buzón al que llegan las solicitudes. Por defecto, `himnoticos@gmail.com`. No se muestra nunca al público. |
 | `CORREO_CONTACTO` | No | Correo de la banda que el chat da a quien escribe («si falla, escribe a…»). Por defecto, `himnoticos@gmail.com`. |
-| `CORREO_REMITENTE` | No | Remitente. Por defecto, `Web de Los Himnóticos <onboarding@resend.dev>`. |
+| `CORREO_REMITENTE` | No | Remitente. Por defecto, `Web de Los Himnóticos <contrataciones@himnoticos.com>`. Su dominio tiene que estar verificado en Resend. |
+| `ACUSE_DE_RECIBO` | No | Con `0`, quien deja su correo no recibe el acuse de recibo. |
 | `ORIGENES_PERMITIDOS` | No | Webs que pueden llamar al servidor, separadas por comas. Por defecto, `https://www.himnoticos.com`. Si la web pasa a un dominio propio hay que añadirlo aquí. |
 | `WEB_URL` | No | Dirección de la web, para el enlace de vuelta de la página que ve quien envía el formulario sin JavaScript. Por defecto, `https://www.himnoticos.com/`. |
 | `MODELO_CLAUDE` | No | Por defecto, `claude-haiku-5-5`. |
@@ -110,9 +124,15 @@ Las claves se ponen **solo en Railway** (pestaña Variables del servicio). No va
 
 El resto (límites) tiene valores por defecto razonables; están en `src/config.js` y en `.env.example`.
 
-### El correo, sin dominio propio
+### El correo, desde el dominio de la banda
 
-Resend, mientras no se verifique un dominio, solo deja enviar **desde** `onboarding@resend.dev` y **hacia el correo con el que se creó la cuenta**. Por eso la cuenta de Resend hay que crearla con el correo de la banda (`himnoticos@gmail.com`). El plan gratuito da 100 correos al día y 3.000 al mes, de sobra. No se usa SMTP porque Railway lo bloquea en los planes Free, Trial y Hobby.
+Los correos salen de `contrataciones@himnoticos.com`. Para eso el dominio `himnoticos.com` está verificado en Resend (*Domains*), con tres registros en el DNS del dominio, que está en Namecheap: `send` (CNAME, el que Resend llama SPF), `resend._domainkey` (TXT, la firma DKIM) y `_dmarc` (TXT). Si el DNS se muda (por ejemplo, a Cloudflare), hay que copiarlos tal cual, y el CNAME sin proxy.
+
+`contrataciones@himnoticos.com` es solo un remitente: no hace falta que exista como buzón, porque las respuestas van a otra dirección (al correo de la persona, en las solicitudes; al de contacto de la banda, en los acuses).
+
+Si algún día el dominio dejara de estar verificado, Resend rechazaría los envíos (`correo_403`). Para salir del paso se puede poner `CORREO_REMITENTE` = `Web de Los Himnóticos <onboarding@resend.dev>`: con ese remitente de pruebas Resend solo deja escribir **al correo con el que se creó la cuenta**, así que las solicitudes seguirían llegando si `CORREO_DESTINO` es ese correo, pero los acuses no saldrían.
+
+El plan gratuito de Resend da 100 correos al día y 3.000 al mes, de sobra. No se usa SMTP porque Railway lo bloquea en los planes Free, Trial y Hobby.
 
 ## Despliegue en Railway
 
@@ -138,10 +158,13 @@ Con Claude Haiku una conversación entera cuesta bastante menos de un céntimo. 
 | Llamadas a la IA al día, en total | 1.500 | `LIMITE_MENSAJES_DIA` |
 | Mensajes por conversación | 24 | `LIMITE_TURNOS` |
 | Caracteres por mensaje | 1.000 | `LIMITE_CARACTERES` |
-| Correos por visitante y día | 4 | `LIMITE_CORREOS_IP_DIA` |
-| Correos al día, en total | 20 | `LIMITE_CORREOS_DIA` |
+| Solicitudes por visitante y día | 4 | `LIMITE_CORREOS_IP_DIA` |
+| Solicitudes al día, en total | 20 | `LIMITE_CORREOS_DIA` |
+| Acuses de recibo por dirección y día | 1 | (fijo) |
 
-Conviene poner además un límite de gasto mensual en la consola de Anthropic.
+Cada solicitud son, como mucho, dos correos: el de la banda y el acuse. Con los topes por defecto, 40 al día.
+
+Además hay un límite de gasto mensual puesto en la consola de Anthropic.
 
 ## Archivos
 
@@ -152,6 +175,7 @@ src/app.js        rutas HTTP, orígenes permitidos y formulario
 src/chat.js       la conversación: sesiones, llamada a Claude y envío
 src/prompt.js     instrucciones del asistente y su herramienta
 src/solicitud.js  validación de los datos y redacción del correo
+src/acuse.js      acuse de recibo para quien deja su correo
 src/resumen.js    resumen sin datos personales de cada conversación del chat
 src/almacen.js    guardado en disco de esos resúmenes
 src/informe.js    informe semanal del chat que se manda a la banda
@@ -161,4 +185,4 @@ src/simulacro.js  IA y correo de mentira para probar
 test/             pruebas
 ```
 
-Para cambiar lo que dice o sabe el asistente se edita `src/prompt.js`. Los textos fijos (la confirmación del envío y los avisos de error) están al principio de `src/chat.js`.
+Para cambiar lo que dice o sabe el asistente se edita `src/prompt.js`. Los textos fijos (la confirmación del envío y los avisos de error) están al principio de `src/chat.js`, y el del acuse de recibo, al principio de `src/acuse.js`.

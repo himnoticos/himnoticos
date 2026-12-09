@@ -3,7 +3,9 @@
 //   POST /chat       un mensaje del chat  -> respuesta del asistente
 //   POST /solicitud  el formulario de la web -> el mismo correo que manda el chat
 //                    (en JSON desde el script de la web; como formulario normal si el navegador no tiene JavaScript)
+// Quien deja su correo, por el chat o por el formulario, recibe además un acuse de recibo.
 
+import { createAcknowledger } from './acuse.js';
 import { createChat } from './chat.js';
 import { mailFailureCode } from './correo.js';
 import { createReporter } from './informe.js';
@@ -106,6 +108,8 @@ export function createApp({ ai, mailer, config, now = Date.now, log = () => {}, 
     chatDay: createLimiter({ max: limits.chatPerDay, windowMs: DAY, now }),
     mailIp: createLimiter({ max: limits.mailsPerIpDay, windowMs: DAY, now }),
     mailDay: createLimiter({ max: limits.mailsPerDay, windowMs: DAY, now }),
+    // Acuses de recibo: uno al día por dirección
+    ackAddress: createLimiter({ max: 1, windowMs: DAY, now }),
   };
   // Cuántas fichas se han guardado desde el arranque: se enseña en /health para saber que funciona
   const fichas = { guardadas: 0, sinResumen: 0, fallos: 0 };
@@ -122,7 +126,9 @@ export function createApp({ ai, mailer, config, now = Date.now, log = () => {}, 
     },
   };
   const onClose = store ? createSummarizer({ ai, config, limiter: limiters.chatDay, store: counted, now, log }) : null;
-  const chat = createChat({ ai, mailer, config, limiters, now, log, onClose });
+  // Acuse de recibo para quien deja su correo (los contadores se enseñan en /health)
+  const acker = config.ack ? createAcknowledger({ mailer, config, limiter: limiters.ackAddress, log }) : null;
+  const chat = createChat({ ai, mailer, config, limiters, now, log, onClose, acknowledge: acker?.acknowledge });
   // Informe semanal para la banda, con las fichas guardadas
   const reporter = store?.list && store?.state ? createReporter({ store, mailer, now, log }) : null;
   let lastSweep = 0;
@@ -189,8 +195,9 @@ export function createApp({ ai, mailer, config, now = Date.now, log = () => {}, 
     limiters.mailIp.take(ip);
     limiters.mailDay.take('all');
     mailCount += 1;
+    const key = `form-${now()}-${mailCount}`;
     try {
-      await mailer.send({ ...composeEmail(checked.data, { origen: 'formulario' }), idempotencyKey: `form-${now()}-${mailCount}` });
+      await mailer.send({ ...composeEmail(checked.data, { origen: 'formulario' }), idempotencyKey: key });
     } catch (error) {
       limiters.mailIp.giveBack(ip);
       limiters.mailDay.giveBack('all');
@@ -198,6 +205,7 @@ export function createApp({ ai, mailer, config, now = Date.now, log = () => {}, 
       return { status: 502, body: { ok: false, error: 'envio_fallido', detalle: mailFailureCode(error), message: `No se ha podido enviar. Inténtalo de nuevo en un minuto o escribe a ${config.contactEmail}.` } };
     }
     log('solicitud_enviada', { origen: 'formulario', evento: checked.data.evento });
+    acker?.acknowledge(checked.data, { key, origen: 'formulario' });
     return { status: 200, body: { ok: true } };
   }
 
@@ -214,7 +222,7 @@ export function createApp({ ai, mailer, config, now = Date.now, log = () => {}, 
       }
 
       if (req.method === 'GET' && (path === '/health' || path === '/')) {
-        return send(res, 200, { ok: true, servicio: 'himnoticos-contratacion', ...(config.version ? { version: config.version } : {}), ...(config.simulacro ? { simulacro: true } : {}), ...(store ? { resumenes: fichas } : {}), ...(reporter ? { informe: reporter.status() } : {}) });
+        return send(res, 200, { ok: true, servicio: 'himnoticos-contratacion', ...(config.version ? { version: config.version } : {}), ...(config.simulacro ? { simulacro: true } : {}), ...(store ? { resumenes: fichas } : {}), ...(reporter ? { informe: reporter.status() } : {}), ...(acker ? { acuses: acker.counts } : {}) });
       }
 
       const isApi = path === '/chat' || path === '/solicitud';
@@ -258,12 +266,12 @@ export function createApp({ ai, mailer, config, now = Date.now, log = () => {}, 
   }
 
   // Para el arranque: `sweep` retira las conversaciones caducadas aunque no entre nadie (así se resumen
-  // a su hora), `drain` cierra las que queden abiertas al parar el servidor y `report` manda el informe
-  // semanal si toca.
+  // a su hora), `drain` cierra las que queden abiertas al parar el servidor (y espera a los acuses que
+  // estén saliendo) y `report` manda el informe semanal si toca.
   return Object.assign(handler, {
     sweep: () => chat.sweep(true),
-    drain: () => chat.closeAll(),
-    idle: () => chat.idle(),
+    drain: () => Promise.all([chat.closeAll(), acker?.idle()]),
+    idle: () => Promise.all([chat.idle(), acker?.idle()]),
     report: async () => (reporter ? reporter.tick() : 'sin_almacen'),
   });
 }

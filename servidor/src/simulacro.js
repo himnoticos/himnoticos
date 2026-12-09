@@ -93,8 +93,15 @@ export function createFakeAi({ delayMs = 350 } = {}) {
 /** Correo simulado: lo imprime en la consola y guarda el último, sin enviar nada. */
 export function createConsoleMailer({ print = console.log } = {}) {
   const sent = [];
+  const acks = [];
   return {
     sent,
+    acks,
+    async sendAck(mail) {
+      acks.push(mail);
+      print(`\n===== ACUSE DE RECIBO SIMULADO (no se envía) =====\nPara: ${mail.to}\nAsunto: ${mail.subject}\nResponder a: ${mail.replyTo || '—'}\n\n${mail.text}\n==================================================\n`);
+      return { id: `simulacro-acuse-${acks.length}` };
+    },
     async send(mail) {
       if (/#fallocorreo/.test(mail.text)) throw new Error('Fallo de correo simulado');
       sent.push(mail);

@@ -25,7 +25,7 @@ const ai = config.simulacro
 
 const mailer = config.simulacro
   ? createConsoleMailer()
-  : createResendMailer({ apiKey: config.resendApiKey, from: config.mailFrom, to: config.mailTo });
+  : createResendMailer({ apiKey: config.resendApiKey, from: config.mailFrom, ackFrom: config.ackFrom, to: config.mailTo });
 
 // Resúmenes de las conversaciones del chat (para el informe de la banda). Se guardan en disco si hay
 // carpeta para ello (en Railway, el volumen del servicio). Si no la hay o no se puede escribir en ella,
