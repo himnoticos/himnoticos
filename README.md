@@ -145,11 +145,11 @@ Como contacto figuran el correo y el Instagram de la banda, los mismos de la web
 
 ### 1. Textos legales
 
-`legal.html` está completa y sin notas pendientes a la vista: datos del titular, plazo de conservación (12 meses), jurisdicción (ley española; juzgados del domicilio del consumidor y, en los demás casos, los de Valencia) y lista de cookies, que coincide con lo instalado (Google y Microsoft Clarity).
+`legal.html` está completa y sin notas pendientes a la vista: datos del titular, plazo de conservación (12 meses), jurisdicción (ley española; juzgados del domicilio del consumidor y, en los demás casos, los de Valencia) y lista de cookies, que coincide con lo instalado (Google Analytics y Microsoft Clarity).
 
 Queda una comprobación de la banda, que no es texto de la página: revisar con asesoría las garantías y el contrato de encargo de los proveedores que tratan datos (Railway, Anthropic, Resend, Google, Microsoft y GitHub).
 
-Si se instala otra herramienta de medición (por ejemplo, el píxel de Meta), hay que añadirla a la sección de cookies de `legal.html`.
+Si se instala otra herramienta de medición, hay que añadirla a la sección de cookies de `legal.html`. Si es de publicidad (el píxel de Meta, Google Ads o Tag Manager), hay que volver a poner además el apartado «Publicidad» y sus menciones en el resto de la página: se quitaron en diciembre de 2026 porque no había ninguna instalada.
 
 ### 2. Indexación en buscadores
 
