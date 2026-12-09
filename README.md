@@ -11,7 +11,7 @@ sitemap.xml           mapa del sitio para buscadores
 css/styles.css        estilos
 js/main.js            animaciones e interacciones
 js/consent.js         aviso de cookies y carga de las herramientas de medición y publicidad
-assets/fonts/         tipografías autoalojadas (Archivo, libre; Markind recta e itálica, comercial)
+assets/fonts/         tipografías autoalojadas (Archivo, libre; Markind recta e itálica, comercial con licencia web)
 assets/img/           favicon, imagen para compartir, fotos de la banda y portadas de los vídeos
 assets/video/         vídeo de fondo del hero y su imagen fija
 assets/docs/          dossier para promotores, en PDF
@@ -112,7 +112,7 @@ Si se añade un texto nuevo, que use una de esas combinaciones: nada de `font-st
 
 Las mayúsculas las pone el CSS (`text-transform`), así que en `index.html` los textos se escriben con mayúsculas y minúsculas normales. Para que un titular nuevo salga en Markind basta con usar las clases `h-xl` o `h-xxl`, y `goth` para la parte de acento.
 
-Markind es una tipografía comercial, usada con los archivos que aportó la banda: su uso en la web depende de que la licencia de la banda cubra el uso web. En el repositorio solo van subconjuntos latinos en WOFF2.
+Markind es una tipografía comercial y no es de libre distribución. Su uso en la web está cubierto por la licencia Webfont de Say Studio, comprada en diciembre de 2026; el logo y el dossier en PDF se apoyan en los archivos y la licencia que aportó la banda. El detalle está en `assets/fonts/LICENCIAS.txt`. En el repositorio solo van subconjuntos latinos en WOFF2.
 
 ## Dossier para promotores
 
@@ -134,10 +134,7 @@ Como contacto figuran el correo y el Instagram de la banda, los mismos de la web
 
 `legal.html` está completa y sin notas pendientes a la vista: datos del titular, plazo de conservación (12 meses), jurisdicción (ley española; juzgados del domicilio del consumidor y, en los demás casos, los de Valencia) y lista de cookies, que coincide con lo instalado (solo Google).
 
-Quedan dos comprobaciones de la banda, que no son texto de la página:
-
-- Que la licencia de la tipografía Markind cubra el uso en web.
-- Revisar con asesoría las garantías y el contrato de encargo de los proveedores que tratan datos (Railway, Anthropic, Resend, Google y GitHub).
+Queda una comprobación de la banda, que no es texto de la página: revisar con asesoría las garantías y el contrato de encargo de los proveedores que tratan datos (Railway, Anthropic, Resend, Google y GitHub).
 
 Si se instala otra herramienta de medición (Clarity, píxel de Meta), hay que añadirla a la sección de cookies de `legal.html`.
 ### 2. Indexación en buscadores
