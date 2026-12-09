@@ -49,6 +49,12 @@ La web está en el dominio de la banda, `www.himnoticos.com`: lo fija el archivo
 
 Además, el servidor de contratación solo atiende a la web que conoce: en Railway habría que poner el dominio nuevo en las variables `ORIGENES_PERMITIDOS` (sin barra final) y `WEB_URL` (la dirección completa de la home). Si no, el chat y el formulario dejarían de funcionar desde el dominio nuevo.
 
+## Buscadores
+
+La web está abierta a los buscadores: `index.html` y `legal.html` no llevan `noindex`, `robots.txt` apunta a `sitemap.xml` y el sitemap (`https://www.himnoticos.com/sitemap.xml`) está enviado en [Google Search Console](https://search.google.com/search-console) desde diciembre de 2026, donde la web está verificada. Poner el enlace de la web en la bio de Instagram también ayuda a que Google la encuentre.
+
+Si se añade una página nueva, hay que sumarla a `sitemap.xml`; si cambia el contenido de la home, actualizar su fecha (`lastmod`).
+
 ## Formulario
 
 El formulario envía la solicitud al servidor de contratación (el mismo del chat, en Railway; ver [`servidor/README.md`](servidor/README.md)), que valida los datos y manda el correo a la banda. No hay nada que activar ni ninguna cuenta de terceros que mantener aparte de las del servidor.
@@ -149,13 +155,7 @@ Queda una comprobación de la banda, que no es texto de la página: revisar con 
 
 Si se instala otra herramienta de medición, hay que añadirla a la sección de cookies de `legal.html`. Si es de publicidad (el píxel de Meta, Google Ads o Tag Manager), hay que volver a poner además el apartado «Publicidad» y sus menciones en el resto de la página: se quitaron en diciembre de 2026 porque no había ninguna instalada.
 
-### 2. Indexación en buscadores
-
-La web ya está abierta a los buscadores: `index.html` y `legal.html` no llevan `noindex`, y `robots.txt` apunta a `sitemap.xml`.
-
-Falta enviar la dirección del sitemap (`https://www.himnoticos.com/sitemap.xml`) en [Google Search Console](https://search.google.com/search-console), donde la web ya está verificada. Poner el enlace de la web en la bio de Instagram también ayuda a que Google la encuentre.
-
-### 3. Pasar la web a Cloudflare (mejora, sin fecha)
+### 2. Pasar la web a Cloudflare (mejora, sin fecha)
 
 Apuntado el 8 de diciembre de 2026. No es urgente: la web funciona bien como está. La idea es mover solo la web de GitHub Pages a Cloudflare Pages (plan gratuito), con el DNS del dominio en Cloudflare; el servidor de contratación se queda en Railway. Qué se gana:
 
