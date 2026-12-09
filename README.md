@@ -75,8 +75,6 @@ Como la web es estática y las claves no pueden estar en una página pública, e
 - **Privacidad.** La conversación se guarda solo en la pestaña del visitante (para no perderla al recargar) y, en el servidor, en memoria durante 45 minutos como máximo. Al cerrarse, el servidor guarda 90 días un resumen de una o dos frases sin datos personales, para el informe de la banda (ver `servidor/README.md`); la política de privacidad lo explica. El panel avisa de que se habla con una IA y enlaza la política de privacidad.
 - Sin JavaScript el chat no aparece y queda el formulario.
 
-Pendiente antes del lanzamiento: que el correo de las solicitudes llegue al buzón de la banda (ver «El correo, sin dominio propio» en `servidor/README.md`).
-
 ## Cookies, medición y publicidad
 
 Todo está en `js/consent.js`. La regla es una: **nada de Google, Meta ni Microsoft se carga hasta que la persona lo acepta**, y solo lo que acepta.
