@@ -2,5 +2,7 @@ Archivo — Copyright 2020 The Archivo Project Authors (https://github.com/Omnib
 Se distribuye bajo la SIL Open Font License 1.1 (https://openfontlicense.org). Archivo obtenido de Fontsource (subconjunto latin).
 
 Markind y Markind Italic — Copyright (c) 2024 Sayins / Say Studio. Todos los derechos reservados.
-Tipografía comercial, la misma del logo de la banda. Se usa con los archivos y la licencia aportados por la banda;
-no es de libre distribución. Los archivos son subconjuntos latinos en WOFF2 generados a partir de los originales.
+Tipografía comercial, la misma del logo de la banda; no es de libre distribución.
+Uso en la web (@font-face en himnoticos.com): licencia Webfont de Say Studio, comprada en diciembre de 2026.
+Logo y dossier en PDF: archivos y licencia aportados por la banda.
+Los archivos son subconjuntos latinos en WOFF2 generados a partir de los originales.
