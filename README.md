@@ -92,7 +92,7 @@ Todo está en `js/consent.js`. La regla es una: **nada de Google, Meta ni Micros
 | `googleAdsConversion` | Conversión «solicitud» de Google Ads (opcional) | `AW-XXXXXXXXXX/etiqueta` | Publicidad |
 | `gtm` | Google Tag Manager | `GTM-XXXXXXX` | Las dos |
 
-Ahora mismo están puestos dos: `gtm` (la etiqueta de Google, creada en la cuenta de la banda) y `clarity`. Los que quedan vacíos no se cargan. **Mientras no haya ninguno, el aviso no aparece**, porque no hay nada que consentir. Para verlo antes de tener identificadores: añadir `?cookies=ver` a la dirección de la web.
+Ahora mismo están puestos dos: `ga4` (Google Analytics, en la cuenta de la banda) y `clarity`. Los que quedan vacíos no se cargan. **Mientras no haya ninguno, el aviso no aparece**, porque no hay nada que consentir. Para verlo antes de tener identificadores: añadir `?cookies=ver` a la dirección de la web.
 
 Cómo funciona:
 
