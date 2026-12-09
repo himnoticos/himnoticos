@@ -26,6 +26,19 @@ test('en simulacro no hacen falta claves; sin simulacro, sí', () => {
   assert.equal(loadConfig({}).contactEmail, 'himnoticos@gmail.com');
 });
 
+test('en simulacro el acuse de recibo también se imprime, sin enviarse', async t => {
+  const s = await simulacro();
+  t.after(s.close);
+
+  const end = await s.chat('soy Marta, escribidme a marta@example.com', undefined, LOCAL);
+  assert.equal(end.body.sent, true);
+  await s.app.idle();
+  assert.equal(s.mailer.acks.length, 1);
+  const printed = s.printed.find(text => /ACUSE DE RECIBO SIMULADO \(no se envía\)/.test(text));
+  assert.match(printed, /Para: marta@example\.com/);
+  assert.match(printed, /Recibido alto y claro/);
+});
+
 test('el guion simulado toma nombre y contacto y «envía» el mensaje sin más preguntas', async t => {
   const s = await simulacro();
   t.after(s.close);

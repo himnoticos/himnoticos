@@ -8,9 +8,14 @@ const int = (value, fallback, { min = 0, max = Number.MAX_SAFE_INTEGER } = {}) =
 
 const list = value => String(value ?? '').split(',').map(s => s.trim().replace(/\/+$/, '')).filter(Boolean);
 
+// La dirección de un remitente escrito como «Nombre <correo@dominio>» (o solo la dirección)
+const address = sender => (/<([^<>]+)>\s*$/.exec(sender) || [null, sender])[1].trim();
+
 export function loadConfig(env = process.env) {
   const simulacro = env.SIMULACRO === '1';
   const origins = list(env.ORIGENES_PERMITIDOS);
+  // Remitente: una dirección del dominio de la banda, que tiene que estar verificado en Resend
+  const mailFrom = env.CORREO_REMITENTE || 'Web de Los Himnóticos <contrataciones@himnoticos.com>';
 
   return {
     simulacro,
@@ -29,7 +34,11 @@ export function loadConfig(env = process.env) {
     mailTo: env.CORREO_DESTINO || 'himnoticos@gmail.com',
     // Correo de contacto de la banda que el chat sí da a quien escribe. Es independiente del anterior.
     contactEmail: env.CORREO_CONTACTO || 'himnoticos@gmail.com',
-    mailFrom: env.CORREO_REMITENTE || 'Web de Los Himnóticos <onboarding@resend.dev>',
+    mailFrom,
+    // Acuse de recibo para quien deja su correo: sale de la misma dirección, con el nombre de la banda.
+    // Se apaga con ACUSE_DE_RECIBO=0.
+    ackFrom: `Los Himnóticos <${address(mailFrom)}>`,
+    ack: env.ACUSE_DE_RECIBO !== '0',
 
     // Resúmenes de las conversaciones del chat (para el informe de la banda): carpeta donde se guardan y
     // días que se conservan. En Railway la carpeta sale sola del volumen del servicio; sin carpeta no se guardan.

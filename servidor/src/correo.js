@@ -1,7 +1,7 @@
-// Envío del correo a la banda a través de la API HTTPS de Resend.
+// Envío del correo a través de la API HTTPS de Resend.
 // (Railway no permite SMTP saliente en los planes Free, Trial y Hobby, así que no se usa SMTP.)
-// Sin dominio propio verificado, Resend solo deja escribir al correo de la propia cuenta:
-// por eso la cuenta de Resend debe crearse con el correo de la banda.
+// Se envía desde el dominio de la banda, verificado en Resend. Con el remitente de pruebas de Resend
+// (onboarding@resend.dev) solo se puede escribir al correo de la propia cuenta: los acuses no saldrían.
 
 const ENDPOINT = 'https://api.resend.com/emails';
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -19,7 +19,7 @@ export class MailError extends Error {
 /** Código corto del fallo de envío para diagnosticar desde fuera (solo el estado HTTP, sin textos ni datos). */
 export const mailFailureCode = error => `correo_${Number.isInteger(error?.status) ? error.status : 'sin_conexion'}`;
 
-export function createResendMailer({ apiKey, from, to, fetchImpl = fetch, timeoutMs = 15000, retries = 1, retryDelayMs = 700 }) {
+export function createResendMailer({ apiKey, from, to, ackFrom = from, fetchImpl = fetch, timeoutMs = 15000, retries = 1, retryDelayMs = 700 }) {
   async function attempt(payload, idempotencyKey) {
     let res;
     try {
@@ -47,18 +47,27 @@ export function createResendMailer({ apiKey, from, to, fetchImpl = fetch, timeou
     });
   }
 
-  return {
-    /** Envía el correo. `idempotencyKey` evita duplicados si hay que reintentar. */
-    async send({ subject, text, html, replyTo, idempotencyKey }) {
-      const payload = { from, to: [to], subject, text, html, ...(replyTo ? { reply_to: replyTo } : {}) };
-      for (let i = 0; ; i += 1) {
-        try {
-          return await attempt(payload, idempotencyKey);
-        } catch (error) {
-          if (!(error instanceof MailError) || !error.retryable || i >= retries) throw error;
-          await wait(retryDelayMs);
-        }
+  // `idempotencyKey` evita duplicados si hay que reintentar.
+  async function deliver(payload, idempotencyKey) {
+    for (let i = 0; ; i += 1) {
+      try {
+        return await attempt(payload, idempotencyKey);
+      } catch (error) {
+        if (!(error instanceof MailError) || !error.retryable || i >= retries) throw error;
+        await wait(retryDelayMs);
       }
+    }
+  }
+  const body = ({ subject, text, html, replyTo }) => ({ subject, text, html, ...(replyTo ? { reply_to: replyTo } : {}) });
+
+  return {
+    /** Envía un correo a la banda (solicitudes e informe): siempre al buzón de destino, nunca a otro sitio. */
+    async send({ idempotencyKey, ...mail }) {
+      return deliver({ from, to: [to], ...body(mail) }, idempotencyKey);
+    },
+    /** Envía el acuse de recibo a quien ha dejado su correo. Es el único correo que no va a la banda. */
+    async sendAck({ to: person, idempotencyKey, ...mail }) {
+      return deliver({ from: ackFrom, to: [person], ...body(mail) }, idempotencyKey);
     },
   };
 }
