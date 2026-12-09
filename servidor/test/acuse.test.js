@@ -23,8 +23,8 @@ test('formulario con correo: la banda recibe la solicitud y la persona, el acuse
   assert.equal(ack.replyTo, 'himnoticos@gmail.com', 'si la persona responde al acuse, le llega a la banda');
   assert.equal(ack.subject, 'Recibido alto y claro · Los Himnóticos');
   assert.match(ack.idempotencyKey, /^form-.+-acuse$/);
-  assert.match(ack.text, /Tu mensaje ya está en manos de Los Himnóticos/);
-  assert.match(ack.text, /persona de carne y hueso/);
+  assert.match(ack.text, /^Hey, gracias por pasarte por nuestra web/);
+  assert.match(ack.text, /El siguiente te lo escribimos nosotros desde himnoticos@gmail\.com\./);
 
   assert.deepEqual(await health(s), { enviados: 1, fallos: 0 });
   assert.ok(s.logs.some(l => l.event === 'acuse_enviado' && l.origen === 'formulario'));
@@ -42,7 +42,7 @@ test('el acuse es un texto fijo: no repite nada de lo que la persona ha escrito'
     assert.doesNotMatch(part, /estafa|Compra|Pincha|luis@example\.com/);
   }
   // Es el mismo, letra por letra, para cualquier solicitud
-  assert.deepEqual({ subject: ack.subject, text: ack.text, html: ack.html }, composeAck({ siteUrl: s.config.siteUrl }));
+  assert.deepEqual({ subject: ack.subject, text: ack.text, html: ack.html }, composeAck({ siteUrl: s.config.siteUrl, contactEmail: s.config.contactEmail }));
 });
 
 test('quien solo deja un teléfono no recibe acuse', async t => {
@@ -148,15 +148,29 @@ test('el acuse se puede apagar con ACUSE_DE_RECIBO=0', async t => {
   assert.equal(await health(s), undefined, 'apagado, /health no lo enseña');
 });
 
-test('el texto lleva la firma, la web y el enlace a la política de privacidad', () => {
-  const ack = composeAck({ siteUrl: 'https://www.himnoticos.com/' });
-  assert.match(ack.text, /^¡Recibido alto y claro!\n\n/);
-  assert.match(ack.text, /Los Himnóticos · Jaleo Band\nhttps:\/\/www\.himnoticos\.com\/\n/);
-  assert.match(ack.text, /Si no has sido tú, ignóralo/);
-  assert.match(ack.text, /Política de privacidad: https:\/\/www\.himnoticos\.com\/legal\.html$/);
+test('el texto es el de la banda, con su correo de contacto, la firma y el enlace a la política de privacidad', () => {
+  const ack = composeAck({ siteUrl: 'https://www.himnoticos.com/', contactEmail: 'himnoticos@gmail.com' });
+  assert.equal(ack.text, [
+    'Hey, gracias por pasarte por nuestra web y por pensar en nosotros para tocar. Que nos escribas por aquí nos facilita un montón la vida.',
+    '',
+    'Este primer correo te lo manda el bot de la web, que nos echa un cable avisándote de que tu mensaje ha llegado. El siguiente te lo escribimos nosotros desde himnoticos@gmail.com. Así podemos hablar con calma de tu boda, tu fiesta o lo que estés montando y ver cómo lo encajamos.',
+    '',
+    'Si se te ha quedado algún detalle en el tintero, puedes responder a este mismo correo, aunque mejor si nos escribes directamente a himnoticos@gmail.com.',
+    '',
+    '¡Hablamos pronto! Muchas gracias.',
+    '',
+    'Los Himnóticos',
+    '',
+    '--',
+    'Recibes este correo porque alguien ha dejado esta dirección en la web de Los Himnóticos para pedir información. Si no has sido tú, ignóralo y perdona el ruido.',
+    'Política de privacidad: https://www.himnoticos.com/legal.html',
+  ].join('\n'));
   assert.match(ack.html, /href="https:\/\/www\.himnoticos\.com\/legal\.html"/);
-  assert.match(ack.html, />www\.himnoticos\.com<\/a>/);
-  assert.doesNotMatch(ack.text + ack.html, /undefined|null|\[object/);
+  assert.equal(ack.html.match(/<a href="mailto:himnoticos@gmail\.com"/g).length, 2, 'el correo de la banda se puede pulsar');
+  assert.doesNotMatch(ack.text + ack.html, /\{correo\}|undefined|null|\[object/);
+
+  // Si cambia el correo de contacto (CORREO_CONTACTO), cambia en el texto
+  assert.match(composeAck({ siteUrl: 'https://www.himnoticos.com/', contactEmail: 'otro@example.com' }).text, /nosotros desde otro@example\.com\./);
 });
 
 test('remitente: por defecto, contrataciones@himnoticos.com; el acuse sale de la misma dirección con el nombre de la banda', () => {

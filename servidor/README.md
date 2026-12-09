@@ -20,10 +20,10 @@ La web es estática y está en GitHub Pages; este servidor vive aparte (Railway)
 
 ## Acuse de recibo
 
-Cuando una solicitud sale hacia la banda, por el chat o por el formulario, y la persona ha dejado un correo, recibe un mensaje automático: que ha llegado, que no hace falta repetirla y que contesta una persona de la banda. Quien solo deja un teléfono no recibe nada.
+Cuando una solicitud sale hacia la banda, por el chat o por el formulario, y la persona ha dejado un correo, recibe un mensaje automático, con un texto de la banda: que ha llegado y que el siguiente correo se lo escriben ellos desde su buzón. Quien solo deja un teléfono no recibe nada.
 
 - **El texto** está al principio de `src/acuse.js`, y es fijo: no lleva el nombre ni nada de lo que la persona ha escrito. Así nadie puede usar la web para hacerle llegar un texto suyo a un tercero con el remitente de la banda.
-- **Remitente:** la misma dirección que el resto de los correos, con el nombre «Los Himnóticos». Si la persona responde, la respuesta va al correo de contacto de la banda (`CORREO_CONTACTO`).
+- **Remitente:** la misma dirección que el resto de los correos, con el nombre «Los Himnóticos». El texto nombra el correo de contacto de la banda (`CORREO_CONTACTO`), y a ese mismo correo va la respuesta si la persona contesta al acuse.
 - **Como mucho, uno al día por dirección**, para que nadie pueda llenarle el buzón a otra persona. Además solo sale si la solicitud ha llegado a la banda, así que también cuentan los topes de solicitudes.
 - Sale en segundo plano y no retrasa la respuesta. Si falla, la solicitud llega igual y el fallo queda en el registro como `acuse_fallido` (sin la dirección).
 - `GET /health` enseña `"acuses": { "enviados", "fallos" }`, contados desde el último arranque.
