@@ -4,5 +4,6 @@ Se distribuye bajo la SIL Open Font License 1.1 (https://openfontlicense.org). A
 Markind y Markind Italic — Copyright (c) 2024 Sayins / Say Studio. Todos los derechos reservados.
 Tipografía comercial, la misma del logo de la banda; no es de libre distribución.
 Uso en la web (@font-face en himnoticos.com): licencia Webfont de Say Studio, comprada en diciembre de 2026.
-Logo y dossier en PDF: archivos y licencia aportados por la banda.
-Los archivos son subconjuntos latinos en WOFF2 generados a partir de los originales.
+Logo y dossier en PDF: licencia aportada por la banda.
+Los archivos son los WOFF2 del kit web entregado con esa licencia, sin modificar y solo renombrados
+(markind-webfont.woff2 → markind.woff2; markind_italic-webfont.woff2 → markind-italic.woff2).
