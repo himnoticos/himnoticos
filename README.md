@@ -11,7 +11,7 @@ sitemap.xml           mapa del sitio para buscadores
 css/styles.css        estilos
 js/main.js            animaciones e interacciones
 js/consent.js         aviso de cookies y carga de las herramientas de medición y publicidad
-assets/fonts/         tipografías autoalojadas (Archivo, libre; Markind recta e itálica, comercial)
+assets/fonts/         tipografías autoalojadas (Archivo, libre; Markind recta e itálica, comercial con licencia web)
 assets/img/           favicon, imagen para compartir, fotos de la banda y portadas de los vídeos
 assets/video/         vídeo de fondo del hero y su imagen fija
 assets/docs/          dossier para promotores, en PDF
@@ -130,7 +130,7 @@ Si se añade un texto nuevo, que use una de esas combinaciones: nada de `font-st
 
 Las mayúsculas las pone el CSS (`text-transform`), así que en `index.html` los textos se escriben con mayúsculas y minúsculas normales. Para que un titular nuevo salga en Markind basta con usar las clases `h-xl` o `h-xxl`, y `goth` para la parte de acento.
 
-Markind es una tipografía comercial, usada con los archivos que aportó la banda, que confirmó en diciembre de 2026 que su licencia cubre el uso en web. En el repositorio solo van subconjuntos latinos en WOFF2.
+Markind es una tipografía comercial y no es de libre distribución. Su uso en la web está cubierto por la licencia Webfont de Say Studio, comprada en diciembre de 2026; el logo y el dossier en PDF se apoyan en la licencia que aportó la banda. El detalle está en `assets/fonts/LICENCIAS.txt`. En el repositorio van los dos WOFF2 del kit web de esa licencia, tal cual se entregaron y solo renombrados.
 
 ## Dossier para promotores
 
