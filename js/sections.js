@@ -29,6 +29,27 @@
     });
   }
 
+  /* Manifiesto: las palabras se encienden según se baja, como hacía main.js,
+     pero con scrub (avanza y retrocede suave con el scroll) y las dos
+     frases góticas entran además con un respingo. main.js ya no lo toca. */
+  const mani = document.querySelector('[data-scrolltext]');
+  if (mani && Split) {
+    mani.removeAttribute('data-scrolltext');
+    document.fonts.ready.then(() => {
+      const { words } = Split.create(mani, { type: 'words', wordsClass: 'mw' });
+      const tl = g.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: { trigger: mani, start: 'top 88%', end: 'bottom 50%', scrub: 0.5 }
+      });
+      words.forEach((w, i) => {
+        tl.fromTo(w, { opacity: 0.13 }, { opacity: 1, duration: 1 }, i * 0.6);
+        if (w.closest('.goth')) {
+          tl.fromTo(w, { yPercent: 35, rotate: -7, scale: 0.9 }, { yPercent: 0, rotate: 0, scale: 1, duration: 1.4, ease: 'back.out(3)' }, i * 0.6);
+        }
+      });
+    });
+  }
+
   /* Listas: sus elementos entran uno detrás de otro al asomar la lista.
      main.js ya no las toca (sin data-reveal) y el CSS deja de ocultarlas
      (clase gsap-lists); al terminar, GSAP quita lo suyo y vuelven los
