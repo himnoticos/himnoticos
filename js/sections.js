@@ -73,4 +73,23 @@
       onEnter: batch => g.to(batch, { autoAlpha: 1, x: 0, duration: 0.9, stagger: 0.1, ease: 'expo.out', clearProps: 'opacity,visibility,transform' })
     });
   }
+
+  /* Parallax: dentro de su marco, cada foto de la banda se desplaza más
+     despacio que la página (una variable CSS, porque el transform de la foto
+     ya lo usa el efecto al pasar el ratón). El aviso del dossier sube un poco
+     más rápido que su sección. */
+  const PX = 28;   // recorrido de la foto en px, arriba y abajo; el CSS la alarga lo mismo
+  document.documentElement.classList.add('gsap-parallax');
+  $$('.member__photo img').forEach((img, i) => {
+    const k = i % 2 ? 1 : 0.7;   // las tarjetas alternas, a distinto ritmo
+    g.fromTo(img, { '--py': `${-PX * k}px` }, {
+      '--py': `${PX * k}px`, ease: 'none',
+      scrollTrigger: { trigger: img.parentNode, start: 'top bottom', end: 'bottom top', scrub: true }
+    });
+  });
+  const dossier = document.querySelector('.dossier');
+  if (dossier) g.fromTo(dossier, { y: 60 }, {
+    y: -30, ease: 'none',
+    scrollTrigger: { trigger: dossier, start: 'top bottom', end: 'bottom top', scrub: 0.5 }
+  });
 })();
