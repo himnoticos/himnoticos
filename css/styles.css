@@ -382,7 +382,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* Con GSAP (js/hero.js), las entradas del hero las hace el script: el CSS no las toca */
 .js-ready.gsap-hero .hero [data-in] { opacity: 1; translate: none; transition: none; }
-.hero__line { padding-bottom: .08em; margin-bottom: -.08em; }   /* la máscara de cada línea no corta las letras con rabo */
+.hero__line { padding-bottom: .08em; margin-bottom: -.08em; }
+.split-line { padding-block: .14em; margin-block: -.14em; }   /* igual en los títulos de sección, que van con interlineado 1 */   /* la máscara de cada línea no corta las letras con rabo */
 
 /* Intro ya vista en esta sesión: sin pantalla de carga y con las entradas adelantadas */
 .no-intro .loader { display: none; }
