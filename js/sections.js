@@ -60,6 +60,24 @@
     g.fromTo(tapeB, { yPercent: -50, rotate: 1 }, { yPercent: -50, rotate: 5.5, ease: 'none', scrollTrigger: st });
   }
 
+  /* Cintas de repertorio y escenarios: al asomar, la banda se abre desde el
+     centro (sus filetes se dibujan hacia los lados) y los nombres suben desde
+     dentro. Se anima cada nombre y no la pista, que la mueve main.js; los
+     nombres se buscan al entrar, cuando main.js ya ha duplicado la pista. */
+  $$('.setlist__marquee, .stages__marquee').forEach(band => {
+    g.set(band, { clipPath: 'inset(0% 50% 0% 50%)' });
+    ST.create({
+      trigger: band, start: 'top 88%', once: true,
+      onEnter: () => {
+        const items = band.querySelectorAll('.setlist__track > *, .stages__track > *');
+        g.timeline({ defaults: { ease: 'expo.out' } })
+          .set(items, { yPercent: 120 })
+          .to(band, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.3, ease: 'expo.inOut', clearProps: 'clipPath' }, 0)
+          .to(items, { yPercent: 0, duration: 1.1, stagger: 0.04, clearProps: 'transform' }, 0.45);
+      }
+    });
+  });
+
   /* Listas: sus elementos entran uno detrás de otro al asomar la lista.
      main.js ya no las toca (sin data-reveal) y el CSS deja de ocultarlas
      (clase gsap-lists); al terminar, GSAP quita lo suyo y vuelven los
