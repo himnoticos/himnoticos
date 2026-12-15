@@ -28,4 +28,49 @@
       });
     });
   }
+
+  /* Listas: sus elementos entran uno detrás de otro al asomar la lista.
+     main.js ya no las toca (sin data-reveal) y el CSS deja de ocultarlas
+     (clase gsap-lists); al terminar, GSAP quita lo suyo y vuelven los
+     efectos de siempre al pasar el ratón. */
+  const once = trigger => ({ trigger, start: 'top 85%', once: true });
+  const live = document.querySelector('.live__list');
+  const band = document.querySelector('.band__list');
+  const rows = $$('.formats__list > li');
+  [live, band, ...rows].forEach(el => el && el.removeAttribute('data-reveal'));
+  document.documentElement.classList.add('gsap-lists');
+
+  // Vídeos en directo: cada tarjeta sube y su foto se destapa de abajo arriba
+  if (live) {
+    const items = Array.from(live.children);
+    const links = live.querySelectorAll('.clip__link');
+    g.set(items, { autoAlpha: 0, y: 90 });
+    g.set(links, { clipPath: 'inset(100% 0% 0% 0% round .35rem)' });
+    g.timeline({ scrollTrigger: once(live), defaults: { ease: 'expo.out' } })
+      .to(items, { autoAlpha: 1, y: 0, duration: 1.1, stagger: 0.13, clearProps: 'opacity,visibility,transform' }, 0)
+      .to(links, { clipPath: 'inset(0% 0% 0% 0% round .35rem)', duration: 1.2, stagger: 0.13, clearProps: 'clipPath' }, 0.05);
+  }
+
+  // La banda: las fotos se destapan de arriba abajo, una por músico, y el nombre sube detrás
+  if (band) {
+    const members = band.querySelectorAll('.member');
+    const photos = band.querySelectorAll('.member__photo');
+    const caps = band.querySelectorAll('figcaption');
+    g.set(members, { autoAlpha: 0, y: 60 });
+    g.set(photos, { clipPath: 'inset(0% 0% 100% 0%)' });
+    g.set(caps, { autoAlpha: 0, y: 24 });
+    g.timeline({ scrollTrigger: once(band), defaults: { ease: 'expo.out' } })
+      .to(members, { autoAlpha: 1, y: 0, duration: 1, stagger: 0.09, clearProps: 'opacity,visibility,transform' }, 0)
+      .to(photos, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.2, stagger: 0.09, clearProps: 'clipPath' }, 0.05)
+      .to(caps, { autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.09, clearProps: 'opacity,visibility,transform' }, 0.35);
+  }
+
+  // Bolos: las filas entran de lado según van asomando, en grupos si asoman a la vez
+  if (rows.length) {
+    g.set(rows, { autoAlpha: 0, x: -40 });
+    ST.batch(rows, {
+      start: 'top 90%', once: true,
+      onEnter: batch => g.to(batch, { autoAlpha: 1, x: 0, duration: 0.9, stagger: 0.1, ease: 'expo.out', clearProps: 'opacity,visibility,transform' })
+    });
+  }
 })();
