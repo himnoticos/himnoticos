@@ -1286,6 +1286,7 @@
     const seen = root.classList.contains('no-intro');   // ya vista en esta sesión: lo decide el script del <head>
     const enter = () => {
       root.classList.add('is-in');
+      doc.dispatchEvent(new CustomEvent('himnoticos:enter', { detail: { seen } }));   // js/hero.js anima el resto del hero
       heroVideo.start();
       // terminada la entrada del logo, ya puede desbordar (brillos) y cargarse con el ratón
       setTimeout(() => { const n = $('.hero__logo'); if (n) n.classList.add('is-ready'); }, RM ? 0 : seen ? 1900 : 2400);
