@@ -50,6 +50,16 @@
     });
   }
 
+  /* Cintas bajo el hero: se cruzan más según pasan por la pantalla, cada
+     una hacia su lado. El desplazamiento y la inclinación por velocidad del
+     texto siguen en main.js (initMarquees). */
+  const tapeA = document.querySelector('.tape--a'), tapeB = document.querySelector('.tape--b');
+  if (tapeA && tapeB) {
+    const st = { trigger: '.tapes', start: 'top bottom', end: 'bottom top', scrub: 0.6 };
+    g.fromTo(tapeA, { yPercent: -50, rotate: -1.6 }, { yPercent: -50, rotate: -6.5, ease: 'none', scrollTrigger: st });
+    g.fromTo(tapeB, { yPercent: -50, rotate: 1 }, { yPercent: -50, rotate: 5.5, ease: 'none', scrollTrigger: st });
+  }
+
   /* Listas: sus elementos entran uno detrás de otro al asomar la lista.
      main.js ya no las toca (sin data-reveal) y el CSS deja de ocultarlas
      (clase gsap-lists); al terminar, GSAP quita lo suyo y vuelven los
