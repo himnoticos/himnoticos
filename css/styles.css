@@ -385,6 +385,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .hero__line { padding-bottom: .08em; margin-bottom: -.08em; }
 .js-ready.gsap-lists :is(.live__list > *, .band__list .member) { opacity: 1; translate: none; transition: none; }
 .gsap-parallax .member__photo img { height: calc(100% + 56px); translate: 0 calc(-28px + var(--py, 0px)); }   /* alargada lo que recorre el parallax */
+.booking__bit { display: inline-block; }   /* trozos de la frase del formulario, para que GSAP los mueva */
 .split-line { padding-block: .14em; margin-block: -.14em; }   /* igual en los títulos de sección, que van con interlineado 1 */   /* la máscara de cada línea no corta las letras con rabo */
 
 /* Intro ya vista en esta sesión: sin pantalla de carga y con las entradas adelantadas */

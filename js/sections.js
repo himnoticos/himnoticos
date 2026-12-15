@@ -92,4 +92,32 @@
     y: -30, ease: 'none',
     scrollTrigger: { trigger: dossier, start: 'top bottom', end: 'bottom top', scrub: 0.5 }
   });
+
+  /* Formulario de contratación: la frase se escribe a trozos y cada hueco
+     se dibuja de izquierda a derecha, como si alguien lo fuera trazando;
+     después entran el comentario, la casilla y el botón */
+  const form = document.querySelector('.booking');
+  const line = form && form.querySelector('.booking__line');
+  if (form && line) {
+    form.removeAttribute('data-reveal');
+    // los trozos de texto sueltos pasan a ir en su propia caja, para poder moverlos
+    Array.from(line.childNodes).forEach(n => {
+      if (n.nodeType !== 3 || !n.textContent.trim()) return;
+      const [, pre, txt, post] = n.textContent.match(/^(\s*)([\s\S]*?)(\s*)$/);
+      const span = document.createElement('span');
+      span.className = 'booking__bit';
+      span.textContent = txt;
+      n.replaceWith(pre, span, post);
+    });
+    const bits = line.querySelectorAll('.booking__bit, .blank, .dot');   // los puntos, en línea: solo se funden (en caja, el móvil los partía a otra línea)
+    const inputs = line.querySelectorAll('.blank input');
+    const rest = form.querySelectorAll(':scope > .booking__more, :scope > .consent, :scope > .booking__send');
+    g.set(bits, { autoAlpha: 0, y: (i, el) => el.classList.contains('dot') ? 0 : 30 });
+    g.set(inputs, { clipPath: 'inset(-.3em 100% -.3em 0)' });
+    g.set(rest, { autoAlpha: 0, y: 40 });
+    g.timeline({ scrollTrigger: { trigger: form, start: 'top 82%', once: true }, defaults: { ease: 'expo.out' } })
+      .to(bits, { autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.11, clearProps: 'opacity,visibility,transform' }, 0)
+      .to(inputs, { clipPath: 'inset(-.3em 0% -.3em 0)', duration: 0.8, stagger: 0.33, ease: 'power3.inOut', clearProps: 'clipPath' }, 0.2)
+      .to(rest, { autoAlpha: 1, y: 0, duration: 1, stagger: 0.12, clearProps: 'opacity,visibility,transform' }, 0.55);
+  }
 })();
