@@ -11,17 +11,21 @@
   if (Split) g.registerPlugin(Split);
   const $$ = s => Array.from(document.querySelectorAll(s));
 
-  /* Títulos de sección: cada línea sube desde detrás de su propio borde */
+  /* Intensidad: todo entra con recorridos cortos y sin giros ni destapes; el
+     protagonismo es del hero. Movimientos de unos 20px, fundido y power3. */
+  const EASE = 'power3.out';
+
+  /* Títulos de sección: cada línea se funde subiendo un poco */
   if (Split) {
     $$('main section:not(.hero) :is(.h-xl, .h-xxl)').forEach(h => {
       h.removeAttribute('data-reveal');
       g.set(h, { visibility: 'hidden' });   // hasta que se trocee
       document.fonts.ready.then(() => {
-        const split = Split.create(h, { type: 'lines', mask: 'lines', linesClass: 'split-line' });
+        const split = Split.create(h, { type: 'lines', linesClass: 'split-line' });
         g.set(h, { visibility: 'visible' });
         g.from(split.lines, {
-          yPercent: 110, rotate: 2.5, transformOrigin: '0 100%',
-          duration: 1.1, stagger: 0.12, ease: 'expo.out',
+          autoAlpha: 0, y: 20,
+          duration: 0.8, stagger: 0.08, ease: EASE,
           scrollTrigger: { trigger: h, start: 'top 88%', once: true },
           onComplete: () => split.revert()   // vuelve a ser texto normal: reparte sus líneas al cambiar de tamaño
         });
@@ -45,7 +49,7 @@
         tl.fromTo(w, { opacity: 0.13 }, { opacity: 1, duration: 1 }, i * 0.6);
         // respingo solo al encenderse: antes y después, la palabra está en su sitio
         if (w.closest('.goth')) {
-          tl.to(w, { keyframes: { scale: [1, 1.14, 1], rotate: [0, -4, 0], ease: 'sine.inOut' }, duration: 1.2 }, i * 0.6);
+          tl.to(w, { keyframes: { scale: [1, 1.05, 1], rotate: [0, -1.5, 0], ease: 'sine.inOut' }, duration: 1.2 }, i * 0.6);
         }
       });
     });
@@ -57,24 +61,24 @@
   const tapeA = document.querySelector('.tape--a'), tapeB = document.querySelector('.tape--b');
   if (tapeA && tapeB) {
     const st = { trigger: '.tapes', start: 'top bottom', end: 'bottom top', scrub: true };
-    g.fromTo(tapeA, { yPercent: -50, rotate: -1.6 }, { yPercent: -50, rotate: -6.5, ease: 'none', scrollTrigger: st });
-    g.fromTo(tapeB, { yPercent: -50, rotate: 1 }, { yPercent: -50, rotate: 5.5, ease: 'none', scrollTrigger: st });
+    g.fromTo(tapeA, { yPercent: -50, rotate: -2.6 }, { yPercent: -50, rotate: -4, ease: 'none', scrollTrigger: st });
+    g.fromTo(tapeB, { yPercent: -50, rotate: 1.8 }, { yPercent: -50, rotate: 3.2, ease: 'none', scrollTrigger: st });
   }
 
-  /* Cintas de repertorio y escenarios: al asomar, la banda se abre desde el
-     centro (sus filetes se dibujan hacia los lados) y los nombres suben desde
-     dentro. Se anima cada nombre y no la pista, que la mueve main.js; los
-     nombres se buscan al entrar, cuando main.js ya ha duplicado la pista. */
-  $$('.setlist__marquee, .stages__marquee').forEach(band => {
+  /* Cinta de escenarios: al asomar, la banda se abre desde el centro y los
+     nombres se funden subiendo un poco. Se anima cada nombre y no la pista,
+     que la mueve main.js; se buscan al entrar, cuando ya está duplicada.
+     La cinta del repertorio no lleva entrada: solo su desplazamiento. */
+  $$('.stages__marquee').forEach(band => {
     g.set(band, { clipPath: 'inset(0% 50% 0% 50%)' });
     ST.create({
       trigger: band, start: 'top 88%', once: true,
       onEnter: () => {
         const items = band.querySelectorAll('.setlist__track > *, .stages__track > *');
         g.timeline({ defaults: { ease: 'expo.out' } })
-          .set(items, { yPercent: 120 })
-          .to(band, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.3, ease: 'expo.inOut', clearProps: 'clipPath' }, 0)
-          .to(items, { yPercent: 0, duration: 1.1, stagger: 0.04, clearProps: 'transform' }, 0.45);
+          .set(items, { autoAlpha: 0, y: 20 })
+          .to(band, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.9, ease: 'power2.inOut', clearProps: 'clipPath' }, 0)
+          .to(items, { autoAlpha: 1, y: 0, duration: 0.8, stagger: 0.03, ease: EASE, clearProps: 'opacity,visibility,transform' }, 0.3);
       }
     });
   });
@@ -90,37 +94,19 @@
   [live, band, ...rows].forEach(el => el && el.removeAttribute('data-reveal'));
   document.documentElement.classList.add('gsap-lists');
 
-  // Vídeos en directo: cada tarjeta sube y su foto se destapa de abajo arriba
-  if (live) {
-    const items = Array.from(live.children);
-    const links = live.querySelectorAll('.clip__link');
-    g.set(items, { autoAlpha: 0, y: 90 });
-    g.set(links, { clipPath: 'inset(100% 0% 0% 0% round .35rem)' });
-    g.timeline({ scrollTrigger: once(live), defaults: { ease: 'expo.out' } })
-      .to(items, { autoAlpha: 1, y: 0, duration: 1.1, stagger: 0.13, clearProps: 'opacity,visibility,transform' }, 0)
-      .to(links, { clipPath: 'inset(0% 0% 0% 0% round .35rem)', duration: 1.2, stagger: 0.13, clearProps: 'clipPath' }, 0.05);
-  }
+  // Vídeos en directo y banda: las tarjetas se funden subiendo un poco, una detrás de otra
+  [live && Array.from(live.children), band && band.querySelectorAll('.member')].forEach((items, n) => {
+    if (!items) return;
+    g.set(items, { autoAlpha: 0, y: 24 });
+    g.to(items, { autoAlpha: 1, y: 0, duration: 0.8, stagger: 0.07, ease: EASE, scrollTrigger: once(n ? band : live), clearProps: 'opacity,visibility,transform' });
+  });
 
-  // La banda: las fotos se destapan de arriba abajo, una por músico, y el nombre sube detrás
-  if (band) {
-    const members = band.querySelectorAll('.member');
-    const photos = band.querySelectorAll('.member__photo');
-    const caps = band.querySelectorAll('figcaption');
-    g.set(members, { autoAlpha: 0, y: 60 });
-    g.set(photos, { clipPath: 'inset(0% 0% 100% 0%)' });
-    g.set(caps, { autoAlpha: 0, y: 24 });
-    g.timeline({ scrollTrigger: once(band), defaults: { ease: 'expo.out' } })
-      .to(members, { autoAlpha: 1, y: 0, duration: 1, stagger: 0.09, clearProps: 'opacity,visibility,transform' }, 0)
-      .to(photos, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.2, stagger: 0.09, clearProps: 'clipPath' }, 0.05)
-      .to(caps, { autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.09, clearProps: 'opacity,visibility,transform' }, 0.35);
-  }
-
-  // Bolos: las filas entran de lado según van asomando, en grupos si asoman a la vez
+  // Bolos: las filas se funden según van asomando, en grupos si asoman a la vez
   if (rows.length) {
-    g.set(rows, { autoAlpha: 0, x: -40 });
+    g.set(rows, { autoAlpha: 0, y: 16 });
     ST.batch(rows, {
       start: 'top 90%', once: true,
-      onEnter: batch => g.to(batch, { autoAlpha: 1, x: 0, duration: 0.9, stagger: 0.1, ease: 'expo.out', clearProps: 'opacity,visibility,transform' })
+      onEnter: batch => g.to(batch, { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.06, ease: EASE, clearProps: 'opacity,visibility,transform' })
     });
   }
 
@@ -128,7 +114,7 @@
      despacio que la página (una variable CSS, porque el transform de la foto
      ya lo usa el efecto al pasar el ratón). El aviso del dossier sube un poco
      más rápido que su sección. */
-  const PX = 28;   // recorrido de la foto en px, arriba y abajo; el CSS la alarga lo mismo
+  const PX = 14;   // recorrido de la foto en px, arriba y abajo; el CSS la alarga lo mismo
   document.documentElement.classList.add('gsap-parallax');
   $$('.member__photo img').forEach((img, i) => {
     const k = i % 2 ? 1 : 0.7;   // las tarjetas alternas, a distinto ritmo
@@ -138,14 +124,13 @@
     });
   });
   const dossier = document.querySelector('.dossier');
-  if (dossier) g.fromTo(dossier, { y: 60 }, {
-    y: -30, ease: 'none',
+  if (dossier) g.fromTo(dossier, { y: 24 }, {
+    y: -12, ease: 'none',
     scrollTrigger: { trigger: dossier, start: 'top bottom', end: 'bottom top', scrub: true }
   });
 
-  /* Formulario de contratación: la frase se escribe a trozos y cada hueco
-     se dibuja de izquierda a derecha, como si alguien lo fuera trazando;
-     después entran el comentario, la casilla y el botón */
+  /* Formulario de contratación: la frase entra a trozos y cada hueco se
+     dibuja de izquierda a derecha; después, el comentario, la casilla y el botón */
   const form = document.querySelector('.booking');
   const line = form && form.querySelector('.booking__line');
   if (form && line) {
@@ -162,12 +147,12 @@
     const bits = line.querySelectorAll('.booking__bit, .blank, .dot');   // los puntos, en línea: solo se funden (en caja, el móvil los partía a otra línea)
     const inputs = line.querySelectorAll('.blank input');
     const rest = form.querySelectorAll(':scope > .booking__more, :scope > .consent, :scope > .booking__send');
-    g.set(bits, { autoAlpha: 0, y: (i, el) => el.classList.contains('dot') ? 0 : 30 });
+    g.set(bits, { autoAlpha: 0, y: (i, el) => el.classList.contains('dot') ? 0 : 14 });
     g.set(inputs, { clipPath: 'inset(-.3em 100% -.3em 0)' });
-    g.set(rest, { autoAlpha: 0, y: 40 });
-    g.timeline({ scrollTrigger: { trigger: form, start: 'top 82%', once: true }, defaults: { ease: 'expo.out' } })
-      .to(bits, { autoAlpha: 1, y: 0, duration: 0.9, stagger: 0.11, clearProps: 'opacity,visibility,transform' }, 0)
-      .to(inputs, { clipPath: 'inset(-.3em 0% -.3em 0)', duration: 0.8, stagger: 0.33, ease: 'power3.inOut', clearProps: 'clipPath' }, 0.2)
-      .to(rest, { autoAlpha: 1, y: 0, duration: 1, stagger: 0.12, clearProps: 'opacity,visibility,transform' }, 0.55);
+    g.set(rest, { autoAlpha: 0, y: 18 });
+    g.timeline({ scrollTrigger: { trigger: form, start: 'top 82%', once: true }, defaults: { ease: EASE } })
+      .to(bits, { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.07, clearProps: 'opacity,visibility,transform' }, 0)
+      .to(inputs, { clipPath: 'inset(-.3em 0% -.3em 0)', duration: 0.6, stagger: 0.2, ease: 'power2.inOut', clearProps: 'clipPath' }, 0.15)
+      .to(rest, { autoAlpha: 1, y: 0, duration: 0.7, stagger: 0.08, clearProps: 'opacity,visibility,transform' }, 0.4);
   }
 })();
