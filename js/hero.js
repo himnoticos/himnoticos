@@ -24,6 +24,7 @@
 
   root.classList.add('gsap-hero');   // el CSS deja de animar estos elementos: ahora los mueve GSAP
   g.set([meta.children, cta.children, hint], { autoAlpha: 0, y: 22 });
+  g.set(cta.children, { transition: 'none' });   // el botón tiene transición en transform: con ella, cada fotograma de GSAP llegaba con retraso y la entrada daba tirones
   g.set(sub, { autoAlpha: canSplit ? 1 : 0, y: canSplit ? 0 : 22 });
   if (canSplit) g.set(sub, { visibility: 'hidden' });   // hasta que se trocee, para que no parpadee entero
 
@@ -44,7 +45,7 @@
       tl.to(sub, { autoAlpha: 1, y: 0 }, 1 * k);
     }
 
-    tl.to(cta.children, { autoAlpha: 1, y: 0, stagger: 0.1 }, 1.25 * k)
+    tl.to(cta.children, { autoAlpha: 1, y: 0, stagger: 0.1, clearProps: 'transition,transform' }, 1.25 * k)
       .to(hint, { autoAlpha: 1, y: 0, duration: 0.8 }, 1.6 * k)
       .add(fadeOnScroll);   // ya en su sitio: a partir de aquí los mueve el scroll
   }, { once: true });
@@ -52,7 +53,7 @@
   /* Al bajar, el logo se queda un poco atrás y el resto se desvanece:
      el hero se va por capas en vez de subir de una pieza */
   const ST = window.ScrollTrigger;
-  const st = { trigger: hero, start: 'top top', end: 'bottom top', scrub: 0.6 };
+  const st = { trigger: hero, start: 'top top', end: 'bottom top', scrub: true };   // pegado al scroll: con retardo, el logo seguía moviéndose al parar
   if (ST && title) g.to(title, { yPercent: 16, ease: 'none', scrollTrigger: st });
   function fadeOnScroll() {
     if (!ST) return;

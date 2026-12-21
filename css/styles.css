@@ -1250,3 +1250,12 @@ button.link { border: 0; border-radius: 0; padding-inline: 0; cursor: pointer; }
   .grain { animation: none; }
 }
 @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+
+/* ---------- Capas para lo que GSAP mueve con el scroll ----------
+   Lo que se desplaza, gira o se funde a cada fotograma va en su propia capa: así el navegador
+   solo lo recoloca y no lo vuelve a pintar (el logo con su sombra, las cintas, las fotos con filtro).
+   Solo lo grande y continuo: una capa por palabra del manifiesto costaría más de lo que ahorra. */
+.gsap-hero .hero__title, .gsap-hero .hero__foot, .gsap-hero .hero__hint { will-change: transform, opacity; }
+.tape { will-change: transform; }
+.gsap-parallax .member__photo img { will-change: translate; }
+.gsap-parallax .dossier { will-change: transform; }

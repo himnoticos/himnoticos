@@ -56,7 +56,7 @@
      texto siguen en main.js (initMarquees). */
   const tapeA = document.querySelector('.tape--a'), tapeB = document.querySelector('.tape--b');
   if (tapeA && tapeB) {
-    const st = { trigger: '.tapes', start: 'top bottom', end: 'bottom top', scrub: 0.6 };
+    const st = { trigger: '.tapes', start: 'top bottom', end: 'bottom top', scrub: true };
     g.fromTo(tapeA, { yPercent: -50, rotate: -1.6 }, { yPercent: -50, rotate: -6.5, ease: 'none', scrollTrigger: st });
     g.fromTo(tapeB, { yPercent: -50, rotate: 1 }, { yPercent: -50, rotate: 5.5, ease: 'none', scrollTrigger: st });
   }
@@ -140,7 +140,7 @@
   const dossier = document.querySelector('.dossier');
   if (dossier) g.fromTo(dossier, { y: 60 }, {
     y: -30, ease: 'none',
-    scrollTrigger: { trigger: dossier, start: 'top bottom', end: 'bottom top', scrub: 0.5 }
+    scrollTrigger: { trigger: dossier, start: 'top bottom', end: 'bottom top', scrub: true }
   });
 
   /* Formulario de contratación: la frase se escribe a trozos y cada hueco
