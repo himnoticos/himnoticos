@@ -134,9 +134,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .h-xxl { font-size: clamp(2.5rem, 7.6vw, 9rem); line-height: 1; }
 .h-xl .goth, .h-xxl .goth { font-size: 1em; line-height: 1; }
 
-/* Textos cortos (subtítulos y frases sueltas): en mayúsculas, como los rótulos, para que Archivo se vea igual en
-   toda la web. Los textos largos o legales (avisos, chat, página legal) siguen en minúsculas: se leen mejor. */
-.hero__sub, .setlist__lead, .dossier__d, .row__d, .booking__line, .foot__row p {
+/* Mayúsculas solo en lo que se lee de un vistazo: la frase del formulario (hace de título) y el pie.
+   El texto corrido (subtítulos, descripciones) va en caja normal: en mayúsculas espaciadas se lee más lento. */
+.booking__line, .foot__row p {
   text-transform: uppercase; letter-spacing: .08em;
 }
 
@@ -353,7 +353,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 /* El título y su pie quedan centrados en la altura del hero (no pegados abajo), en escritorio y en móvil */
 .hero__foot { margin-bottom: auto; }
-.hero__sub { max-width: 34ch; font-size: clamp(.9rem, 1.2vw, 1.15rem); line-height: 1.4; text-wrap: balance; }
+.hero__sub { max-width: 34ch; font-size: clamp(1rem, 1.35vw, 1.3rem); line-height: 1.4; text-wrap: balance; }
 .hero__cta { display: flex; align-items: center; gap: 1.6rem; flex: none; }
 
 .hero__hint {
@@ -626,7 +626,7 @@ html.is-locked { overflow: hidden; }
 }
 .setlist__text { display: grid; justify-items: start; gap: clamp(1.2rem, 2.2vw, 2.2rem); }
 .setlist .h-xl { font-size: clamp(1.9rem, 4.5vw, 4.9rem); }   /* cabe «uno por uno.» en una línea */
-.setlist__lead { max-width: 34ch; font-size: clamp(.9rem, 1.2vw, 1.15rem); line-height: 1.4; }
+.setlist__lead { max-width: 34ch; font-size: clamp(1rem, 1.35vw, 1.3rem); line-height: 1.4; }
 .setlist__legal { max-width: 34ch; font-size: .8rem; line-height: 1.4; color: var(--muted); }
 .setlist__legal a { text-decoration: underline; text-underline-offset: .15em; }
 
@@ -1084,6 +1084,19 @@ html.is-locked { overflow: hidden; }
   box-shadow: 0 1.6rem 4.5rem rgba(0, 0, 0, .7);
   font-size: .9rem; line-height: 1.45;
   animation: chat-up .4s var(--ease);
+}
+/* En pantalla ancha, una franja baja y no una caja: no tapa el subtítulo del hero.
+   Deja libre la esquina del botón del chat. Al configurar vuelve a ser caja, con sus opciones.
+   Por debajo de 1100px el texto no cabe al lado de los botones: sigue la caja. */
+@media (min-width: 1100px) {
+  .cookies:not(.is-config) {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 1.6rem;
+    width: min(66rem, calc(100vw - 2.5rem - 13rem)); padding: .85rem 1rem .85rem 1.3rem;   /* 13rem: el botón del chat con su rótulo desplegado */
+  }
+  .cookies:not(.is-config) .cookies__title { grid-column: 1; margin-bottom: .2rem; }
+  .cookies:not(.is-config) .cookies__text { grid-column: 1; max-width: 62ch; font-size: .85rem; line-height: 1.4; }
+  .cookies:not(.is-config) .cookies__actions { grid-column: 2; grid-row: 1 / span 2; grid-template-columns: repeat(3, auto); margin-top: 0; }
+  .cookies:not(.is-config) .cookies__btn { padding-inline: 1.2rem; }
 }
 .cookies:focus { outline: 0; }
 .cookies :focus-visible { outline-color: var(--bg); }
