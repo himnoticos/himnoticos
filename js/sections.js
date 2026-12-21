@@ -74,7 +74,7 @@
     ST.create({
       trigger: band, start: 'top 88%', once: true,
       onEnter: () => {
-        const items = band.querySelectorAll('.setlist__track > *, .stages__track > *');
+        const items = band.querySelectorAll('.stages__track > *');
         g.timeline({ defaults: { ease: 'expo.out' } })
           .set(items, { autoAlpha: 0, y: 20 })
           .to(band, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.9, ease: 'power2.inOut', clearProps: 'clipPath' }, 0)
