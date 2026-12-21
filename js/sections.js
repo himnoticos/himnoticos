@@ -31,7 +31,7 @@
 
   /* Manifiesto: las palabras se encienden según se baja, como hacía main.js,
      pero con scrub (avanza y retrocede suave con el scroll) y las dos
-     frases góticas entran además con un respingo. main.js ya no lo toca. */
+     frases góticas dan además un respingo al encenderse. main.js ya no lo toca. */
   const mani = document.querySelector('[data-scrolltext]');
   if (mani && Split) {
     mani.removeAttribute('data-scrolltext');
@@ -43,8 +43,9 @@
       });
       words.forEach((w, i) => {
         tl.fromTo(w, { opacity: 0.13 }, { opacity: 1, duration: 1 }, i * 0.6);
+        // respingo solo al encenderse: antes y después, la palabra está en su sitio
         if (w.closest('.goth')) {
-          tl.fromTo(w, { yPercent: 35, rotate: -7, scale: 0.9 }, { yPercent: 0, rotate: 0, scale: 1, duration: 1.4, ease: 'back.out(3)' }, i * 0.6);
+          tl.to(w, { keyframes: { scale: [1, 1.14, 1], rotate: [0, -4, 0], ease: 'sine.inOut' }, duration: 1.2 }, i * 0.6);
         }
       });
     });

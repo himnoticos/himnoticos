@@ -1113,8 +1113,12 @@
     if (sheet.addEventListener) sheet.addEventListener('change', refit);
 
     // Sobre la sección naranja de contratación el botón se invierte para que se vea
+    const foot = $('.foot');
     if (contact) {
       const upd = () => {
+        // al llegar al pie, el botón sube lo que asoma para no tapar sus enlaces (antes de medirlo)
+        const lift = foot ? Math.max(0, innerHeight - foot.getBoundingClientRect().top) : 0;
+        fab.style.setProperty('--lift', `${Math.round(lift)}px`);
         const r = contact.getBoundingClientRect(), fr = fab.getBoundingClientRect();
         const y = fr.height ? fr.top + fr.height / 2 : innerHeight - 50;
         fab.classList.toggle('is-inverse', r.top < y && r.bottom > y);

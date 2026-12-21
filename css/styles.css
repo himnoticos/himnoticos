@@ -910,6 +910,7 @@ html.is-locked { overflow: hidden; }
   background: var(--orange); color: var(--bg); cursor: pointer;
   box-shadow: 0 .6rem 1.8rem rgba(0, 0, 0, .55), 0 0 0 1px rgba(10, 9, 8, .3);
   transition: transform .35s var(--ease), opacity .3s, background-color .25s, color .25s, visibility 0s;
+  translate: 0 calc(var(--lift, 0px) * -1);   /* sube lo que asoma el pie, para no taparlo */
 }
 .fab::before {   /* onda que avisa de que está ahí */
   content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
