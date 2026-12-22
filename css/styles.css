@@ -35,7 +35,6 @@
   --muted: #a2968b;
   --orange: #f26e26;
   --hot: #ff8f45;
-  --red: #c8281c;
   --line: rgba(243, 233, 220, .16);
 
   --gutter: clamp(1rem, 3.2vw, 3rem);
@@ -132,7 +131,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .h-xl { font-size: clamp(2rem, 5.6vw, 6.2rem); line-height: 1; }
 /* 7.6vw: «¿Montamos un jaleo?» cabe en una línea desde tablet, y el formulario queda a la vista */
 .h-xxl { font-size: clamp(2.5rem, 7.6vw, 9rem); line-height: 1; }
-.h-xl .goth, .h-xxl .goth { font-size: 1em; line-height: 1; }
 
 /* Mayúsculas solo en lo que se lee de un vistazo: la frase del formulario (hace de título) y el pie.
    El texto corrido (subtítulos, descripciones) va en caja normal: en mayúsculas espaciadas se lee más lento. */
@@ -239,7 +237,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .top .btn { transition: transform .3s var(--ease), color .3s, opacity .3s, visibility .3s; }
 .top.is-contact .btn { opacity: 0; visibility: hidden; }
 
-.brand { display: flex; align-items: center; gap: .55rem; }
+.brand { display: flex; align-items: center; }
 /* El logo es apaisado (1489 x 487): se fija la altura y el ancho sale de la proporción */
 .brand__logo {
   --h: 3rem;
@@ -347,12 +345,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 @keyframes live { 50% { transform: translate(1px, -1px); } }
 
+/* Con el margen automático de arriba del título y el de abajo de su pie, los dos quedan centrados en la altura del hero */
 .hero__foot {
   display: flex; justify-content: space-between; align-items: flex-end; gap: 2rem;
-  margin-top: clamp(1.8rem, 3.2vw, 3.4rem);
+  margin-top: clamp(1.8rem, 3.2vw, 3.4rem); margin-bottom: auto;
 }
-/* El título y su pie quedan centrados en la altura del hero (no pegados abajo), en escritorio y en móvil */
-.hero__foot { margin-bottom: auto; }
 .hero__sub { max-width: 34ch; font-size: clamp(1rem, 1.35vw, 1.3rem); line-height: 1.4; text-wrap: balance; }
 .hero__cta { display: flex; align-items: center; gap: 1.6rem; flex: none; }
 
@@ -431,7 +428,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   margin-top: clamp(1.6rem, 3vw, 3rem);
   font-size: clamp(1.6rem, 4.5vw, 4.8rem); line-height: 1.14;
 }
-.manifesto__text .goth { font-size: 1em; line-height: 1; }
+.manifesto__text .goth { line-height: 1; }
 .js-ready .manifesto__text .w { opacity: .13; transition: opacity .4s linear; }
 .js-ready .manifesto__text .w.on { opacity: 1; }
 
@@ -757,7 +754,6 @@ html.is-locked { overflow: hidden; }
 /* ---------- Escenarios ---------- */
 .stages { overflow: hidden; padding-block: clamp(3rem, 6vw, 6rem) clamp(4rem, 8vw, 7rem); }
 .stages__top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .6rem 2rem; margin-top: 1.1rem; }
-.stages__pause { border: 0; border-radius: 0; padding-inline: 0; cursor: pointer; }
 .stages__lead { font-size: clamp(1.1rem, 2vw, 1.9rem); }
 .stages__marquee { margin-top: clamp(1.2rem, 2.4vw, 2.4rem); padding-block: clamp(.7rem, 1.4vw, 1.4rem); border-block: 1px solid var(--line); }
 .stages__track {
@@ -799,12 +795,11 @@ html.is-locked { overflow: hidden; }
 .blank { position: relative; display: inline-block; max-width: 100%; vertical-align: baseline; }
 .blank input {
   -webkit-appearance: none; appearance: none;
-  max-width: 100%; margin: 0 .06em; padding: 0 .14em;
+  width: 11ch; max-width: 100%; margin: 0 .06em; padding: 0 .14em;
   background: transparent; border: 0; border-bottom: .09em solid var(--bg); border-radius: 0;
   font: inherit; line-height: 1.15; letter-spacing: inherit; color: inherit;
   transition: background-color .25s;
 }
-.blank input { width: 11ch; }
 @supports (field-sizing: content) {
   .blank input { width: auto; min-width: 5ch; field-sizing: content; }
 }
@@ -1137,7 +1132,6 @@ button.link { border: 0; border-radius: 0; padding-inline: 0; cursor: pointer; }
 .legal ul { margin: .6rem 0 0 1.2rem; list-style: disc; }
 .legal li + li { margin-top: .3rem; }
 .legal a { color: var(--orange); text-decoration: underline; text-underline-offset: .15em; }
-.legal mark { padding: 0 .25em; border-radius: .15em; background: rgba(242, 110, 38, .25); color: var(--cream); }
 .legal__lead { margin-top: 1.2rem; font-size: 1.1rem; }
 .legal code { padding: .05em .3em; border-radius: .2em; background: rgba(243, 233, 220, .1); font-size: .92em; }
 .legal .btn { margin-block: .4rem; }
@@ -1170,7 +1164,7 @@ button.link { border: 0; border-radius: 0; padding-inline: 0; cursor: pointer; }
   }
   .hero__video video { object-position: 100% 12%; }
   .hero__video::after { display: none; }
-  .hero__meta { flex-wrap: wrap; gap: .35rem 1rem; letter-spacing: .16em; }   /* las dos etiquetas no caben en una línea: van una bajo otra */
+  .hero__meta { flex-wrap: wrap; gap: .35rem 1rem; }   /* las dos etiquetas no caben en una línea: van una bajo otra */
   .hero__logo svg { filter: drop-shadow(0 .08rem .45rem rgba(10, 9, 8, .8)); }   /* cae sobre las rayas del rayo */
   .hero__foot { flex-direction: column; align-items: flex-start; gap: 1.4rem; margin-top: 1.9rem; }
   .hero__cta { flex-wrap: wrap; gap: .9rem 1.1rem; max-width: 100%; }
@@ -1201,10 +1195,9 @@ button.link { border: 0; border-radius: 0; padding-inline: 0; cursor: pointer; }
   .cookies__btn { min-height: 2.6rem; padding: .5rem .3rem; font-size: .7rem; letter-spacing: .04em; }
 
   .booking__line { line-height: 1.5; }
-  .blank input { width: 100%; }
   .blank { display: block; }
-  /* El hueco crece hacia arriba: 44 px de alto para el dedo con la raya igual de pegada al texto */
-  .blank input { margin-inline: 0; padding-top: .58em; }
+  /* El hueco ocupa su línea y crece hacia arriba: 44 px de alto para el dedo, con la raya igual de pegada al texto */
+  .blank input { width: 100%; margin-inline: 0; padding-top: .58em; }
   /* Aquí cada hueco ocupa su línea: el aviso va en el flujo y empuja lo de abajo en vez de taparlo */
   .blank .tip { position: relative; top: auto; display: block; margin: .5rem 0 .4rem; }
   .dot { display: none; }
@@ -1247,8 +1240,8 @@ button.link { border: 0; border-radius: 0; padding-inline: 0; cursor: pointer; }
   }
   .loader { display: none !important; }
   .grain { animation: none; }
+  @view-transition { navigation: none; }
 }
-@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
 
 /* ---------- Capas para lo que GSAP mueve con el scroll ----------
    Lo que se desplaza, gira o se funde a cada fotograma va en su propia capa: así el navegador

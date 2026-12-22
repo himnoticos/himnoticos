@@ -511,7 +511,7 @@
 
     addEventListener('click', e => {
       if (e.detail === 0) return;                                  // clic de teclado
-      if (e.target.closest('input, select, textarea, label, [data-reel], [data-spotify], .modal, .chat, .fab, .cookies')) return;
+      if (e.target.closest('input, textarea, label, [data-reel], [data-spotify], .modal, .chat, .fab, .cookies')) return;
       hit(e.clientX, e.clientY);
     });
 
@@ -637,14 +637,14 @@
   function initReveal() {
     const els = $$('[data-reveal]');
     if (!('IntersectionObserver' in window) || RM) { els.forEach(e => e.classList.add('in')); return; }
+    // Umbral 0: basta con que asome. Con un porcentaje del elemento, uno muy alto (el formulario)
+    // se quedaría invisible en pantallas bajas aunque ya estuviera en pantalla.
     const io = new IntersectionObserver(entries => {
       entries.forEach(en => {
         if (!en.isIntersecting) return;
         en.target.classList.add('in');
         io.unobserve(en.target);
       });
-      // umbral 0: basta con que asome. Con un porcentaje del elemento, uno muy alto (el formulario)
-      // podía quedarse invisible en pantallas bajas aunque ya estuviera en pantalla.
     }, { threshold: 0, rootMargin: '0px 0px -6% 0px' });
     els.forEach(e => io.observe(e));
   }
@@ -678,9 +678,6 @@
     });
   }
 
-  /* ------------------------------------------------------------------
-     Cabecera, pie y textos ajustados al ancho
-     ------------------------------------------------------------------ */
   /* ------------------------------------------------------------------
      Vídeo de fondo del hero: solo se descarga y se reproduce si procede
      (no con «reducir movimiento» ni con el ahorro de datos activado) y
@@ -717,6 +714,9 @@
     return { start() { setTimeout(() => { ready = true; sync(); }, WAIT); } };
   }
 
+  /* ------------------------------------------------------------------
+     Cabecera: toma fondo al bajar y cambia sobre la sección de contratación
+     ------------------------------------------------------------------ */
   function initHeader() {
     const top = $('.top');
     if (!top) return;
@@ -731,21 +731,6 @@
     addEventListener('scroll', upd, { passive: true });
     addEventListener('resize', upd);
     upd();
-  }
-
-  function initFit() {
-    const els = $$('[data-fit]');
-    const fit = () => els.forEach(el => {
-      const box = el.parentElement;
-      const cs = getComputedStyle(box);
-      const avail = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-      box.style.fontSize = '100px';
-      const natural = el.getBoundingClientRect().width;
-      if (natural > 0) box.style.fontSize = (100 * avail / natural * 0.995).toFixed(2) + 'px';
-    });
-    fit();
-    let rt;
-    addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(fit, 120); });
   }
 
   /* ------------------------------------------------------------------
@@ -1064,7 +1049,6 @@
     // la presentación del botón (entrada y etiqueta) solo se ve una vez
     fab.addEventListener('animationend', e => { if (e.animationName === 'fab-label') fab.classList.add('is-settled'); });
     closeBtn.addEventListener('click', close);
-    $$('[data-chat-open]').forEach(el => el.addEventListener('click', e => { e.preventDefault(); open(); }));
 
     form.addEventListener('submit', e => {
       e.preventDefault();
@@ -1183,10 +1167,9 @@
       contact.setCustomValidity(msg);
     };
     const why = el => {
-      if (el === contact) return el.validationMessage;
       if (el.name === 'nombre') return 'Nos falta tu nombre.';
       if (el.name === 'privacidad') return 'Antes de enviar, acepta la política de privacidad.';
-      return el.validationMessage;
+      return el.validationMessage;   // el contacto: el motivo que haya puesto checkContact
     };
 
     const tip = doc.createElement('span');
@@ -1373,10 +1356,7 @@
   $$('[data-year]').forEach(n => { n.textContent = new Date().getFullYear(); });
 
   const fontsReady = doc.fonts && doc.fonts.ready ? doc.fonts.ready : Promise.resolve();
-  fontsReady.then(() => {
-    initFit();
-    initMarquees();
-  });
+  fontsReady.then(() => initMarquees());
 
   runIntro(field, strike, heroVideo);
 
