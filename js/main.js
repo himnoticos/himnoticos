@@ -1207,11 +1207,16 @@
       mark();
       if (tipFor) showTip(tipFor);   // el aviso se actualiza al corregir y desaparece cuando el campo queda bien
     });
+    // Un aviso que va en el flujo (en móvil, y siempre el de la casilla) empuja lo que tiene debajo. Si se
+    // quitara o se moviera al cambiar el foco, lo que se está pulsando (el botón de enviar, la casilla) se
+    // desplazaría bajo el dedo y el clic se perdería. Por eso solo sigue al foco el aviso superpuesto; el
+    // que va en el flujo se queda hasta que su campo se corrige o se vuelve a enviar.
+    const pushes = () => tipFor && getComputedStyle(tip).position !== 'absolute';
     form.addEventListener('focusin', e => {
-      if (!validated()) return;
+      if (!validated() || pushes()) return;
       if (fields.includes(e.target)) showTip(e.target); else hideTip();
     });
-    form.addEventListener('focusout', e => { if (!form.contains(e.relatedTarget)) hideTip(); });
+    form.addEventListener('focusout', e => { if (!form.contains(e.relatedTarget) && !pushes()) hideTip(); });
 
     form.addEventListener('submit', async e => {
       e.preventDefault();
